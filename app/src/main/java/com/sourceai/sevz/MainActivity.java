@@ -9,6 +9,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -52,7 +53,8 @@ public class MainActivity extends Activity {
     private TextView caption, heard, notice, status, steps, setupBanner;
     private ScrollView stepScroll, chatScroll;
     private LinearLayout chat;
-    private Button stopBtn, micBtn, modeBtn, rearm, muteBtn;
+    private Button stopBtn, micBtn, modeBtn, rearm, muteBtn, photoBtn;
+    private TextView brainPill;
     // v0.1.4
     CelestialView sky;
     private FrameLayout centre;
@@ -100,6 +102,7 @@ public class MainActivity extends Activity {
         chatId = chats.newId(System.currentTimeMillis());
         buildUi();
         handleTalk(getIntent());
+        handleShare(getIntent());
         handleIntent(getIntent());
     }
 
@@ -265,8 +268,8 @@ public class MainActivity extends Activity {
         bar.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         bar.addView(barButton(th.night ? R.drawable.ic_sun : R.drawable.ic_moon,
                 th.night ? "Switch to day mode" : "Switch to night mode", v -> toggleTheme()));
-        bar.addView(barButton(R.drawable.ic_gallery, "Library: saved and recent photos, videos and chats", v -> startActivity(new Intent(this, LibraryActivity.class))));
-        bar.addView(barButton(R.drawable.ic_gear, "Settings", v -> startActivity(new Intent(this, SettingsActivity.class))));
+        bar.addView(barButton(R.drawable.ic_gallery, "Library: saved and recent photos, videos and chats", v -> Fx.start(this, new Intent(this, LibraryActivity.class))));
+        bar.addView(barButton(R.drawable.ic_gear, "Settings", v -> Fx.start(this, new Intent(this, SettingsActivity.class))));
         col.addView(bar);
 
         View line = new View(this);
@@ -274,13 +277,25 @@ public class MainActivity extends Activity {
         line.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         col.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dpI(9)));
 
+        // v0.1.11: always-visible Sev brain status; one tap = Open Termux (copies the start command)
+        brainPill = new TextView(this);
+        brainPill.setTextSize(13); brainPill.setTypeface(Typeface.DEFAULT_BOLD); brainPill.setGravity(Gravity.CENTER);
+        brainPill.setPadding(dpI(14), dpI(6), dpI(14), dpI(6));
+        brainPill.setMinHeight(dpI(36));
+        brainPill.setClickable(true);
+        brainPill.setOnClickListener(v -> { if (brainUp) { brainCheckNow(); Kit.announce(caption, "Sev's brain is connected."); } else { String o = TermuxLauncher.open(this, v); notice.setText(TermuxLauncher.message(o)); } });
+        LinearLayout.LayoutParams bplp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bplp.gravity = Gravity.CENTER_HORIZONTAL; bplp.topMargin = dpI(2); bplp.bottomMargin = dpI(2);
+        col.addView(brainPill, bplp);
+        styleBrainPill(false, false);
+
         setupBanner = new TextView(this);
         setupBanner.setTextColor(Color.parseColor("#2A1A04"));
         setupBanner.setTextSize(13);
         setupBanner.setPadding(dpI(16), dpI(8), dpI(16), dpI(8));
         setupBanner.setBackgroundColor(GOLD);
         setupBanner.setContentDescription("Setup needed. Opens Settings.");
-        setupBanner.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        setupBanner.setOnClickListener(v -> Fx.start(this, new Intent(this, SettingsActivity.class)));
         col.addView(setupBanner);
 
         // Chat area: mecha bust is drawn large in the bottom-left of this frame;
@@ -378,6 +393,12 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         mlp.setMargins(dpI(6), 0, dpI(6), 0);
         row.addView(modeBtn, mlp);
+        photoBtn = pill("Photo", CYAN);
+        photoBtn.setContentDescription("Add a screenshot or picture for Sev to read");
+        photoBtn.setOnClickListener(v -> showPhotoMenu(v));
+        LinearLayout.LayoutParams phlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        phlp.setMargins(0, 0, dpI(6), 0);
+        row.addView(photoBtn, phlp);
         input = new EditText(this);
         input.setHint("Ask Sevz…");
         input.setHintTextColor(th.hint);
@@ -402,6 +423,7 @@ public class MainActivity extends Activity {
 
         screen.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(screen);
+        Fx.attach(getWindow(), th.night);   // v0.1.11
     }
 
     static String partOfDay() { int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); return h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"; }
@@ -494,7 +516,7 @@ public class MainActivity extends Activity {
         share.setOnClickListener(v -> { if (picName != null) Share.send(this, picName, picIsClip, null, v); });
         Button lib = pill("Library", CYAN);
         lib.setContentDescription("Open Library");
-        lib.setOnClickListener(v -> startActivity(new Intent(this, LibraryActivity.class).putExtra("tab", picIsClip ? LibraryActivity.VIDEOS : LibraryActivity.RECENT)));
+        lib.setOnClickListener(v -> Fx.start(this, new Intent(this, LibraryActivity.class).putExtra("tab", picIsClip ? LibraryActivity.VIDEOS : LibraryActivity.RECENT)));
         Button close = pill("✕", CYAN);
         close.setContentDescription("Hide picture");
         close.setOnClickListener(v -> { stopClip(); picPanel.setVisibility(View.GONE); picName = null; });
@@ -947,13 +969,13 @@ public class MainActivity extends Activity {
     Speaker speaker() { return speaker; }
 
     // ---------------- lifecycle ----------------
-    @Override protected void onResume() { super.onResume(); resumed = true; inst = this; if (picIsClip && clipView != null && clipView.getVisibility() == View.VISIBLE) clipView.start(); if (figure != null) figure.setAnimating(true); else if (orb != null) orb.setAnimating(true); if (sky != null) sky.setAnimating(true);
+    @Override protected void onResume() { super.onResume(); resumed = true; inst = this; ui.removeCallbacks(brainPoll); ui.post(brainPoll); if (picIsClip && clipView != null && clipView.getVisibility() == View.VISIBLE) clipView.start(); if (figure != null) figure.setAnimating(true); else if (orb != null) orb.setAnimating(true); if (sky != null) sky.setAnimating(true);
         boolean m = S.p().getBoolean("micMuted", false); if (m != micMuted) applyMute(m, false); else styleMute(false);
         refreshStatus(); SevzWidget.refresh(this); if (ListenService.wanted() && !ListenService.running()) try { ListenService.startFromUi(this); } catch (Exception e) { S.t("service start failed " + e); }
         String ps = pendingSay; pendingSay = null; if (ps != null) ui.postDelayed(() -> handle(ps), 300); }
-    @Override protected void onPause() { super.onPause(); resumed = false; if (figure != null) figure.setAnimating(false); else if (orb != null) orb.setAnimating(false); if (sky != null) sky.setAnimating(false); if (clipView != null && clipView.isPlaying()) clipView.pause(); }
+    @Override protected void onPause() { super.onPause(); resumed = false; ui.removeCallbacks(brainPoll); if (figure != null) figure.setAnimating(false); else if (orb != null) orb.setAnimating(false); if (sky != null) sky.setAnimating(false); if (clipView != null && clipView.isPlaying()) clipView.pause(); }
     @Override protected void onDestroy() { if (inst == this) inst = null; listener.release(); speaker.shutdown(); super.onDestroy(); }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleTalk(i); handleIntent(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleTalk(i); handleShare(i); handleIntent(i); }
 
     /** Widget / tile "Talk": Sevz is now on screen, so the microphone service may legally start. */
     private void handleTalk(Intent i) {
@@ -965,6 +987,167 @@ public class MainActivity extends Activity {
         if (ListenService.muted && ListenService.inst != null) ListenService.inst.toggleMute();
         caption.setText("I'm listening, Kate. Say \"Sevz\" and what you need, here or in any app.");
         S.t("talk intent: listening service on");
+    }
+
+
+    // ---------------- v0.1.11: Sev's brain status pill ----------------
+    private volatile boolean brainUp;
+    private final Runnable brainPoll = new Runnable() { public void run() { brainCheckNow(); if (resumed) ui.postDelayed(this, 8000); } };
+
+    /** Is Sev's bridge listening on 127.0.0.1:8080 (this tablet only)? Checked off the main thread; the pill updates when it answers. */
+    void brainCheckNow() {
+        new Thread(() -> {
+            boolean up = false;
+            try (java.net.Socket s = new java.net.Socket()) { s.connect(new java.net.InetSocketAddress(SevzCore.HOST, SevzCore.PORT), 900); up = true; } catch (Exception ignored) {}
+            final boolean u = up;
+            ui.post(() -> styleBrainPill(u, true));
+        }, "sevz-brain-check").start();
+    }
+
+    private void styleBrainPill(boolean up, boolean known) {
+        if (brainPill == null) return;
+        brainUp = up;
+        brainPill.setText(!known ? "● Checking Sev's brain…" : up ? "● Sev's brain: connected" : "○ Sev's brain: not running · tap to open Termux");
+        brainPill.setTextColor(!known ? th.meta : up ? 0xFF8BE0A4 : 0xFFFFB36B);
+        brainPill.setContentDescription(!known ? "Checking Sev's brain" : up ? "Sev's brain is connected. Tap to check again." : "Sev's brain is not running. Tap to open Termux and copy the start command.");
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(18)); g.setColor(th.night ? 0xCC0A0F24 : 0xE60A1220); g.setStroke(Math.max(1, (int) (getResources().getDisplayMetrics().density + 0.5f)), Fx.gold(th.night));
+        brainPill.setBackground(g);
+    }
+
+    // ---------------- v0.1.11: screenshots and pictures for Sev to read (words only, read on this tablet) ----------------
+    private Uri camUri;
+
+    private void showPhotoMenu(View anchor) {
+        android.widget.PopupMenu pm = new android.widget.PopupMenu(this, anchor);
+        pm.getMenu().add(0, 1, 0, "Choose a screenshot or picture");
+        pm.getMenu().add(0, 2, 1, "Take a photo");
+        pm.getMenu().add(0, 3, 2, "Paste from clipboard");
+        pm.setOnMenuItemClickListener(it -> {
+            switch (it.getItemId()) {
+                case 1: pickPicture(); break;
+                case 2: takePhoto(); break;
+                default: pastePicture();
+            }
+            return true;
+        });
+        pm.show();
+    }
+
+    private void pickPicture() {
+        try {
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(Intent.createChooser(i, "Pick a screenshot or picture"), 31);
+        } catch (Exception e) { notice.setText("I couldn't open the picture chooser."); }
+    }
+
+    private void takePhoto() {
+        try {
+            android.content.ContentValues cv = new android.content.ContentValues();
+            cv.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "Sevz-photo-" + System.currentTimeMillis() + ".jpg");
+            cv.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            if (android.os.Build.VERSION.SDK_INT >= 29) cv.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Sevz");
+            camUri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (camUri == null) { notice.setText("I couldn't prepare a place for the photo."); return; }
+            Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, camUri).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(i, 32);
+        } catch (Exception e) { notice.setText("I couldn't open the camera."); }
+    }
+
+    private void pastePicture() {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            android.content.ClipData cd = cm == null ? null : cm.getPrimaryClip();
+            if (cd != null && cd.getItemCount() > 0 && cd.getDescription().hasMimeType("image/*") && cd.getItemAt(0).getUri() != null) { attachPicture(cd.getItemAt(0).getUri(), ""); return; }
+        } catch (Exception e) { S.t("paste: " + e); }
+        String m = "There's no picture on the clipboard. Copy a screenshot or picture first, then tap Photo and Paste.";
+        notice.setText(m); Kit.announce(caption, m);
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 31 && res == RESULT_OK && data != null && data.getData() != null) attachPicture(data.getData(), "");
+        else if (req == 32) {
+            if (res == RESULT_OK && camUri != null) attachPicture(camUri, "");
+            else if (camUri != null) { try { getContentResolver().delete(camUri, null, null); } catch (Exception ignored) {} }
+            camUri = null;
+        }
+    }
+
+    /** Android Share menu: a picture shared to Sevz is read like one attached here. */
+    private void handleShare(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction()) || i.getType() == null || !i.getType().startsWith("image/")) return;
+        Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        setIntent(new Intent());
+        if (u == null) return;
+        String hint = "";
+        try { Uri ref = getReferrer(); if (ref != null && "android-app".equals(ref.getScheme()) && !getPackageName().equals(ref.getHost())) hint = ScreenshotText.packageHint(ref.getHost()); } catch (Exception ignored) {}
+        S.t("share: picture received from " + (hint.isEmpty() ? "another app" : hint));
+        attachPicture(u, hint);
+    }
+
+    private ImageView addShotBubble() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.bg_plasma_card);
+        box.setPadding(dpI(8), dpI(8), dpI(8), dpI(8));
+        ImageView iv = new ImageView(this);
+        iv.setAdjustViewBounds(true);
+        iv.setMaxHeight(dpI(260));
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setContentDescription("The picture you sent for Sev to read");
+        box.addView(iv, new LinearLayout.LayoutParams(dpI(240), ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dpI(8); lp.gravity = Gravity.END; lp.leftMargin = dpI(48);
+        chat.addView(box, lp);
+        chatScroll.post(() -> chatScroll.fullScroll(View.FOCUS_DOWN));
+        saveChat("me", "[Kate sent a screenshot or picture for Sev to read]");
+        return iv;
+    }
+
+    private void addNote(String text) {
+        TextView t = new TextView(this);
+        t.setText(text); t.setTextSize(12); t.setTextColor(th.meta); t.setPadding(dpI(6), dpI(2), dpI(6), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dpI(6); lp.gravity = Gravity.START;
+        chat.addView(t, lp);
+        chatScroll.post(() -> chatScroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    /** Reads the words in the picture on this tablet (ML Kit, offline), then asks Sev core (127.0.0.1) what the problem is and the fix. */
+    void attachPicture(final Uri uri, final String refHint) {
+        if (busy) { notice.setText("One moment, I'm still working on the last thing."); return; }
+        busy = true; earlyOk = false; spokenNow = null;
+        Gate.stopAll = false;
+        streamBuf.setLength(0);
+        setChatMode(true);
+        final ImageView thumb = addShotBubble();
+        steps.setText("Reading the words in your picture on this tablet…\n");
+        stepScroll.setVisibility(View.VISIBLE);
+        notice.setText("");
+        setFigureState(YantraView.THINKING);
+        caption.setText("…");
+        refreshStatus();
+        if (listener.isActive()) listener.pause();
+        new Thread(() -> {
+            ScreenReader.Shot s = ScreenReader.read(getContentResolver(), uri);
+            ui.post(() -> { if (s.thumb != null) thumb.setImageBitmap(s.thumb); else thumb.setVisibility(View.GONE); });
+            if (s.error != null) { sink.reply(s.error); return; }
+            String nh = ScreenshotText.nameHint(s.name);
+            final String hint = !nh.isEmpty() ? nh : refHint;
+            S.t("screenshot: read " + s.text.length() + " characters, hint='" + hint + "'");
+            if (!ScreenshotText.enough(s.text)) { ui.post(() -> addNote(ScreenshotText.LABEL + ". " + ScreenshotText.NOTE)); sink.reply(ScreenshotText.NO_TEXT); return; }
+            sink.step("Read " + s.text.length() + " characters. Asking Sev (on this tablet)…");
+            try {
+                org.json.JSONObject r = SevzCore.askScreenshot(s.text, hint, "", sentence -> sink.partial(sentence + " "));
+                if (r.has("label")) ui.post(() -> addNote(ScreenshotText.LABEL + ". " + ScreenshotText.NOTE));
+                sink.reply(r.optString("text", ""));
+            } catch (SevzCore.CoreError e) {
+                sink.reply(e.getMessage());
+            } catch (Exception e) {
+                sink.reply("Something went wrong reading that screenshot.");
+            }
+        }, "sevz-shot").start();
     }
 
     // ---------------- test hooks (compiled out of the release APK: TEST_HOOKS is false there) ----------------
@@ -993,6 +1176,7 @@ public class MainActivity extends Activity {
                 else if (cmd.equals("markHome")) { String[] w = Router.currentWifi(this); S.p().edit().putString("homeSsid", w[0]).putString("homeBssid", w[1]).apply(); S.t("router: home wifi marked " + w[0] + " " + w[1]); }
                 else if (cmd.equals("vaultdemo")) bg(() -> { Vault.put("DemoShop", "Demo Shop", "kate@example.com", SampleShopActivity.TEST_PASSWORD); S.t("setup: vault entry DemoShop (test password from the Demo Shop, not typed here)"); });
                 else if (cmd.startsWith("netcheck:")) { final String u = cmd.substring(9); new Thread(() -> { try { Net.getJson(u, null); S.t("netcheck " + u + " -> CONNECTED"); } catch (Exception e) { S.t("netcheck " + u + " -> " + e.getClass().getSimpleName() + ": " + e.getMessage()); } }).start(); }
+                else if (cmd.startsWith("shot:")) attachPicture(Uri.fromFile(new java.io.File(cmd.substring(5))), "");
                 else if (cmd.equals("chat")) setChatMode(true);
                 else if (cmd.equals("voice")) setChatMode(false);
                 else if (cmd.startsWith("theme:")) {

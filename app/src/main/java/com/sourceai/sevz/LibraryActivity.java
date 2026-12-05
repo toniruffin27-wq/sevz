@@ -32,6 +32,7 @@ import java.util.Locale;
  * items it has; each tile says what the picture is; each button says what it does to which item.
  */
 public class LibraryActivity extends Activity {
+    @Override public void finish() { super.finish(); Fx.closed(this); }   // v0.1.11: slide out
     static final int SAVED = 0, RECENT = 1, VIDEOS = 2, CHATS = 3;
     static final String[] TABS = {"Saved photos", "Recent photos", "Videos", "Chats"};
     private Kit kit;
@@ -318,6 +319,7 @@ public class LibraryActivity extends Activity {
 
     private void playVideo(String alt, Uri u) {
         final Dialog d = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        Fx.dialog(d);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         VideoView vv = new VideoView(this);

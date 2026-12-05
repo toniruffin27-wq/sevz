@@ -3,7 +3,7 @@
     <!-- Plasma chrome (static). Dark fills + luminous cyan/violet borders. Text stays cream/gold for contrast. -->
     <color name="plasma_fill">#E60A1220</color>
     <color name="plasma_fill_deep">#F004060C</color>
-    <color name="plasma_stroke">#B8F0FF</color>
+    <color name="plasma_stroke">#D4AF37</color>
     <color name="plasma_stroke_soft">#C9B8FF</color>
     <color name="plasma_glow">#665EC8FF</color>
     <color name="plasma_glow_outer">#3328A0FF</color>

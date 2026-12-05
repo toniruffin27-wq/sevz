@@ -31,4 +31,8 @@
     <style name="SevzPlasmaAvatarFrame">
         <item name="android:background">@drawable/bg_plasma_avatar_frame</item>
     </style>
+    <style name="SevzSlideDialog">
+        <item name="android:windowEnterAnimation">@anim/sevz_slide_in_right</item>
+        <item name="android:windowExitAnimation">@anim/sevz_slide_out_right</item>
+    </style>
 </resources>

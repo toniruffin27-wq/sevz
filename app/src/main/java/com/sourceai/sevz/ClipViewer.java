@@ -29,6 +29,7 @@ final class ClipViewer {
 
     private static void show(Activity a, String name, Uri saved, Runnable onChanged) {
         final Dialog d = new Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        Fx.dialog(d);
         FrameLayout root = new FrameLayout(a);
         root.setBackgroundColor(Color.BLACK);
         final VideoView vv = new VideoView(a);

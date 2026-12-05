@@ -25,6 +25,7 @@ import java.util.Locale;
  * and a core connection check.
  */
 public class SettingsActivity extends Activity {
+    @Override public void finish() { super.finish(); Fx.closed(this); }   // v0.1.11: slide out
     private Kit kit;
     private int keepScroll = 0;
 
@@ -177,7 +178,7 @@ public class SettingsActivity extends Activity {
             kit.action(voice, "All voices on this tablet", "In use now: " + m.speaker().chosenVoiceName(), null, () -> pickVoice(m));
             kit.action(voice, "Preview", "Hear how Sevz sounds now.", "▶", () -> m.speaker().speak("Good evening, Kate. Everything is in order, and I'm right here when you need me."));
         }
-        kit.action(voice, "More voice options", "ElevenLabs voices and the full voice list are in the Command Center.", null, () -> startActivity(new Intent(this, CommandCenterActivity.class)));
+        kit.action(voice, "More voice options", "ElevenLabs voices and the full voice list are in the Command Center.", null, () -> Fx.start(this, new Intent(this, CommandCenterActivity.class)));
 
         // ---------------- Microphone ----------------
         LinearLayout mic = kit.section("Microphone", "🎤");
@@ -216,7 +217,7 @@ public class SettingsActivity extends Activity {
 
         // ---------------- Library and pictures ----------------
         LinearLayout lib = kit.section("Library and pictures", "🖼");
-        kit.action(lib, "Open Library", "Saved photos, recent photos, videos and chats. Each can be opened, saved or deleted.", null, () -> startActivity(new Intent(this, LibraryActivity.class)));
+        kit.action(lib, "Open Library", "Saved photos, recent photos, videos and chats. Each can be opened, saved or deleted.", null, () -> Fx.start(this, new Intent(this, LibraryActivity.class)));
         kit.toggle(lib, "Show new pictures on Sev's screen", "When Sev draws something, the picture appears right in the app. Tap it for full screen.",
                 S.p().getBoolean("picInline", true), on -> S.p().edit().putBoolean("picInline", on).apply());
         kit.toggle(lib, "Save new pictures to Gallery automatically", "Off: tap Save to Gallery on each picture. On: every new picture goes into Pictures/Sev by itself.",
@@ -249,8 +250,8 @@ public class SettingsActivity extends Activity {
         // ---------------- Command Center ----------------
         LinearLayout cc = kit.section("About me and Command Center", "✦");
         String about = CC.aboutMe();
-        kit.action(cc, "About me, how to respond, rules", about.length() > 90 ? about.substring(0, 90) + "…" : about, null, () -> startActivity(new Intent(this, CommandCenterActivity.class)));
-        kit.action(cc, "Command Center", "Jobs, approval code, trusted actions, voices and the sent log.", null, () -> startActivity(new Intent(this, CommandCenterActivity.class)));
+        kit.action(cc, "About me, how to respond, rules", about.length() > 90 ? about.substring(0, 90) + "…" : about, null, () -> Fx.start(this, new Intent(this, CommandCenterActivity.class)));
+        kit.action(cc, "Command Center", "Jobs, approval code, trusted actions, voices and the sent log.", null, () -> Fx.start(this, new Intent(this, CommandCenterActivity.class)));
         if (S.on(S.V_VAULT)) kit.action(cc, "🔐 Vault", "Your saved logins, encrypted on this tablet.", null, () -> startActivity(new Intent(this, VaultActivity.class)));
 
         // ---------------- Permissions ----------------

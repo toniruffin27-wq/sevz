@@ -18,6 +18,7 @@ import java.util.Locale;
 
 /** Command Center: how Sevz responds and does jobs. Everything here is injected into every request. */
 public class CommandCenterActivity extends Activity {
+    @Override public void finish() { super.finish(); Fx.closed(this); }   // v0.1.11: slide out
     private LinearLayout l;
     private EditText about, how, always, never;
 

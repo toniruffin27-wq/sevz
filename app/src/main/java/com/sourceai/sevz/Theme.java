@@ -38,7 +38,7 @@ public final class Theme {
             hazeA = Color.argb(40, 40, 70, 120); hazeB = Color.argb(30, 20, 40, 90);
             starA = Color.rgb(197, 198, 214); starB = Color.rgb(226, 194, 122);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;
-            headerBg = c("#D9050810"); inputBarBg = c("#D9050810"); fieldBg = c("#E60A1220"); fieldStroke = c("#B8F0FF");
+            headerBg = c("#D9050810"); inputBarBg = c("#D9050810"); fieldBg = c("#E60A1220"); fieldStroke = c("#D4AF37");
             fieldText = c("#F4E4C1"); hint = c("#B8A67E"); icon = c("#B8F0FF"); divider = 0xB8F0FF; statusBar = c("#040608");
             lightStatusIcons = false;
             asstA = c("#E6C46A"); asstB = c("#CFA845"); asstStroke = c("#B8F0FF"); asstText = c("#2A1A04");   // gold bubble kept, plasma stroke
@@ -51,14 +51,14 @@ public final class Theme {
             chartPanel = c("#CC0A1220"); chartAxis = c("#D9C48A"); chartText = c("#F4E4C1");
             chartSeries = new int[]{c("#D4AF37"), c("#F4E4C1"), c("#F3D27A"), c("#B8902E"), c("#9FB7FF"), c("#E8A0FF")};
             captionText = c("#16203A"); heardText = c("#6B4300"); noticeText = c("#8E1F12"); captionShadow = c("#CCFFFFFF");
-            pageText = c("#16203A"); pageSub = c("#4E5870"); cardBg = c("#F2FFFDF8"); cardStroke = c("#E2C26A"); cardDivider = c("#22000000");
+            pageText = c("#16203A"); pageSub = c("#4E5870"); cardBg = c("#F2FFFDF8"); cardStroke = c("#B8860B"); cardDivider = c("#22000000");
             accent = c("#8A5E00"); accentText = Color.WHITE; navBg = c("#E6FFFFFF"); navSel = c("#FFF3D9A0"); chipBg = c("#FFF6E7C1"); dangerText = c("#B3261E");
         } else {
             baseTop = c("#0B1A40"); baseBottom = c("#010208");   // v4.5: deep navy-to-black night sky
             hazeA = Color.argb(70, 90, 30, 140); hazeB = Color.argb(60, 20, 50, 140);
             starA = Color.WHITE; starB = Color.rgb(200, 215, 255);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;
-            headerBg = Color.argb(170, 0, 0, 0); inputBarBg = Color.argb(190, 0, 0, 0); fieldBg = c("#CC0A0F24"); fieldStroke = c("#B8F0FF");
+            headerBg = Color.argb(170, 0, 0, 0); inputBarBg = Color.argb(190, 0, 0, 0); fieldBg = c("#CC0A0F24"); fieldStroke = c("#D4AF37");
             fieldText = Color.WHITE; hint = c("#B0B0B0"); icon = c("#B8F0FF"); divider = 0xB8F0FF; statusBar = c("#040608");
             lightStatusIcons = true;
             asstA = c("#7A5A12"); asstB = c("#94701E"); asstStroke = c("#B8F0FF"); asstText = Color.WHITE;  // 6.4 / 4.6 : 1
@@ -71,7 +71,7 @@ public final class Theme {
             chartPanel = c("#CC0A0F24"); chartAxis = c("#D9C48A"); chartText = Color.WHITE;
             chartSeries = new int[]{c("#D4AF37"), c("#FFFFFF"), c("#F3D27A"), c("#B8902E"), c("#9FB7FF"), c("#E8A0FF")};
             captionText = c("#F4E4C1"); heardText = c("#F3D27A"); noticeText = c("#FF9F8F"); captionShadow = c("#CC000000");
-            pageText = c("#F4F1E8"); pageSub = c("#B7C0D8"); cardBg = c("#D90C1430"); cardStroke = c("#4A5C96"); cardDivider = c("#22FFFFFF");
+            pageText = c("#F4F1E8"); pageSub = c("#B7C0D8"); cardBg = c("#D90C1430"); cardStroke = c("#D4AF37"); cardDivider = c("#22FFFFFF");
             accent = c("#D4AF37"); accentText = c("#1A1204"); navBg = c("#CC0A1024"); navSel = c("#FF27345E"); chipBg = c("#FF1B2546"); dangerText = c("#FF8A80");
         }
     }

@@ -48,6 +48,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- v0.1.11: a picture or screenshot shared to Sevz from Android's Share menu is read for Kate -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
         <!-- v0.1.7: Share hands one picture/clip from the app cache to the app Kate picks (read-only, not exported) -->
         <provider android:name=".ShareProvider" android:authorities="com.sourceai.sevz.share" android:exported="false" android:grantUriPermissions="true" />
@@ -94,5 +100,9 @@
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <!-- v0.1.11 privacy: ML Kit ships Google's usage-logging transport. Remove it so Sevz stays local-only (text recognition itself is offline). -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
+        <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" tools:node="remove" />
+        <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" tools:node="remove" />
     </application>
 </manifest>

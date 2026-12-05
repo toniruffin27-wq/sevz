@@ -50,6 +50,26 @@ final class SevzCore {
 
     /** Sends one text_input and returns the first "response" text. host must be loopback (enforced). */
     static String ask(String host, int port, String text, int connectMs, int replyMs, Partial partial) throws CoreError {
+        return exchange(host, port, textMessage(text), connectMs, replyMs, partial).optString("text", "");
+    }
+
+    /** v0.1.11: Kate's screenshot. The words were already read ON THIS TABLET (ScreenReader); only that text goes to Sev core (loopback). */
+    static JSONObject askScreenshot(String text, String hint, String question, Partial partial) throws CoreError {
+        return exchange(HOST, PORT, screenshotMessage(text, hint, question), CONNECT_MS, REPLY_MS, partial);
+    }
+
+    static JSONObject textMessage(String text) {
+        try { return new JSONObject().put("type", "text_input").put("text", text); } catch (org.json.JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    static JSONObject screenshotMessage(String text, String hint, String question) {
+        try {
+            return new JSONObject().put("type", "screenshot_text").put("text", text).put("hint", hint == null ? "" : hint).put("question", question == null ? "" : question);
+        } catch (org.json.JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    /** Sends one JSON message and returns the first "response" object. host must be loopback (enforced). */
+    static JSONObject exchange(String host, int port, JSONObject msg, int connectMs, int replyMs, Partial partial) throws CoreError {
         if (!"127.0.0.1".equals(host) && !"localhost".equals(host)) throw new CoreError("Sevz core is only reachable on this tablet (127.0.0.1).");
         Socket s = new Socket();
         current = s;
@@ -73,7 +93,6 @@ final class SevzCore {
             if (!head.toLowerCase(java.util.Locale.US).contains("sec-websocket-accept: " + want.toLowerCase(java.util.Locale.US)))
                 throw new CoreError("Sevz core's WebSocket handshake didn't verify.");
             // --- send ---
-            JSONObject msg = new JSONObject().put("type", "text_input").put("text", text);
             sendFrame(out, 0x1, msg.toString().getBytes(StandardCharsets.UTF_8));
             // --- wait for the first "response" ---
             long deadline = System.currentTimeMillis() + replyMs;
@@ -110,7 +129,7 @@ final class SevzCore {
                         }
                         if ("response".equals(o.optString("type"))) {
                             try { sendFrame(out, 0x8, new byte[]{0x03, (byte) 0xE8}); } catch (Exception ignored) {}
-                            return o.optString("text", "");
+                            return o;
                         }
                     } catch (Exception ignored) { /* not JSON: ignore */ }
                 }

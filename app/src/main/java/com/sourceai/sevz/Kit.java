@@ -111,6 +111,7 @@ final class Kit {
         scroll.addView(body);
         main.addView(scroll, new LinearLayout.LayoutParams(0, -1, 1));
         a.setContentView(root);
+        Fx.attach(a.getWindow(), th.night);   // v0.1.11: pressed states, gold outlines, haptic tick
     }
 
     GradientDrawable rounded(int fill, int stroke, float r) {
