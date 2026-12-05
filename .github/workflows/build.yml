@@ -39,7 +39,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: chmod +x gradlew && ./gradlew --no-daemon -Dorg.gradle.workers.max=4 assembleRelease $GRADLE_ARGS
+        run: chmod +x gradlew && ./gradlew --no-daemon -Dorg.gradle.workers.max=4 assembleRelease bundleRelease $GRADLE_ARGS
       - name: Check and name APK
         id: apk
         run: |
@@ -51,18 +51,22 @@ jobs:
           $SIGNER verify --print-certs "$APK" | grep -i sha-256 || true
           OUT="${APP_LABEL}-v${VN}-${GITHUB_RUN_NUMBER}.apk"
           cp "$APK" "$OUT"
-          sha256sum "$OUT"
+          AAB=$(ls app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1)
+          if [ -n "$AAB" ]; then cp "$AAB" "${OUT%.apk}.aab"; echo "aab=${OUT%.apk}.aab" >> "$GITHUB_OUTPUT"; fi
+          sha256sum "$OUT" ${AAB:+"${OUT%.apk}.aab"}
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
           echo "tag=v${VN}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.apk.outputs.tag }}
-          path: ${{ steps.apk.outputs.file }}
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.aab }}
           retention-days: 30
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" \
+          gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" ${{ steps.apk.outputs.aab }} \
             --target "$GITHUB_SHA" --title "${{ steps.apk.outputs.tag }}" \
             --notes "Built by GitHub Actions from ${GITHUB_SHA}. $(git log -1 --pretty=%s | head -c 300)"
