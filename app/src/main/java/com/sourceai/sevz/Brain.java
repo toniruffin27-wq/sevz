@@ -173,11 +173,15 @@ public class Brain {
 
     /** Text sent to Sevz core: her words, plus the best whole manual sections when she asks about the manual. */
     static String coreText(String said) {
-        if (S.app == null || said == null || !(Manual.relevant(said) || Manual.wantsWhole(said))) return said;
-        String kb = Manual.wantsWhole(said) ? "" : Manual.retrieve(S.app, said, CORE_MANUAL_BUDGET);
-        if (kb.isEmpty() || kb.length() > CORE_MANUAL_MAX) { S.t("core: manual not attached (" + kb.length() + " chars)"); return said; }
+        // v0.1.12: the few most relevant memories (<= ~300 tokens) go first; the manual's share shrinks by the same amount, so the fit is unchanged
+        String mem = said == null ? "" : MemoryStore.blockFor(said);
+        if (!mem.isEmpty()) S.t("core: attached " + mem.length() + " memory chars");
+        String withMem = mem.isEmpty() ? said : mem + "[Kate says:] " + said;
+        if (S.app == null || said == null || !(Manual.relevant(said) || Manual.wantsWhole(said))) return withMem;
+        String kb = Manual.wantsWhole(said) ? "" : Manual.retrieve(S.app, said, CORE_MANUAL_BUDGET - mem.length());
+        if (kb.isEmpty() || kb.length() > CORE_MANUAL_MAX - mem.length()) { S.t("core: manual not attached (" + kb.length() + " chars)"); return withMem; }
         S.t("core: attached " + kb.length() + " manual chars");
-        return "[Sevz manual, whole matching sections, verbatim:]\n" + kb + "\n[Kate says:] " + said;
+        return mem + "[Sevz manual, whole matching sections, verbatim:]\n" + kb + "\n[Kate says:] " + said;
     }
 
     /** Sends her message to Sevz core at ws://127.0.0.1:8080/ws and returns its first "response" as an assistant message. */

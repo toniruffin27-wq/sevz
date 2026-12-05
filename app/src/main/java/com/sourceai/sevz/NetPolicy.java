@@ -33,6 +33,7 @@ public final class NetPolicy {
         if (!url.toLowerCase(Locale.US).startsWith("https://")) return "not https";
         if (S.privateMode()) return "Private mode is on";
         for (String a : ALLOWED) if (h.equals(a)) return null;
+        if (h.equals(GenPolicy.CF_HOST)) return GenPolicy.hostAllowed(h, GenRouter.switchOn(), GenRouter.hasCreds()) ? null : "Adult pictures switch is off or no Cloudflare credentials";   // v0.1.12: pictures only, only while ON
         if (h.equals("api.elevenlabs.io")) return S.p().getString("elevenKey", "").trim().isEmpty() ? "no ElevenLabs key set" : null;
         return "not on the allowlist";
     }

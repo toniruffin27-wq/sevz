@@ -34,6 +34,9 @@
         <intent><action android:name="android.intent.action.DIAL" /></intent>
         <!-- v0.1.9: lets Sevz see Termux on Android 11+ so "Open Termux" can open it -->
         <package android:name="com.termux" />
+        <!-- v0.1.12: to check the signing certificate of the two apps allowed to start Sev -->
+        <package android:name="com.unfiltered.chat" />
+        <package android:name="com.sourcebots.app" />
     </queries>
     <application android:label="Source AI Sevz" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher" android:theme="@style/SevzTheme"
@@ -58,6 +61,15 @@
         <!-- v0.1.7: Share hands one picture/clip from the app cache to the app Kate picks (read-only, not exported) -->
         <provider android:name=".ShareProvider" android:authorities="com.sourceai.sevz.share" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <!-- v0.1.12 -->
+        <activity android:name=".MemoryActivity" android:exported="false" />
+        <activity android:name=".SendToSevActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" android:noHistory="false">
+            <intent-filter>
+                <action android:name="com.sourceai.sevz.action.SEND_TO_SEV" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity android:name=".LibraryActivity" android:exported="false" />
         <activity android:name=".CommandCenterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".VaultActivity" android:exported="false" android:enabled="@bool/test_hooks" />

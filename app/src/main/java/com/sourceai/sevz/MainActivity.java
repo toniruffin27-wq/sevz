@@ -104,6 +104,7 @@ public class MainActivity extends Activity {
         handleTalk(getIntent());
         handleShare(getIntent());
         handleIntent(getIntent());
+        handleJob(getIntent());
     }
 
     // ---------------- UI ----------------
@@ -472,6 +473,8 @@ public class MainActivity extends Activity {
         lp.leftMargin = me ? dpI(48) : 0;
         lp.rightMargin = me ? 0 : dpI(24);
         chat.addView(t, lp);
+        final String said0 = text;
+        t.setOnLongClickListener(v -> { rememberMenu(said0); return true; });   // v0.1.12: Remember this
         chatScroll.post(() -> chatScroll.fullScroll(View.FOCUS_DOWN));
         saveChat(who, text);
     }
@@ -811,6 +814,7 @@ public class MainActivity extends Activity {
         refreshStatus();
         if (listener.isActive()) listener.pause();
         S.t("utterance final: '" + Vault.mask(said) + "' alts=" + h.alts + " conf=" + h.conf);
+        if (GenRouter.route(h.text) != GenPolicy.Route.CORE) { new Thread(() -> GenRouter.run(getApplicationContext(), h.text, sink), "sevz-pictures").start(); return; }   // v0.1.12: only with the Adult pictures switch ON
         new Thread(() -> brain.run(h, sink), "sevz-agent").start();
     }
 
@@ -975,7 +979,7 @@ public class MainActivity extends Activity {
         String ps = pendingSay; pendingSay = null; if (ps != null) ui.postDelayed(() -> handle(ps), 300); }
     @Override protected void onPause() { super.onPause(); resumed = false; ui.removeCallbacks(brainPoll); if (figure != null) figure.setAnimating(false); else if (orb != null) orb.setAnimating(false); if (sky != null) sky.setAnimating(false); if (clipView != null && clipView.isPlaying()) clipView.pause(); }
     @Override protected void onDestroy() { if (inst == this) inst = null; listener.release(); speaker.shutdown(); super.onDestroy(); }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleTalk(i); handleShare(i); handleIntent(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleTalk(i); handleShare(i); handleIntent(i); handleJob(i); }
 
     /** Widget / tile "Talk": Sevz is now on screen, so the microphone service may legally start. */
     private void handleTalk(Intent i) {
@@ -1151,6 +1155,27 @@ public class MainActivity extends Activity {
     }
 
     // ---------------- test hooks (compiled out of the release APK: TEST_HOOKS is false there) ----------------
+    // ---------------- v0.1.12: memory and jobs from other apps ----------------
+    private void rememberMenu(final String text) {
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setItems(new String[]{"Remember this", "Copy", "Open Memory"}, (d, w) -> {
+                    if (w == 0) { String err = MemoryStore.add(text); Ui.toast(this, err == null ? "Sev will remember that." : err); }
+                    else if (w == 1) { android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); cm.setPrimaryClip(android.content.ClipData.newPlainText("Sev", Vault.mask(text))); Ui.toast(this, "Copied"); }
+                    else Fx.start(this, new Intent(this, MemoryActivity.class));
+                }).show();
+    }
+
+    /** A job handed over by SendToSevActivity (in-process only). start=true already passed the caller check and Kate's one-time OK. */
+    private void handleJob(Intent it) {
+        if (it == null || !"com.sourceai.sevz.internal.JOB".equals(it.getAction())) return;
+        String text = SendToSevActivity.pendingText, from = SendToSevActivity.pendingFrom; boolean start = SendToSevActivity.pendingStart;
+        SendToSevActivity.pendingText = null; SendToSevActivity.pendingStart = false;
+        it.setAction(null);
+        if (text == null || text.isEmpty()) return;
+        if (start && !busy) { notice.setText("From " + from + ": Sev started on it."); handle(text); }
+        else { input.setText(text); input.setSelection(text.length()); input.requestFocus(); notice.setText("From " + from + (start ? " (Sev was busy)" : "") + ": waiting in the box. Tap Send when ready."); }
+    }
+
     private void handleIntent(Intent it) {
         if (!BuildConfig.TEST_HOOKS || it == null || !"com.sourceai.sevz.TEST".equals(it.getAction())) return;
         try {

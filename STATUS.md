@@ -1,3 +1,6 @@
+# Sevz 0.1.12 (versionCode 26), 2026-12-05 (ET)
+New: encrypted local memory (Memory page, Remember this, ~300-token keyword-ranked injection), job intake (SEND_TO_SEV; draft unless start=true + verified Great Source/SourceBots caller + Kate's one-time OK), optional adult pictures via Cloudflare Workers AI (OFF by default, the only online feature; refusals for minors/youthful terms and real/named people before sending). Unit tests: tests/r012 (run in CI). UNTESTED on a device.
+
 # Source AI Sevz v0.1.0 (versionCode 1), status 2026-11-18 ~10:50 PM ET
 
 The APK is SourceAISevz-v0.1.apk, also copied as SourceAI-Sevz-v0.1.apk. It is 102,860 bytes.
