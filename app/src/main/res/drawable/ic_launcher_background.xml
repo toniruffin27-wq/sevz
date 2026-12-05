@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sevz 0.1.10: launcher background only — same sky-to-peach gradient as Great Source AI. Symbol unchanged. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="linear"
+        android:angle="270"
+        android:startColor="#7EC8F0"
+        android:centerColor="#FFE5D4"
+        android:endColor="#FFD8BE" />
+</shape>

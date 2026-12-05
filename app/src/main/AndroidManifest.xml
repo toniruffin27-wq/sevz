@@ -35,8 +35,8 @@
         <!-- v0.1.9: lets Sevz see Termux on Android 11+ so "Open Termux" can open it -->
         <package android:name="com.termux" />
     </queries>
-    <application android:label="Source AI Sevz" android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher" android:theme="@style/SevzTheme"
+    <application android:label="Source AI Sevz" android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher" android:theme="@style/SevzTheme"
         android:allowBackup="false" android:fullBackupContent="false" android:resizeableActivity="true"
         android:dataExtractionRules="@xml/no_backup"
         android:usesCleartextTraffic="false"
@@ -78,7 +78,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <service android:name=".SevzTile" android:exported="true" android:label="Keep listening" android:icon="@drawable/ic_launcher"
+        <service android:name=".SevzTile" android:exported="true" android:label="Keep listening" android:icon="@mipmap/ic_launcher"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
