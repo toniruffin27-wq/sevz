@@ -1,0 +1,76 @@
+Sevz r11 imagery notes
+======================
+
+Main screen (r11): the figure and the backdrop are made from still
+images that Kate supplied for this private, sideloaded app. They are
+film stills, not original artwork, and no licence to redistribute them
+is claimed. Do not publish or share this app or its images.
+
+A) Figure — space/r11_mecha.webp
+   Source:  future-mecha.jpg (still supplied by Kate)
+   Changes: The glass figure (head, neck, shoulders) was cut out with
+            an alpha mask, enlarged 2x and lightly sharpened. Its own
+            pixels are kept. Sheen, sparkles and the orange orb are
+            added at runtime.
+
+B) Backdrop — space/r11_room.webp
+   Source:  future-mecha.jpg (room and round window), plus a small
+            blue window-grid strip from images4.jpeg (both supplied
+            by Kate)
+   Changes: People were removed and filled in from the surrounding
+            room/window pixels, the scene was extended to portrait
+            with a faint floor reflection, the grid strip was blended
+            in softly at the lower right, and the image was darkened.
+
+The two space photographs below are still bundled in the app from r9
+but are not shown on the r11 main screen. Their credits are kept here.
+
+1) Figure body covering — Hubble Ultra Deep Field
+   File:    space/hudf_body.webp
+   Source:  https://esahubble.org/static/archives/images/large/heic0406a.jpg
+   Page:    https://esahubble.org/images/heic0406a/
+            https://science.nasa.gov/asset/hubble/hubble-ultra-deep-field/
+   Image:   heic0406a (Hubble Ultra Deep Field), 2004
+   Credit:  NASA, ESA, S. Beckwith and the HUDF Team (STScI)
+   License: NASA Hubble material, and ESA Hubble material created prior
+            to 2009, is not protected by copyright and may be used freely
+            provided NASA, STScI, and/or ESA is credited. See
+            https://esahubble.org/copyright/ and
+            https://www.nasa.gov/nasa-brand-center/images-and-media/
+            Current ESA/Hubble site terms also describe a Creative Commons
+            Attribution 4.0 International (CC BY 4.0) licence; the credit
+            line above is reproduced in full either way.
+   Changes: Resized and compressed (WebP); slight contrast/brightness
+            for on-device legibility. Original image by NASA/ESA.
+
+2) Main-screen backdrop — “Cosmic Cliffs” in the Carina Nebula (NIRCam)
+   File:    space/carina_cliffs.webp
+   Source:  https://cdn.esawebb.org/archives/images/large/weic2205a.jpg
+   Page:    https://esawebb.org/images/weic2205a/
+            https://esawebb.org/copyright/
+   Image:   weic2205a, released 12 July 2022
+   Credit:  NASA, ESA, CSA, and STScI
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+            https://creativecommons.org/licenses/by/4.0/
+            ESA/Webb requires that the full credit line be clearly visible.
+   Changes: Cropped to a 9:16 window, resized, slightly darkened, and
+            compressed (WebP). A further vignette is applied at runtime.
+            Original image by NASA, ESA, CSA, and STScI.
+
+NASA identifiers and logos are not used. Use of these images does not
+imply endorsement by NASA, ESA, CSA, or STScI.
+
+Sevz 0.1.5 sky imagery
+======================
+space/sun_4k.webp (3840x3840)
+   Source:  NASA Solar Dynamics Observatory, HMI Intensitygram (continuum), 4096 px "latest" image
+            https://sdo.gsfc.nasa.gov/assets/img/latest/latest_4096_HMIIC.jpg (fetched 2026-11-29)
+   Licence: NASA imagery, public domain (not copyrighted in the US). Credit: NASA/SDO and the HMI science team.
+   Changes: cropped to the disc, colourised from greyscale to a natural sun palette, soft round edge.
+space/moon_4k.webp (3840x3840)
+   Source:  NASA Scientific Visualization Studio, CGI Moon Kit, LRO WAC colour map lroc_color_poles_8k.tif
+            https://svs.gsfc.nasa.gov/4720
+   Licence: NASA imagery, public domain. Credit: NASA's Scientific Visualization Studio / LRO.
+   Changes: rendered as a near-full Moon (orthographic view, soft lighting).
+space/sky_day_5k.webp, space/sky_night_5k.webp (5120x3200)
+   Procedural, made for Sevz (no outside source): day sky with cumulus along the bottom; night starfield with Milky Way.

@@ -1,0 +1,23 @@
+[
+ {"tool_calls":[{"name":"read_screen","arguments":{}}]},
+ {"tool_calls":[{"name":"open_app","arguments":{"name":"Demo Shop"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":3}}]},
+ {"tool_calls":[{"name":"read_screen","arguments":{}}]},
+ {"tool_calls":[{"name":"type_text","arguments":{"field":"Email","text":"kate@example.com"}}]},
+ {"tool_calls":[{"name":"type_text","arguments":{"field":"Password","text":"not-the-password"}}]},
+ {"tool_calls":[{"name":"tap","arguments":{"text":"Sign in"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":2}}]},
+ {"tool_calls":[{"name":"read_screen","arguments":{}}]},
+ {"tool_calls":[{"name":"open_app","arguments":{"name":"Settings"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":4}}]},
+ {"tool_calls":[{"name":"read_screen","arguments":{}}]},
+ {"tool_calls":[{"name":"tap","arguments":{"text":"Display"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":3}}]},
+ {"tool_calls":[{"name":"read_screen","arguments":{}}]},
+ {"tool_calls":[{"name":"scroll","arguments":{"direction":"down"}}]},
+ {"tool_calls":[{"name":"back","arguments":{}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":2}}]},
+ {"tool_calls":[{"name":"read_screen","arguments":{}}]},
+ {"tool_calls":[{"name":"home","arguments":{}}]},
+ {"content":"Done: Demo Shop sign-in tried (wrong password, as expected) and Settings → Display opened and closed."}
+]

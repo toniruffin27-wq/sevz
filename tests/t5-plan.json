@@ -1,0 +1,15 @@
+[
+ ["gate shown: code", ["shot:60-vault-login-code-dialog","code:1111","sleep:7","shot:61-code-wrong-attempt","code:2468"]],
+ ["SEVZ-SAMPLE: sign in", ["shot:62-vault-signed-in"]],
+ ["gate shown: code", ["shot:63-pay-first-code-dialog","code:2468"]],
+ ["ORDER PLACED", []],
+ ["gate shown: confirm:Confirm payment", ["shot:64-pay-trusted-cap0-confirm","tap:Pay"]],
+ ["gate shown: confirm:Confirm payment", ["shot:65-pay-within10pct-trusted","tap:Cancel"]],
+ ["gate shown: code", ["shot:66-pay-over-ceiling-reprompt","tap:Cancel"]],
+ ["gate shown: code", ["shot:67-pay-new-payee-reprompt","tap:Cancel"]],
+ ["gate shown: code", ["shot:68-pay-new-store-reprompt","tap:Cancel"]],
+ ["gate shown: code", ["shot:70-send-first-recipient-code","code:2468"]],
+ ["gate shown: countdown", ["now","tap:Cancel","shot:71-sending-banner-cancelled"]],
+ ["gate shown: countdown", ["sleep:1","shot:72-sending-banner-autosend"]],
+ ["reply:", ["sleep:2","shot:73-chat-after-sends"]]
+]

@@ -1,0 +1,1 @@
+ERROR after 15046 ms: Sevz core in Termux is running but didn't answer within 15 s. The first answer after starting can be slow; if it keeps happening, check ~/jarvis/logs/jarvis.log in Termux.

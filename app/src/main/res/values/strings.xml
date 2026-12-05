@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Source AI Sevz</string>
+    <string name="hands_desc">Sevz hands (optional, off by default). Lets Source AI Sevz read the screen and tap, type and scroll in other apps only when you ask it to. Anything that sends, pays, deletes or submits asks you first on screen. Turn it off here at any time, or press the big STOP button in Sevz.</string>
+    <string name="widget_desc">Sevz status: listening, muted or private, the last reply, and Talk / Mute / Stop.</string>
+    <string name="talk_widget_desc">One tap: talk to Sevz.</string>
+</resources>

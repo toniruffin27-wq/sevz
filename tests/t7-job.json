@@ -1,0 +1,65 @@
+[
+ {
+  "tool_calls": [
+   {
+    "name": "set_voice",
+    "arguments": {
+     "preset": "lady"
+    }
+   }
+  ]
+ },
+ {
+  "tool_calls": [
+   {
+    "name": "set_voice",
+    "arguments": {
+     "preset": "gentleman"
+    }
+   }
+  ]
+ },
+ {
+  "tool_calls": [
+   {
+    "name": "device_info",
+    "arguments": {}
+   }
+  ]
+ },
+ {
+  "tool_calls": [
+   {
+    "name": "open_app",
+    "arguments": {
+     "name": "Demo Shop"
+    }
+   }
+  ]
+ },
+ {
+  "tool_calls": [
+   {
+    "name": "wait",
+    "arguments": {
+     "seconds": 3
+    }
+   }
+  ]
+ },
+ {
+  "tool_calls": [
+   {
+    "name": "send_message",
+    "arguments": {
+     "app": "Demo Shop",
+     "chat": "Seller",
+     "text": "Good morning! Job test message."
+    }
+   }
+  ]
+ },
+ {
+  "content": "Morning brief done: battery read, and your good-morning note went to the Seller."
+ }
+]

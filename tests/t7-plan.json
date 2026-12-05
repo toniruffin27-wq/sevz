@@ -1,0 +1,4 @@
+[
+ ["gate shown: countdown", ["sleep:1","shot:90-job-autosend-banner"]],
+ ["reply:", ["sleep:2","shot:91-job-done"]]
+]

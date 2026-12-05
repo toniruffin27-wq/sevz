@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SevzTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#D4AF37</item>
+        <item name="android:colorPrimaryDark">#040608</item>
+        <item name="android:colorAccent">#B8F0FF</item>
+        <item name="android:windowBackground">#040608</item>
+        <item name="android:statusBarColor">#040608</item>
+        <item name="android:navigationBarColor">#020305</item>
+        <item name="android:textColorPrimary">#F4E4C1</item>
+    </style>
+    <style name="SevzPlasmaScreen">
+        <item name="android:background">@drawable/bg_plasma_screen</item>
+    </style>
+    <style name="SevzPlasmaPanel">
+        <item name="android:background">@drawable/bg_plasma_panel</item>
+    </style>
+    <style name="SevzPlasmaCard">
+        <item name="android:background">@drawable/bg_plasma_card</item>
+    </style>
+    <style name="SevzPlasmaButton">
+        <item name="android:background">@drawable/bg_plasma_button</item>
+        <item name="android:textColor">@color/plasma_text</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+    <style name="SevzPlasmaField">
+        <item name="android:background">@drawable/bg_plasma_field</item>
+        <item name="android:textColor">@color/plasma_text</item>
+        <item name="android:textColorHint">#B8A67E</item>
+    </style>
+    <style name="SevzPlasmaAvatarFrame">
+        <item name="android:background">@drawable/bg_plasma_avatar_frame</item>
+    </style>
+</resources>

@@ -1,0 +1,47 @@
+# Source AI Sevz v0.1.0 (versionCode 1), status 2026-11-18 ~10:50 PM ET
+
+The APK is SourceAISevz-v0.1.apk, also copied as SourceAI-Sevz-v0.1.apk. It is 102,860 bytes.
+sha256 946a486f4c6807f6120b2f44b6b353fd9331a02438e1b1ebe740eb35b1bcd72e
+Package: com.sourceai.sevz, minSdk 26, targetSdk 34. It is pure Java and contains no native libraries, so it runs on arm64 and every other ABI.
+Signing cert SHA-256: 74e8ddb446ff9d8b98a80f271e848c950239ab4e4ff109f4c514355d0ea60683. This is the same publisher as Great Source AI.
+Drive (My Drive root): https://drive.google.com/file/d/13-WY6HGuG1h9zHBZnOTFk63cgWEweqJO/view?usp=drivesdk
+
+Tests ran on emulator-5556 (AVD sevz30, API 30, x86_64, software rendering). They used the test build (-PtestHooks), which has mocked model tool calls and the Demo Shop sample. The release APK has the test hooks compiled out, and Demo Shop, Vault and HandsService are disabled in its manifest.
+
+## Verified (proof in test-shots/)
+- **Launch and HUD:** 01-launch-hud.png. The release build launches: 50-release-launch.png.
+- **Sri Yundura orb:** IDLE, LISTENING, THINKING and RESPONDING screenshots in orb-*.png, plus orb-RESPONDING-frame1/2.png. Runs at about 7-11 fps on the software emulator. Real-phone fps is not measured.
+- **Files:**
+  - list/search by name, type and date; read text; PDF page count and text; image EXIF.
+  - Create folder, plus move and rename with a confirmation dialog.
+  - Delete moves the file to "Sevz Trash". The dialog blocks: the file was unchanged while it was open, Cancel left it alone, and confirming moved it to the trash.
+  - Proof: t1-files-log.txt, 10-*, 11-*, 12-*.
+- **Device tools:**
+  - set_alarm and set_timer intents, and set_reminder via AlarmManager. The reminder notification fired.
+  - device_info, search_contacts, read_clipboard, flashlight call.
+  - create_calendar_event intent, call_number (confirmation, then dialer), draft_sms intent, open_url, web_search, open_app, read_notifications.
+  - Proof: t2-device-log.txt, t2-run.txt, 20-call-confirm.png, 21-dialer-opened.png.
+- **Voice switch by command:** "switch to the lady voice" and "switch to the gentleman voice" work. Proof: t3-voice-net-log.txt, 30-voice-switch-lady.png. The emulator has no TTS engine, so the actual Google voice wasn't heard.
+- **Privacy allowlist:**
+  - openrouter.ai connects.
+  - example.com is blocked (not on the allowlist), and http:// is blocked (not https).
+  - Private mode blocks openrouter.ai.
+  - Proof: t3-voice-net-log.txt.
+- **Tablet:** release build in landscape at 2560x1600, density 320: 51-release-tablet-2560x1600.png.
+
+## Partially verified
+- **Command Center:** About me, How to respond, Rules and voice presets are shown in the release. CC.block() is built into the system prompt of every request, and that code ran in every mocked run, but the recorded request bodies weren't grepped before the release replaced the test build. Jobs are hidden.
+
+## Partially verified, so HIDDEN/OFF in the release
+- **Sevz hands (accessibility):**
+  - read_screen works, password fields show as hidden, and type_text by field works (t4 logs).
+  - tap by text hit Sevz's own window, because the HUD came to the front. The gate caught it (41-hands-submit-gate.png).
+  - Fix needed: refuse to act on Sevz's own window. The service is disabled in the release.
+
+## Built but NOT verified, so HIDDEN/OFF in the release (v0.2)
+- Login vault (Keystore AES-GCM, placeholders and scrub).
+- Approval-code gate, Trusted actions, lockout.
+- checkout_checkpoint / payments, spending cap.
+- send_email / send_sms / send_message auto-send with the 5-second banner and the Sent-by-Sevz log.
+- Jobs, ElevenLabs slots, 2FA from notifications.
+- A real OpenRouter end-to-end tool call: 0 of the allowed 3 requests were used.

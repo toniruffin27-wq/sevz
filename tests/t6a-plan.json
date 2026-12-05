@@ -1,0 +1,6 @@
+[
+ ["gate shown: code", ["code:2468"]],
+ ["gate shown: countdown", ["sleep:1","shot:80-pay-trusted-under-cap-countdown"]],
+ ["gate shown: countdown", ["sleep:1","shot:81-pay-countdown-cancel","tap:Cancel"]],
+ ["reply:", []]
+]

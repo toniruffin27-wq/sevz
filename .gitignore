@@ -1,0 +1,22 @@
+# build outputs
+build/
+.cxx/
+.gradle/
+.externalNativeBuild/
+*.apk
+*.aab
+*.zip
+# secrets / machine-specific — never commit
+local.properties
+signing.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+*.keystore.*
+*.p12
+*.pem
+.env
+*.log
+.idea/
+*.iml

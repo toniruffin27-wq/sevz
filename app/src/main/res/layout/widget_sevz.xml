@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="SEVZ" android:textColor="#D4AF37" android:textSize="15sp" android:textStyle="bold" android:letterSpacing="0.2" />
+    <TextView android:id="@+id/w_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Not listening" android:textColor="#E7C6FF" android:textSize="13sp" />
+    <TextView android:id="@+id/w_reply" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:text="" android:textColor="#FFF5E1" android:textSize="13sp" android:maxLines="4" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/w_talk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Talk" android:textColor="#3FE0FF" />
+        <Button android:id="@+id/w_mute" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Mute" android:textColor="#D4AF37" />
+        <Button android:id="@+id/w_stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Stop" android:textColor="#FF8AAE" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,15 @@
+PASS 1 normal reply via the default URL path /ws -> OK(544ms): MOCK CORE: got 28 chars: hello Sevz, what time is it?
+PASS 2 production entry SevzCore.ask(text) -> 127.0.0.1:8080 -> MOCK CORE: got 19 chars: hello via ask(text)
+PASS 3 unicode round trip (localhost) -> OK(505ms): MOCK CORE: got 17 chars: Kètia — ✓ unicode
+PASS 4 5,003-char message (16-bit frame length) -> OK(504ms): MOCK CORE: got 5003 chars: ual section text manual section text manual section text manual section text END
+PASS 5 70,003-char message + 70k-char reply (64-bit frame length both ways) -> OK(511ms): MOCK CORE: got 70003 chars: 34567890123456789012345678901234567890123456789012345678901234567890123456789BIG xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(70120 chars)
+PASS 6 nothing listening -> exact not-running message -> ERR(0ms): Sevz core isn't running in Termux — start it with jarvis-start
+PASS 7 reply slower than the timeout -> timeout message -> ERR(1506ms): Sevz core in Termux is running but didn't answer within 1 s. The first answer after starting can be slow; if it keeps happening, check ~/jarvis/log…(183 chars)
+PASS 8 slow reply (3 s) inside the 60 s window -> OK(3006ms): MOCK CORE: got 16 chars: slow but in time
+PASS 9 transcript only, never a response -> timeout (transcript ignored) -> ERR(2004ms): Sevz core in Termux is running but didn't answer within 2 s. The first answer after starting can be slow; if it keeps happening, check ~/jarvis/log…(183 chars)
+PASS 10 server closes after transcript -> ERR(4ms): Sevz core closed the connection without answering.
+PASS 11 non-loopback host refused before connecting -> ERR(0ms): Sevz core is only reachable on this tablet (127.0.0.1).
+PASS 12 hostname refused -> ERR(0ms): Sevz core is only reachable on this tablet (127.0.0.1).
+PASS 13 cancel (STOP) while waiting -> ERR(801ms): cancelled
+PASS 14 constants -> ws://127.0.0.1:8080/ws 60000 ms
+TOTAL pass=14 fail=0

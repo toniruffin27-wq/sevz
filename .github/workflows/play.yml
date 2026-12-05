@@ -1,0 +1,59 @@
+name: Send to Play Store (internal testing)
+# Optional. Does nothing unless the PLAY_SERVICE_ACCOUNT_JSON secret exists.
+# Only run on purpose (SourceBots "Send to Play Store" button, after Kate confirms).
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "Release status on the internal track (draft is required until the app's first manual release)"
+        required: false
+        default: draft
+permissions:
+  contents: read
+env:
+  PACKAGE_NAME: com.sourceai.sevz
+  GRADLE_ARGS: "-Pabis=arm64-v8a"
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Is Play set up?
+        id: gate
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then echo "PLAY_SERVICE_ACCOUNT_JSON secret not set: skipping Play upload."; echo "go=false" >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+      - uses: actions/setup-java@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: SDK packages
+        if: steps.gate.outputs.go == 'true' && env.NEEDS_NDK == 'true'
+        env:
+          NEEDS_NDK: "true"
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.3.11579264" "cmake;3.22.1" > /dev/null
+      - name: Build signed AAB
+        if: steps.gate.outputs.go == 'true'
+        env:
+          KS_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 || secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD || secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD || secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS || secrets.SIGNING_KEY_ALIAS }}
+        run: |
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export SIGNING_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          chmod +x gradlew && ./gradlew --no-daemon bundleRelease $GRADLE_ARGS
+      - name: Upload to Play internal testing
+        if: steps.gate.outputs.go == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: app/build/outputs/bundle/release/*.aab
+          track: internal
+          status: ${{ inputs.status }}

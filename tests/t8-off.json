@@ -1,0 +1,6 @@
+[
+ {"tool_calls":[{"name":"open_app","arguments":{"name":"Demo Shop"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":3}}]},
+ {"tool_calls":[{"name":"send_message","arguments":{"app":"Demo Shop","chat":"Seller","text":"Auto-send is off - this must wait for a tap"}}]},
+ {"content":"Auto-send off test finished."}
+]

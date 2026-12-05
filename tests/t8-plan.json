@@ -1,0 +1,4 @@
+[
+ ["gate shown: send-preview", ["sleep:1","shot:95-autosend-off-preview","tap:Don't send"]],
+ ["reply:", []]
+]

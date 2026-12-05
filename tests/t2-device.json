@@ -1,0 +1,20 @@
+[
+ {"tool_calls":[{"name":"set_reminder","arguments":{"text":"Call the printer about the gold foil","in_minutes":1}}]},
+ {"tool_calls":[{"name":"device_info","arguments":{}}]},
+ {"tool_calls":[{"name":"search_contacts","arguments":{"query":"Lotus"}}]},
+ {"tool_calls":[{"name":"read_clipboard","arguments":{}}]},
+ {"tool_calls":[{"name":"flashlight","arguments":{"on":true}}]},
+ {"tool_calls":[{"name":"read_notifications","arguments":{"limit":5}}]},
+ {"tool_calls":[{"name":"set_alarm","arguments":{"hour":7,"minute":30,"label":"Morning prayer"}}]},
+ {"tool_calls":[{"name":"set_timer","arguments":{"seconds":300,"label":"Tea"}}]},
+ {"tool_calls":[{"name":"create_calendar_event","arguments":{"title":"Printer pickup","start":"2026-11-20 10:00","end":"2026-11-20 10:30","location":"Lotus Printing"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":3}}]},
+ {"tool_calls":[{"name":"call_number","arguments":{"number":"Lotus Printer"}}]},
+ {"tool_calls":[{"name":"draft_sms","arguments":{"to":"Lotus Printer","body":"Hi! Is the gold foil order ready?"}}]},
+ {"tool_calls":[{"name":"wait","arguments":{"seconds":3}}]},
+ {"tool_calls":[{"name":"open_url","arguments":{"url":"https://example.com"}}]},
+ {"tool_calls":[{"name":"web_search","arguments":{"query":"sacred geometry gold candles"}}]},
+ {"tool_calls":[{"name":"open_app","arguments":{"name":"Clock"}}]},
+ {"tool_calls":[{"name":"read_notifications","arguments":{"limit":5}}]},
+ {"content":"All set, Kate."}
+]

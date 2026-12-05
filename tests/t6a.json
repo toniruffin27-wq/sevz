@@ -1,0 +1,6 @@
+[
+ {"tool_calls":[{"name":"checkout_checkpoint","arguments":{"merchant":"Demo Shop","items":"Gold lotus candle","total":12.99,"payment_method":"Visa •••• 4242"}}]},
+ {"tool_calls":[{"name":"checkout_checkpoint","arguments":{"merchant":"Demo Shop","items":"Gold lotus candle","total":12.99,"payment_method":"Visa •••• 4242"}}]},
+ {"tool_calls":[{"name":"checkout_checkpoint","arguments":{"merchant":"Demo Shop","items":"Gold lotus candle","total":12.99,"payment_method":"Visa •••• 4242"}}]},
+ {"content":"Cap test finished."}
+]

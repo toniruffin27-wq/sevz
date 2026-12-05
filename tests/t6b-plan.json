@@ -1,0 +1,6 @@
+[
+ ["gate shown: code", ["shot:85-after-revoke-code-again","tap:Cancel"]],
+ ["gate shown: code", ["code:1111","sleep:8","code:2222","sleep:8","code:3333","sleep:8","code:4444","sleep:8","shot:86-four-wrong-codes","code:5555","sleep:3","shot:87-fifth-wrong-locks"]],
+ ["gate shown: confirm:Approvals locked", ["sleep:1","shot:88-approvals-locked","tap:OK"]],
+ ["reply:", []]
+]

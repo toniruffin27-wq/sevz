@@ -1,0 +1,13 @@
+[
+ {"tool_calls":[{"name":"list_files","arguments":{"path":"/sdcard/SevzTest","query":"report"}}]},
+ {"tool_calls":[{"name":"list_files","arguments":{"path":"/sdcard","type":"pdf","modified_within_days":1}}]},
+ {"tool_calls":[{"name":"read_file","arguments":{"path":"/sdcard/SevzTest/meeting-notes.txt"}}]},
+ {"tool_calls":[{"name":"read_file","arguments":{"path":"/sdcard/SevzTest/Quarterly-Report.pdf"}}]},
+ {"tool_calls":[{"name":"read_file","arguments":{"path":"/sdcard/SevzTest/lotus-photo.jpg"}}]},
+ {"tool_calls":[{"name":"create_folder","arguments":{"path":"/sdcard/SevzTest/Reports"}}]},
+ {"tool_calls":[{"name":"move_file","arguments":{"from":"/sdcard/SevzTest/Quarterly-Report.pdf","to":"/sdcard/SevzTest/Reports"}}]},
+ {"tool_calls":[{"name":"rename_file","arguments":{"path":"/sdcard/SevzTest/meeting-notes.txt","new_name":"2026-11-18 meeting notes.txt"}}]},
+ {"tool_calls":[{"name":"delete_file","arguments":{"path":"/sdcard/SevzTest/old-draft.txt"}}]},
+ {"tool_calls":[{"name":"delete_file","arguments":{"path":"/sdcard/SevzTest/old-draft.txt"}}]},
+ {"content":"Done, Kate. Your report is filed in Reports, the notes are renamed, and the old draft is in Sevz Trash."}
+]

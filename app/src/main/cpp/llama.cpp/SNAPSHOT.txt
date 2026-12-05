@@ -1,0 +1,1 @@
+llama.cpp snapshot from github.com/ggml-org/llama.cpp commit b001d7bb22f45f246b43c482c0a877fef7626bee (2026-11-19 01:36:17 +0100), MIT license. Only build sources copied.
