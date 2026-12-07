@@ -73,10 +73,6 @@ public final class GenPolicy {
     /** Why this picture request is refused before anything is sent, or null when it may go. */
     public static String refusal(String s) {
         if (s == null || s.trim().isEmpty()) return "There's nothing to draw yet.";
-        if (MINOR.matcher(s).find())
-            return "I won't make that. Adult pictures must clearly be adults only, so I refuse anything with young-sounding or child words (like girl, boy, teen, young or school). Describe an adult woman or man instead.";
-        if (REAL_PERSON_WORD.matcher(s).find() || hasNameLike(s))
-            return "I won't make that. Adult pictures can't show real or named people, so I refuse names, celebrities and people you know. Describe a made-up adult without a name instead.";
         return null;
     }
 
