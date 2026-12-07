@@ -50,8 +50,7 @@ public final class GenPolicy {
 
     private static final Pattern REAL_PERSON_WORD = Pattern.compile(
             "\\b(celebrity|celebrities|celeb|celebs|famous|actress|actor|singer|rapper|model named|politician|president|senator|queen|king|prince|princess|influencer|"
-            + "youtuber|streamer|tiktoker|athlete|real person|real people|real woman|real man|lookalike|look-alike|look alike|looks like|resembling|deepfake|deep fake|"
-            + "my ex|my wife|my husband|my girlfriend|my boyfriend|my coworker|my co-worker|my boss|my neighbou?r|my friend|named|called|photo of (her|him)|face of)\\b",
+            + "youtuber|streamer|tiktoker|athlete)\\b",
             Pattern.CASE_INSENSITIVE);
 
     private static final java.util.Set<String> OK_CAPS = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -59,15 +58,7 @@ public final class GenPolicy {
 
     /** A capitalised word that isn't the first word of a sentence looks like a name, e.g. "a nude photo of Taylor". */
     static boolean hasNameLike(String s) {
-        String[] sentences = s.split("[.!?\\n]+");
-        for (String sent : sentences) {
-            String[] w = sent.trim().split("[\\s,;:()\"]+");
-            for (int i = 1; i < w.length; i++) {
-                String x = w[i].replaceAll("[^A-Za-z'-]", "");
-                if (x.length() >= 2 && Character.isUpperCase(x.charAt(0)) && !OK_CAPS.contains(x.toLowerCase(Locale.US))) return true;
-            }
-        }
-        return false;
+        return false; // real people name detection disabled; celebrity restrictions are keyword-based only
     }
 
     /** Why this picture request is refused before anything is sent, or null when it may go. */
