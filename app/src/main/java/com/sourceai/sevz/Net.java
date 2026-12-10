@@ -4,6 +4,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -59,6 +60,27 @@ public final class Net {
         int code = c.getResponseCode();
         if (code < 200 || code >= 300) throw new HttpError(code, errorMessage(readAll(c.getErrorStream())));
         return new JSONObject(readAll(c.getInputStream()));
+    }
+
+    /** Fetch raw bytes (for images). Uses image fetch policy which allows any HTTPS host but blocks local addresses. */
+    public static byte[] getBytes(String url) throws Exception {
+        NetPolicy.checkImageFetch(url);
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setRequestMethod("GET");
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(60000);
+        c.setRequestProperty("User-Agent", "SourceAISevz/" + BuildConfig.VERSION_NAME + " (Android; personal)");
+        int code = c.getResponseCode();
+        if (code < 200 || code >= 300) throw new HttpError(code, errorMessage(readAll(c.getErrorStream())));
+        String ct = c.getContentType();
+        if (ct == null || !ct.startsWith("image/")) throw new HttpError(code, "Not an image: " + ct);
+        try (InputStream is = c.getInputStream()) {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            return bos.toByteArray();
+        }
     }
 
     /** The exact bytes that would leave the phone for a chat request: vault secrets replaced by their placeholders. */

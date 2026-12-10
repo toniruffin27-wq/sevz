@@ -34,6 +34,7 @@ public final class NetPolicy {
         if (S.privateMode()) return "Private mode is on";
         for (String a : ALLOWED) if (h.equals(a)) return null;
         if (h.equals("api.elevenlabs.io")) return S.p().getString("elevenKey", "").trim().isEmpty() ? "no ElevenLabs key set" : null;
+        if (h.equals("duckduckgo.com") || h.equals("html.duckduckgo.com")) return null;   // web search (safe search off via kp=-1)
         return "not on the allowlist";
     }
 
@@ -83,6 +84,25 @@ public final class NetPolicy {
         if (why == null) { Log.i("SEVZ-Net", "model download host allowed: " + h); return; }
         synchronized (log) { log.addFirst(h + " (" + why + ")"); while (log.size() > 30) log.removeLast(); }
         Log.w("SEVZ-Net", "blocked host " + h + ": " + why);
+        throw new Blocked(h, why);
+    }
+
+    /** Image fetch: allows any HTTPS host for GET requests that return an image, but blocks local addresses. */
+    public static void checkImageFetch(String url) throws Blocked {
+        String h = host(url), why = null;
+        if (!url.toLowerCase(Locale.US).startsWith("https://")) why = "not https";
+        else if (S.privateMode()) why = "Private mode is on";
+        else {
+            try {
+                java.net.InetAddress[] addrs = java.net.InetAddress.getAllByName(h);
+                why = rebindReason(addrs);
+            } catch (java.net.UnknownHostException e) {
+                why = "could not resolve";
+            }
+        }
+        if (why == null) { Log.i("SEVZ-Net", "image fetch allowed: " + h); return; }
+        synchronized (log) { log.addFirst(h + " (" + why + ")"); while (log.size() > 30) log.removeLast(); }
+        Log.w("SEVZ-Net", "blocked image host " + h + ": " + why);
         throw new Blocked(h, why);
     }
 

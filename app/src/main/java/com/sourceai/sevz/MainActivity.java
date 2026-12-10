@@ -34,6 +34,7 @@ import android.widget.TextView;
 import org.json.JSONArray;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.util.Locale;
 
 /** The Jarvis HUD: Sri Yundura orb, live captions, step log, big STOP, hands-free voice, and the text-chat fallback. */
@@ -682,6 +683,40 @@ public class MainActivity extends Activity {
             android.graphics.Bitmap bm = null; String err = null;
             try { bm = PhotoViewer.decode(SevScreen.fetch(name), 1600); }
             catch (SevScreen.ScreenError e) { err = e.getMessage(); }
+            catch (OutOfMemoryError e) { err = "The picture is too big to show here; open it in the Library."; }
+            final android.graphics.Bitmap fb = bm; final String fe = err;
+            ui.post(() -> {
+                if (inline && name.equals(picName)) {
+                    if (fb != null) { picView.setImageBitmap(fb); picCaption.setText("“" + alt + "”  ·  tap the picture for full screen"); }
+                    else picCaption.setText(fe == null ? "Couldn't show the picture." : fe);
+                }
+                if (bubble != null && fb != null) bubble.setImageBitmap(fb);
+                Kit.announce(caption, fb != null ? "Picture ready: " + alt + ". Save to Gallery button is below it." : "The picture was made, but I couldn't show it. " + (fe == null ? "" : fe));
+            });
+        });
+        if (S.p().getBoolean("picAutoSave", false)) PhotoViewer.saveFromSev(this, name, null, null);
+    }
+
+    /** Show a web-fetched image by file name in the Sevz picture cache. */
+    void onWebImage(String name) {
+        java.io.File f = new java.io.File(new java.io.File(getFilesDir(), "sevz_pics"), name);
+        if (!f.exists()) { caption.setText("Image not found: " + name); return; }
+        boolean inline = S.p().getBoolean("picInline", true);
+        final String alt = name;
+        shownPics.add(name);
+        if (inline) {
+            stopClip();
+            picName = name;
+            picView.setImageDrawable(null);
+            picView.setContentDescription("Web image: " + alt + ". Double tap for full screen.");
+            picCaption.setText("Loading “" + alt + "”…");
+            picPanel.setVisibility(chatMode ? View.GONE : View.VISIBLE);
+        }
+        final ImageView bubble = inline ? addPicBubble(name, alt) : null;
+        PhotoViewer.IO.execute(() -> {
+            android.graphics.Bitmap bm = null; String err = null;
+            try { bm = PhotoViewer.decode(java.io.FileInputStream(f), 1600); }
+            catch (Exception e) { err = e.getMessage(); }
             catch (OutOfMemoryError e) { err = "The picture is too big to show here; open it in the Library."; }
             final android.graphics.Bitmap fb = bm; final String fe = err;
             ui.post(() -> {

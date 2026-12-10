@@ -25,6 +25,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.FileOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -64,6 +65,8 @@ public final class Tools {
         {"send_message", "Press Send in a chat app (WhatsApp, Messages, etc.) after you have opened the chat with hands. Types the text into the message box first if given.", "app*:string:app name", "chat*:string:the person or group", "text*:string:the message"},
         {"call_number", "Open the dialer with a number ready; she presses call.", "number*:string:phone number or contact name"},
         {"open_url", "Open a web page in her browser.", "url*:string:https URL"},
+        {"search_web", "Search the web programmatically (DuckDuckGo, safe search off). Returns top results with titles, snippets, and URLs.", "query*:string:search terms", "max_results:integer:default 5"},
+        {"fetch_image", "Download an image from a URL and save it to Sevz's picture cache. Returns the picture name for viewing.", "url*:string:direct image URL"},
         {"web_search", "Search the web in her browser.", "query*:string:search terms"},
         {"flashlight", "Turn the flashlight on or off.", "on*:boolean:true for on"},
         {"device_info", "Battery level, charging, storage, phone model, Android version, network and time."},
@@ -242,6 +245,8 @@ public final class Tools {
                 if (new Intent(Intent.ACTION_VIEW, Uri.parse(u)).resolveActivity(c.getPackageManager()) == null) return "No browser is installed.";
                 start(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); return "Opened " + u + " in her browser.";
             }
+            case "search_web": return searchWeb(a.optString("query"), a.optInt("max_results", 5));
+            case "fetch_image": return fetchImage(a.optString("url"));
             case "web_search": start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(a.optString("query"))))); return "Opened a web search for '" + a.optString("query") + "' in her browser.";
             case "flashlight": return torch(a.optBoolean("on"));
             case "device_info": return deviceInfo();
@@ -399,6 +404,53 @@ public final class Tools {
         if (!ok) return "NOT approved. Do not tap the pay button. Stop and tell her.";
         HandsService.payAllowanceUntil = System.currentTimeMillis() + 90000;
         return "APPROVED. You may now tap the final pay/place-order button once (within 90 s).";
+    }
+
+    private String searchWeb(String query, int maxResults) {
+        try {
+            String encoded = Uri.encode(query);
+            String url = "https://html.duckduckgo.com/html/?q=" + encoded + "&kp=-1"; // kp=-1 = safe search off
+            String html = Net.readAll(new URL(url).openStream());
+            // Parse results: each result is in <a class="result__snippet" ...> or similar
+            java.util.List<String[]> results = new java.util.ArrayList<>();
+            java.util.regex.Pattern p = java.util.regex.Pattern.compile("<a[^>]*class=\"result__snippet\"[^>]*href=\"([^\"]*)\"[^>]*>([^<]*)</a>", java.util.regex.Pattern.DOTALL);
+            java.util.regex.Matcher m = p.matcher(html);
+            while (m.find() && results.size() < maxResults) {
+                String link = m.group(1);
+                String snippet = m.group(2).replaceAll("<[^>]+>", "").replaceAll("&[a-z]+;", " ").trim();
+                if (!link.isEmpty()) results.add(new String[]{link, snippet});
+            }
+            // Also get titles from result__title
+            p = java.util.regex.Pattern.compile("<a[^>]*class=\"result__title\"[^>]*href=\"([^\"]*)\"[^>]*>([^<]*)</a>", java.util.regex.Pattern.DOTALL);
+            m = p.matcher(html);
+            java.util.List<String> titles = new java.util.ArrayList<>();
+            while (m.find()) titles.add(m.group(2).replaceAll("<[^>]+>", "").replaceAll("&[a-z]+;", " ").trim());
+            StringBuilder sb = new StringBuilder("Web search results for: " + query + "\n\n");
+            for (int i = 0; i < results.size(); i++) {
+                String title = i < titles.size() ? titles.get(i) : "Result " + (i+1);
+                sb.append(i+1).append(". ").append(title).append("\n   ").append(results.get(i)[1]).append("\n   ").append(results.get(i)[0]).append("\n\n");
+            }
+            if (results.isEmpty()) sb.append("No results found.");
+            return sb.toString();
+        } catch (Exception e) {
+            return "Search failed: " + e.getMessage();
+        }
+    }
+
+    private String fetchImage(String url) {
+        try {
+            byte[] data = Net.getBytes(url);
+            // Save to Sevz picture cache with a generated name
+            String name = "web-" + System.currentTimeMillis() + ".jpg";
+            java.io.File dir = new java.io.File(c.getFilesDir(), "sevz_pics");
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f)) { fos.write(data); }
+            // Return the name so it can be shown via onPicture logic
+            return "Image saved as " + name + " (" + data.length + " bytes). Use the picture viewer to see it.";
+        } catch (Exception e) {
+            return "Failed to fetch image: " + e.getMessage();
+        }
     }
 
     // ---------------- sending ----------------
