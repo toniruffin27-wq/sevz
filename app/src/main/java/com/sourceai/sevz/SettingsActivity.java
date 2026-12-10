@@ -254,7 +254,6 @@ public class SettingsActivity extends Activity {
         kit.action(cc, "Command Center", "Jobs, approval code, trusted actions, voices and the sent log.", null, () -> Fx.start(this, new Intent(this, CommandCenterActivity.class)));
         kit.action(cc, "🧠 Memory", MemoryStore.all().size() + " things Sev remembers about you. View, edit or delete them.", null, () -> Fx.start(this, new Intent(this, MemoryActivity.class)));   // v0.1.12
         jobsSection();
-        adultPicsSection();
         if (S.on(S.V_VAULT)) kit.action(cc, "🔐 Vault", "Your saved logins, encrypted on this tablet.", null, () -> startActivity(new Intent(this, VaultActivity.class)));
 
         // ---------------- Permissions ----------------
@@ -434,33 +433,5 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    // ---------------- v0.1.12: adult pictures (the only online feature; OFF by default) ----------------
-    private void adultPicsSection() {
-        LinearLayout a = kit.section("Adult pictures (online, Cloudflare)", "◐");
-        kit.note(a, "Off by default. When on, ONLY picture requests (\"draw…\") go online to Cloudflare Workers AI (flux-1-schnell, 1024x1024). Chats, memory and everything else stay on this tablet. "
-                + "Refused before anything is sent: anything with young-sounding or child words, and real or named people. Private mode still blocks it.");
-        final Runnable[] rebuild = { this::build };
-        kit.toggle(a, "Adult pictures (online, Cloudflare)", GenRouter.hasCreds() ? "Account ID and API token saved." : "Paste your Account ID and API token below first.", GenRouter.switchOn(), on -> {
-            if (!on) { S.p().edit().putBoolean(GenRouter.PREF_ON, false).apply(); return; }
-            if (S.p().getBoolean(GenRouter.PREF_WARNED, false)) { S.p().edit().putBoolean(GenRouter.PREF_ON, true).apply(); return; }
-            new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Pictures go online")
-                    .setMessage("With this on, the words of your picture requests leave the tablet and go to Cloudflare to make the picture. Cloudflare's own content filters and terms apply, and it may refuse some pictures. Nothing else leaves the tablet.")
-                    .setPositiveButton("I understand, turn on", (d, w) -> { S.p().edit().putBoolean(GenRouter.PREF_WARNED, true).putBoolean(GenRouter.PREF_ON, true).apply(); rebuild[0].run(); })
-                    .setNegativeButton("Cancel", (d, w) -> rebuild[0].run()).setOnCancelListener(d -> rebuild[0].run()).show();
-        });
-        String acct = GenRouter.masked(GenRouter.PREF_ACCT), tok = GenRouter.masked(GenRouter.PREF_TOKEN);
-        kit.action(a, "Cloudflare Account ID and API token", acct.isEmpty() ? "Not saved" : "Saved: account " + acct + ", token " + tok + " (encrypted on this tablet)", acct.isEmpty() ? "Paste" : "Replace", () -> {
-            LinearLayout f = new LinearLayout(this); f.setOrientation(LinearLayout.VERTICAL); int p = (int) (16 * getResources().getDisplayMetrics().density); f.setPadding(p, p, p, 0);
-            final android.widget.EditText ea = new android.widget.EditText(this); ea.setHint("Account ID (32 characters)"); ea.setSingleLine(true); f.addView(ea);
-            final android.widget.EditText et = new android.widget.EditText(this); et.setHint("API token (Workers AI)"); et.setSingleLine(true);
-            et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); f.addView(et);
-            new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Cloudflare").setView(f)
-                    .setPositiveButton("Save", (d, w) -> {
-                        String sa = ea.getText().toString().trim(), st = et.getText().toString().trim();
-                        if (!GenPolicy.validAccount(sa) || !GenPolicy.validToken(st)) { Ui.toast(this, "That doesn't look like a Cloudflare Account ID (32 letters and numbers) and API token."); return; }
-                        try { GenRouter.saveCreds(sa, st); Ui.toast(this, "Saved, encrypted on this tablet."); } catch (Exception e) { Ui.toast(this, "Couldn't save them."); }
-                        rebuild[0].run();
-                    }).setNeutralButton("Remove saved", (d, w) -> { GenRouter.clearCreds(); rebuild[0].run(); }).setNegativeButton("Cancel", null).show();
-        });
-    }
+
 }
