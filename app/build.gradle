@@ -6,8 +6,8 @@ android {
         applicationId 'com.sourceai.sevz'
         minSdk 26
         targetSdk 34
-        versionCode 36
-        versionName '0.1.22'
+        versionCode 37
+        versionName '0.1.23'
         boolean th = project.hasProperty('testHooks')
         buildConfigField 'boolean', 'TEST_HOOKS', th ? 'true' : 'false'
         resValue 'bool', 'test_hooks', th ? 'true' : 'false'

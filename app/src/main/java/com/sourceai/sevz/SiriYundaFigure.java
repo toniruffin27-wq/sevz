@@ -60,7 +60,7 @@ public class SiriYundaFigure extends FrameLayout {
     private static final int NSP = 90;
     private final float[] spx = new float[NSP], spy = new float[NSP], spp = new float[NSP], sps = new float[NSP];
     private boolean spInit;
-    private final SourceSuiteUi.PlasmaOrb plasma = new SourceSuiteUi.PlasmaOrb();
+    private final PlasmaStarOrb plasma = new PlasmaStarOrb();   // v0.1.23 translucent plasma star orb
     // v0.1.21 living-alien motion: blinking eyes with gaze, speaking jaw, attentive lean, thinking neural scan
     private static final float EYE_LX = 630f, EYE_LY = 305f, EYE_RX = 705f, EYE_RY = 288f, MOUTH_X = 622f, MOUTH_Y = 402f;
     private float jaw, lean, gazeX, gazeY, blink = 1f;
@@ -84,6 +84,7 @@ public class SiriYundaFigure extends FrameLayout {
         addView(orb, new LayoutParams(10, 10, Gravity.TOP | Gravity.START));
         atop.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
         initSparkles();
+        plasma.attach(this);
     }
 
     static synchronized Bitmap ensureMecha(Context c) {
