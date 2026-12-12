@@ -312,6 +312,39 @@ public class SettingsActivity extends Activity {
             kit.toggle(otp, "Fill 2FA codes from notifications", "Off by default (needs notification access). The code is typed locally; never shown, spoken or sent to the model.",
                     S.otpFromNotifs(), on -> S.p().edit().putBoolean("otpFromNotifs", on).apply());
         }
+        // Adult pictures (Cloudflare) — always visible now
+        {
+            LinearLayout adp = kit.section("Adult pictures", "🔞");
+            kit.toggle(adp, "Adult pictures (online, Cloudflare)", "OFF: all picture requests go to Sev core on this tablet. ON: picture requests go to Cloudflare Workers AI (Flux Schnell) using your Account ID and API token. The token and account are encrypted on this tablet, never logged, never sent to Sev core.",
+                    GenRouter.switchOn(), on -> {
+                        S.p().edit().putBoolean(GenRouter.PREF_ON, on).apply();
+                        build();
+                    });
+            if (GenRouter.switchOn()) {
+                kit.action(adp, "Cloudflare Account ID", GenRouter.masked(GenRouter.PREF_ACCT), "Set", () -> {
+                    final EditText e = new EditText(this); e.setHint("32 hex characters"); e.setSingleLine(true); e.setTextColor(0xFFF5EBD7); e.setHintTextColor(0x99F5EBD7);
+                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Cloudflare Account ID").setMessage("Find it on the Cloudflare dashboard (Workers AI → Use REST API → Account ID). It's 32 hex characters.").setView(e)
+                            .setPositiveButton("Save", (d, w) -> {
+                                try { GenRouter.saveCreds(e.getText().toString(), Vault.dec(S.p().getString(GenRouter.PREF_TOKEN, ""))); Ui.toast(this, "Saved"); build(); }
+                                catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
+                            }).setNegativeButton("Cancel", null).show();
+                });
+                kit.action(adp, "Cloudflare API Token", GenRouter.masked(GenRouter.PREF_TOKEN), "Set", () -> {
+                    final EditText e = new EditText(this); e.setHint("API token with Workers AI permission"); e.setSingleLine(true); e.setTextColor(0xFFF5EBD7); e.setHintTextColor(0x99F5EBD7);
+                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Cloudflare API Token").setMessage("Create a token at Cloudflare dashboard → My Profile → API Tokens → Create Token → Workers AI → Edit. Paste it here.").setView(e)
+                            .setPositiveButton("Save", (d, w) -> {
+                                try { GenRouter.saveCreds(Vault.dec(S.p().getString(GenRouter.PREF_ACCT, "")), e.getText().toString()); Ui.toast(this, "Saved"); build(); }
+                                catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
+                            }).setNegativeButton("Cancel", null).show();
+                });
+                kit.action(adp, "Clear credentials", "Removes the saved Account ID and API token.", "Clear", () -> {
+                    GenRouter.clearCreds();
+                    Ui.toast(this, "Cleared");
+                    build();
+                });
+                kit.note(adp, "Pictures are generated at 1024×1024 and saved to Pictures/Sev. Only picture requests (\"draw…\", \"paint…\", \"generate a picture of…\") go to Cloudflare; chat still goes to Sev core. Cloudflare's own safety filters apply.");
+            }
+        }
 
         // ---------------- Advanced ----------------
         LinearLayout adv = kit.section("Advanced", "⚙");
