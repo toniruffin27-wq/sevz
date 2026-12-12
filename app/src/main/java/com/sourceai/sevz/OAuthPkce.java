@@ -40,7 +40,7 @@ final class OAuthPkce {
         try { return Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes("US-ASCII"))); }
         catch (Exception e) { throw new IllegalStateException(e); }
     }
-    static String enc(String s) { try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (Exception e) { throw new IllegalStateException(e); } }
+    static String enc(String s) { try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20").replace("%7E", "~");   // RFC 3986: '~' is unreserved } catch (Exception e) { throw new IllegalStateException(e); } }
     static String scopeFor(String provider) { return SDM.equals(provider) ? SCOPE_SDM : SCOPE_DRIVE; }
     /** Client IDs look like 1234-abc.apps.googleusercontent.com. */
     static boolean plausibleClientId(String id) { return id != null && id.trim().matches("[0-9]+-[0-9a-zA-Z_]+\\.apps\\.googleusercontent\\.com"); }

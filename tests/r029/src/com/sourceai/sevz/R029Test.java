@@ -88,6 +88,8 @@ public class R029Test {
         ok(OAuthPkce.parseRedirect("https://evil.example/oauth2redirect?code=x").isEmpty() && OAuthPkce.parseRedirect("com.sourceai.sevz:/other?code=x").isEmpty() && OAuthPkce.parseRedirect(null).isEmpty(), "foreign redirect ignored");
         ok("access_denied".equals(OAuthPkce.parseRedirect("com.sourceai.sevz:/oauth2redirect?error=access_denied&state=a").get("error")), "error redirect parsed");
         ok(OAuthPkce.stateMatches("abc", "abc") && !OAuthPkce.stateMatches("abc", "abd") && !OAuthPkce.stateMatches("abc", null) && !OAuthPkce.stateMatches(null, "abc") && !OAuthPkce.stateMatches("", ""), "state check (CSRF)");
+        ok(OAuthPkce.enc("a~b c+d").equals("a~b%20c%2Bd"), "form/query encoding keeps unreserved '~', spaces as %20");
+        for (int i = 0; i < 200; i++) { String vv = OAuthPkce.newVerifier(r); ok(OAuthPkce.tokenBody(cid, "c", vv).contains("code_verifier=" + vv), "verifier sent verbatim (unreserved chars) #" + i); }
         String tb = OAuthPkce.tokenBody(cid, "4/0AX", v);
         ok(tb.contains("code_verifier=" + v) && tb.contains("grant_type=authorization_code") && tb.contains("code=4%2F0AX") && tb.contains("redirect_uri=com.sourceai.sevz%3A%2Foauth2redirect"), "token exchange body");
         ok(OAuthPkce.refreshBody(cid, "1//r").contains("grant_type=refresh_token") && OAuthPkce.revokeBody("t").equals("token=t"), "refresh + revoke bodies");
