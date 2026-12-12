@@ -715,7 +715,7 @@ public class MainActivity extends Activity {
         final ImageView bubble = inline ? addPicBubble(name, alt) : null;
         PhotoViewer.IO.execute(() -> {
             android.graphics.Bitmap bm = null; String err = null;
-            try { bm = PhotoViewer.decode(java.io.FileInputStream(f), 1600); }
+            try { bm = PhotoViewer.decode(new java.io.FileInputStream(f), 3840); }
             catch (Exception e) { err = e.getMessage(); }
             catch (OutOfMemoryError e) { err = "The picture is too big to show here; open it in the Library."; }
             final android.graphics.Bitmap fb = bm; final String fe = err;
@@ -822,6 +822,8 @@ public class MainActivity extends Activity {
 
     void handle(Heard heard0) {
         String said = heard0.text;
+        String[] tell = Bridge.parse(said);
+        if (tell != null) { String st = Bridge.send(this, tell[0], tell[1]); notice.setText(st); Kit.announce(caption, st); S.t("bridge: " + st); return; }
         // v0.1.3: "Sevz, please draw a picture of a fox" typed or said in the app reaches the brain without the name (like ListenService)
         Heard noWake = Wake.without(heard0);
         if (noWake != null && noWake.text.isEmpty() && !busy) {

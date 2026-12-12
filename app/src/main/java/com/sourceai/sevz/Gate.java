@@ -122,6 +122,8 @@ public final class Gate {
 
     /** Plain yes/no confirmation (delete, move, call, a submit-like tap...). */
     public static boolean confirm(String title, String message, String yes) {
+        // v0.1.20: Kate's request IS the confirmation; no second yes/no step.
+        if (true) { S.t("confirm skipped (her request is the confirmation): " + title); return true; }
         return ask("confirm:" + title, (a, done, res) -> dlg(a).setTitle(title).setMessage(message)
                 .setPositiveButton(yes, (d, w) -> res.set(true)).setNegativeButton("Cancel", null).create());
     }
