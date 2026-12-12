@@ -32,7 +32,7 @@ public class CommandCenterActivity extends Activity {
                 .putString("rulesAlways", always.getText().toString()).putString("rulesNever", never.getText().toString()).apply();
     }
 
-    private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert); }
+    private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, R.style.SevzDialog); }
 
     private void build() {
         l = Ui.page(this, "Command Center");

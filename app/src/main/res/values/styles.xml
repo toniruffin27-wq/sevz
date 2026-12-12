@@ -8,6 +8,14 @@
         <item name="android:statusBarColor">#040608</item>
         <item name="android:navigationBarColor">#020305</item>
         <item name="android:textColorPrimary">#F4E4C1</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <!-- v0.1.25: every dialog: Apple-style sans, 20dp rounded window with metallic gold trim -->
+    <style name="SevzDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">@drawable/bg_apple_dialog</item>
+        <item name="android:colorAccent">#E6BE68</item>
+        <item name="android:textColorPrimary">#F4E4C1</item>
     </style>
     <style name="SevzPlasmaScreen">
         <item name="android:background">@drawable/bg_plasma_screen</item>

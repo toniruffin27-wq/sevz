@@ -46,17 +46,8 @@ public final class SourceSuiteUi {
         p.setShader(wp); p.setAlpha(255); c.drawRect(0, 0, w, h, p); p.setShader(null);
     }
 
-    /** Detailed double border (gold outer line, soft gold inner line) around the whole app window. */
-    public static Drawable appBorder(float density) {
-        GradientDrawable outer = new GradientDrawable();
-        outer.setColor(Color.TRANSPARENT); outer.setCornerRadius(22 * density); outer.setStroke(Math.round(2 * density), GOLD);
-        GradientDrawable inner = new GradientDrawable();
-        inner.setColor(Color.TRANSPARENT); inner.setCornerRadius(18 * density); inner.setStroke(Math.max(1, Math.round(density)), 0x80F3D27A);
-        LayerDrawable l = new LayerDrawable(new Drawable[]{outer, inner});
-        int in = Math.round(4 * density);
-        l.setLayerInset(1, in, in, in, in);
-        return l;
-    }
+    /** v0.1.25: whole-window frame in the metallic gold trim (multi-stop gradient, full-density anti-aliased stroke, inner highlight). */
+    public static Drawable appBorder(float density) { return AppleStyle.border(density); }
 
     /** Every window/dialog opens and closes full screen (MATCH_PARENT x MATCH_PARENT). */
     public static void fullScreen(Dialog d) {

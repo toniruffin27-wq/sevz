@@ -15,7 +15,7 @@ public class MemoryActivity extends Activity {
     @Override protected void onCreate(Bundle b) { super.onCreate(b); S.init(this); }
     @Override protected void onResume() { super.onResume(); build(); }
 
-    private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert); }
+    private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, R.style.SevzDialog); }
 
     private void build() {
         LinearLayout l = Ui.page(this, "Memory");

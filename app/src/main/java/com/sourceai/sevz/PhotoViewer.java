@@ -132,8 +132,8 @@ final class PhotoViewer {
         b.setContentDescription(desc);
         b.setMinHeight(Ui.dpI(a, 52)); b.setMinimumHeight(Ui.dpI(a, 52));
         b.setPadding(Ui.dpI(a, 18), 0, Ui.dpI(a, 18), 0);
-        if (gold) { b.setBackgroundResource(R.drawable.bg_plasma_button_gold); b.setTextColor(Color.BLACK); }
-        else { b.setBackgroundResource(R.drawable.bg_plasma_button); b.setTextColor(Color.parseColor("#F4E4C1")); }
+        if (gold) { AppleStyle.bg(b, AppleStyle.Kind.BUTTON_GOLD); b.setTextColor(Color.BLACK); }
+        else { AppleStyle.bg(b, AppleStyle.Kind.BUTTON); b.setTextColor(Color.parseColor("#F4E4C1")); }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(Ui.dpI(a, 6), 0, Ui.dpI(a, 6), 0);
         b.setLayoutParams(lp);
@@ -160,7 +160,7 @@ final class PhotoViewer {
     }
 
     static void confirmDelete(Activity a, String what, boolean fromGallery, Runnable yes) {
-        new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(a, R.style.SevzDialog)
                 .setTitle("Delete this?")
                 .setMessage("“" + what + "” will be deleted " + (fromGallery ? "from your Gallery (Pictures/Sev)" : "from Sev's folder on this tablet") + ". This can't be undone.")
                 .setPositiveButton("Delete", (d, w) -> yes.run())

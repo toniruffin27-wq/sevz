@@ -32,7 +32,6 @@ final class Kit {
     final LinearLayout body;        // cards go here
     final LinearLayout nav;         // section list (null on narrow screens)
     final boolean wide;
-    private final Typeface serif;
 
     interface Toggle { void set(boolean on); }
     interface Slide { void set(int progress, boolean fromUser); }
@@ -45,7 +44,6 @@ final class Kit {
     Kit(Activity a, String title, Runnable back, boolean sideList) {
         this.a = a;
         th = Ui.theme(a);
-        serif = Ui.serifSC(a);
         a.getWindow().setStatusBarColor(th.night ? Color.BLACK : Color.parseColor("#1C1C20"));
         a.getWindow().setNavigationBarColor(th.night ? Color.BLACK : Color.parseColor("#FAD6A0"));
         int flags = 0;
@@ -53,7 +51,7 @@ final class Kit {
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
 
         FrameLayout root = new FrameLayout(a);
-        root.setBackgroundResource(R.drawable.bg_plasma_screen);   // the themed plasma border stays
+        AppleStyle.bg(root, AppleStyle.Kind.SCREEN);   // the themed plasma border stays
         int inset = dpI(6);
         root.setPadding(inset, inset, inset, inset);
         sky = new CelestialView(a, th.night);
@@ -68,7 +66,7 @@ final class Kit {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dpI(8), dpI(6), dpI(12), dpI(6));
-        bar.setBackgroundResource(R.drawable.bg_plasma_header);
+        AppleStyle.bg(bar, AppleStyle.Kind.HEADER);
         Button bk = new Button(a);
         bk.setText("‹ Back"); bk.setAllCaps(false); bk.setTextColor(Color.parseColor("#F3E2B3")); bk.setTextSize(16);
         bk.setBackgroundColor(Color.TRANSPARENT); bk.setContentDescription("Back");
@@ -76,7 +74,7 @@ final class Kit {
         bk.setOnClickListener(v -> back.run());
         bar.addView(bk);
         TextView t = new TextView(a);
-        t.setText(title); t.setTextSize(24); t.setTypeface(serif); t.setTextColor(Color.parseColor("#F3D27A"));
+        t.setText(title); t.setTextSize(24); AppleStyle.title(t); t.setTextColor(Color.parseColor("#F3D27A"));
         t.setPadding(dpI(8), 0, 0, 0);
         if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
         bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
@@ -114,16 +112,22 @@ final class Kit {
         Fx.attach(a.getWindow(), th.night);   // v0.1.11: pressed states, gold outlines, haptic tick
     }
 
-    GradientDrawable rounded(int fill, int stroke, float r) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill); g.setCornerRadius(dp(r)); g.setStroke(Math.max(1, dpI(1)), stroke);
-        return g;
+    /** v0.1.25: Apple radii; surfaces with a visible stroke get the metallic gold trim, plain fills (chips, selections) stay trim-free. */
+    android.graphics.drawable.Drawable rounded(int fill, int stroke, float r) {
+        float rad = AppleTokens.snap(r);
+        float d = a.getResources().getDisplayMetrics().density;
+        if (stroke == Color.TRANSPARENT || stroke == fill) {
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(fill); g.setCornerRadius(rad * d);
+            return g;
+        }
+        return AppleStyle.trim(d, rad, fill, r < 18f);
     }
 
     /** A section: heading + rounded card. Returns the card to add rows to. Adds a link in the side list on wide screens. */
     LinearLayout section(String title, String icon) {
         TextView h = new TextView(a);
-        h.setText(title); h.setTextSize(20); h.setTypeface(serif); h.setTextColor(th.night ? Color.parseColor("#F3D27A") : th.accent);
+        h.setText(title); h.setTextSize(20); AppleStyle.title(h); h.setTextColor(th.night ? Color.parseColor("#F3D27A") : th.accent);
         h.setShadowLayer(6f, 0, 0, th.captionShadow);
         if (Build.VERSION.SDK_INT >= 28) h.setAccessibilityHeading(true);
         h.setPadding(dpI(6), dpI(18), 0, dpI(8));
@@ -171,7 +175,7 @@ final class Kit {
         r.setMinimumHeight(dpI(56));
         LinearLayout txt = new LinearLayout(a);
         txt.setOrientation(LinearLayout.VERTICAL);
-        TextView l = new TextView(a); l.setText(label); l.setTextSize(16); l.setTextColor(th.pageText); l.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView l = new TextView(a); l.setText(label); l.setTextSize(16); l.setTextColor(th.pageText); AppleStyle.label(l);
         txt.addView(l);
         if (desc != null && !desc.isEmpty()) {
             TextView d = new TextView(a); d.setText(desc); d.setTextSize(13.5f); d.setTextColor(th.pageSub); d.setPadding(0, dpI(2), 0, 0);
@@ -252,7 +256,7 @@ final class Kit {
     /** Label + live value on the right, description, then a slider across the card. */
     SeekBar slider(LinearLayout card, String label, String desc, String value, int max, int progress, Slide cb) {
         TextView val = new TextView(a);
-        val.setText(value); val.setTextSize(15); val.setTypeface(Typeface.DEFAULT_BOLD);
+        val.setText(value); val.setTextSize(15); AppleStyle.label(val);
         val.setTextColor(th.night ? Color.parseColor("#F3D27A") : th.accent);
         val.setPadding(dpI(10), dpI(4), dpI(10), dpI(4));
         val.setBackground(rounded(th.chipBg, th.chipBg, 10));
@@ -291,10 +295,10 @@ final class Kit {
     /** A pill button (gold = main action, outline = secondary, red text = delete). */
     Button pill(String text, int kind, View.OnClickListener on) {
         Button b = new Button(a);
-        b.setText(text); b.setAllCaps(false); b.setTextSize(15);
+        b.setText(text); b.setAllCaps(false); b.setTextSize(15); AppleStyle.label(b);
         b.setMinHeight(dpI(48)); b.setMinimumHeight(dpI(48)); b.setMinWidth(dpI(48)); b.setMinimumWidth(dpI(48));
         b.setPadding(dpI(14), 0, dpI(14), 0);
-        if (kind == 0) { b.setBackgroundResource(R.drawable.bg_plasma_button_gold); b.setTextColor(Color.BLACK); b.setTypeface(Typeface.DEFAULT_BOLD); }
+        if (kind == 0) { AppleStyle.bg(b, AppleStyle.Kind.BUTTON_GOLD); b.setTextColor(Color.BLACK); AppleStyle.label(b); }
         else { b.setBackground(rounded(th.chipBg, kind == 2 ? th.dangerText : th.cardStroke, 14)); b.setTextColor(kind == 2 ? th.dangerText : th.pageText); }
         b.setOnClickListener(on);
         return b;

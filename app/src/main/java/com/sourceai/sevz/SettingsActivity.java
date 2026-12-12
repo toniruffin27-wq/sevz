@@ -58,7 +58,7 @@ public class SettingsActivity extends Activity {
         final String sel = Models.choice(pref);
         int idx = 0; for (int i = 0; i < ms.size(); i++) { labels[i] = ms.get(i).label; if (ms.get(i).id.equals(sel)) idx = i; }
         final int cur = idx;
-        kit.action(card, title, notConnected, labels[idx], () -> new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        kit.action(card, title, notConnected, labels[idx], () -> new AlertDialog.Builder(this, R.style.SevzDialog)
                 .setTitle(title + (notConnected == null ? "" : " (" + notConnected + ")"))
                 .setSingleChoiceItems(labels, cur, (d, w) -> {
                     d.dismiss();
@@ -69,14 +69,14 @@ public class SettingsActivity extends Activity {
     }
 
     void addModelDialog() {
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Add a model")
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Add a model")
                 .setItems(new String[]{"OpenRouter model (by its id)", "On-device model (GGUF file from Hugging Face)"}, (d, w) -> { if (w == 0) addOpenRouterDialog(); else addGgufDialog(); })
                 .setNegativeButton("Cancel", null).show();
     }
 
     void addOpenRouterDialog() {
         final EditText id = new EditText(this); id.setHint("e.g. meta-llama/llama-3.3-70b-instruct:free"); id.setSingleLine(true); id.setTextColor(0xFFF5EBD7); id.setHintTextColor(0x99F5EBD7);
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Add an OpenRouter model")
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Add an OpenRouter model")
                 .setMessage("Type the model id exactly as OpenRouter shows it (openrouter.ai/models). Ids ending in :free cost nothing.").setView(id)
                 .setPositiveButton("Add", (d, w) -> {
                     try { Models.addOpenRouter(id.getText().toString()); Ui.toast(this, "Added " + id.getText().toString().trim() + ". Pick it under Model."); build(); }
@@ -89,7 +89,7 @@ public class SettingsActivity extends Activity {
         final EditText url = new EditText(this); url.setHint("https://huggingface.co/…/resolve/main/model.gguf"); url.setTextColor(0xFFF5EBD7); url.setHintTextColor(0x99F5EBD7);
         final EditText sha = new EditText(this); sha.setHint("sha256 (optional, 64 hex characters)"); sha.setSingleLine(true); sha.setTextColor(0xFFF5EBD7); sha.setHintTextColor(0x99F5EBD7);
         box.addView(url); box.addView(sha);
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Add an on-device model")
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Add an on-device model")
                 .setMessage("Paste the Hugging Face link of a .gguf file. Sevz downloads it once (Hugging Face is allowed only while it downloads) and checks the sha256 if you give one. Small models (under 2 GB) work best on a tablet.").setView(box)
                 .setPositiveButton("Add and download", (d, w) -> {
                     try { String nid = Models.addGguf(url.getText().toString(), sha.getText().toString()); build(); customDownload(Models.find(nid)); }
@@ -103,7 +103,7 @@ public class SettingsActivity extends Activity {
         dlCancel = false;
         final android.widget.TextView tv = new android.widget.TextView(this);
         tv.setPadding(48, 32, 48, 16); tv.setTextColor(0xFFF5EBD7); tv.setText("Starting…");
-        final AlertDialog dlg = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Downloading " + m.file).setView(tv)
+        final AlertDialog dlg = new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Downloading " + m.file).setView(tv)
                 .setNegativeButton("Cancel", (d, w) -> dlCancel = true).setCancelable(false).show();
         new Thread(() -> {
             try {
@@ -129,7 +129,7 @@ public class SettingsActivity extends Activity {
             long sz = f == null ? 0 : (f.exists() ? f.length() : 0) + (new java.io.File(f.getPath() + ".part").length());
             labels[i] = m.label + (m.onDevice ? (sz > 0 ? String.format(java.util.Locale.US, " — %,.1f MB on this tablet", sz / 1048576.0) : " — not downloaded") : "") + (m.id.equals(S.model()) ? " (selected)" : "");
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Delete a model").setItems(labels, (d, w) -> {
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Delete a model").setItems(labels, (d, w) -> {
             final Models.M m = ms.get(w);
             java.io.File f = m.onDevice ? Models.fileFor(this, m.id) : null;
             long sz = f == null ? 0 : (f.exists() ? f.length() : 0) + (new java.io.File(f.getPath() + ".part").length());
@@ -137,7 +137,7 @@ public class SettingsActivity extends Activity {
                     + (m.onDevice && sz > 0 ? String.format(java.util.Locale.US, "\n\nIts downloaded file (%,.1f MB) will be deleted from this tablet to free space.", sz / 1048576.0) : "")
                     + (m.builtIn ? "\n\nIt's a built-in model, so it's only hidden; \"Restore built-in models\" brings it back." : "")
                     + (m.id.equals(S.model()) ? "\n\nIt's the model in use now; Sevz will switch to " + firstOther(ms, m.id) + "." : "");
-            new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Delete this model?").setMessage(msg)
+            new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Delete this model?").setMessage(msg)
                     .setPositiveButton("Delete", (d2, w2) -> new Thread(() -> {
                         try { long freed = Models.delete(this, m.id); runOnUiThread(() -> { Ui.toast(this, "Removed" + (freed > 0 ? String.format(java.util.Locale.US, " — freed %,.1f MB", freed / 1048576.0) : "") + "."); build(); }); }
                         catch (Exception e) { runOnUiThread(() -> info("Couldn't delete it", e.getMessage())); }
@@ -193,7 +193,7 @@ public class SettingsActivity extends Activity {
         String[] names = new String[ps.size() + 1]; names[0] = "Sev core on this tablet (nothing goes online)";
         String act = MediaProviders.activeId(GenRouter.ST, k); int sel = 0;
         for (int i = 0; i < ps.size(); i++) { MediaProviders.Provider p = ps.get(i); names[i + 1] = p.name + (MediaProviders.ready(GenRouter.ST, p, GenRouter.hasCreds()) ? "" : " (needs setup)"); if (p.id.equals(act)) sel = i + 1; }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(k == MediaProviders.Kind.PICTURE ? "Picture provider" : k == MediaProviders.Kind.EDIT ? "Photo edit provider" : "Video provider")
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle(k == MediaProviders.Kind.PICTURE ? "Picture provider" : k == MediaProviders.Kind.EDIT ? "Photo edit provider" : "Video provider")
                 .setSingleChoiceItems(names, sel, (d, w) -> { MediaProviders.setActive(GenRouter.ST, k, w == 0 ? MediaProviders.CORE : ps.get(w - 1).id); d.dismiss(); build(); })
                 .setNegativeButton("Cancel", null).show();
     }
@@ -205,7 +205,7 @@ public class SettingsActivity extends Activity {
         final EditText key = field(box, cp != null && MediaProviders.hasKey(GenRouter.ST, cp.id) ? "API key (saved " + MediaProviders.maskedKey(GenRouter.ST, GenRouter.CR, cp.id) + "; empty = keep)" : "API key (optional)", "", true);
         final EditText mod = field(box, "Model name (optional)", cp == null ? "" : cp.model, false);
         final android.widget.CheckBox pic = check(box, "Pictures", cp == null || cp.picture), ed = check(box, "Photo edits", cp != null && cp.edit), vid = check(box, "Videos", cp != null && cp.video);
-        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(cp == null ? "Add custom provider" : "Edit " + cp.name).setView(box)
+        AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.SevzDialog).setTitle(cp == null ? "Add custom provider" : "Edit " + cp.name).setView(box)
                 .setPositiveButton("Save", (d, w) -> {
                     try {
                         String k = key.getText().toString().trim();
@@ -213,12 +213,12 @@ public class SettingsActivity extends Activity {
                         Ui.toast(this, "Saved"); build();
                     } catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
                 }).setNegativeButton("Cancel", null);
-        if (cp != null) b.setNeutralButton("Delete", (d, w) -> new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Delete " + cp.name + "?").setMessage("Removes this provider and its saved key from this tablet.")
+        if (cp != null) b.setNeutralButton("Delete", (d, w) -> new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Delete " + cp.name + "?").setMessage("Removes this provider and its saved key from this tablet.")
                 .setPositiveButton("Delete", (d2, w2) -> { MediaProviders.deleteCustom(GenRouter.ST, cp.id); Ui.toast(this, "Deleted " + cp.name); build(); }).setNegativeButton("Cancel", null).show());
         b.show();
     }
 
-    void info(String title, String msg) { new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show(); }
+    void info(String title, String msg) { new AlertDialog.Builder(this, R.style.SevzDialog).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show(); }
 
     static String pauseText(long ms) { return String.format(java.util.Locale.US, "Wait before answering: %.1f s of silence (1.5–5 s). Sevz never answers while you're still talking; raise this if it cuts you off.", ms / 1000.0); }
 
@@ -351,7 +351,7 @@ public class SettingsActivity extends Activity {
             perm(perms, "Exact reminders", "Optional. On time to the minute.", am.canScheduleExactAlarms(), () -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))));
         }
         perm(perms, "Notification access", "Optional. Read recent notifications.", notifAccess(this), () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-        if (S.on(S.V_HANDS)) perm(perms, "Sevz hands (accessibility)", "Optional, off by default. Tap, type and scroll in other apps.", HandsService.on(), () -> new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        if (S.on(S.V_HANDS)) perm(perms, "Sevz hands (accessibility)", "Optional, off by default. Tap, type and scroll in other apps.", HandsService.on(), () -> new AlertDialog.Builder(this, R.style.SevzDialog)
                 .setTitle("Turn on Sevz hands?")
                 .setMessage("Sevz hands lets Sevz read the screen and tap, type and scroll in other apps, only when you ask it to. Anything that pays, sends, deletes or submits still asks you first. You can stop it anytime with the big red STOP button, or turn it off here.\n\nOn the next screen: Installed apps (or Downloaded apps) → Sevz hands → On. On Android 13+ you may first need: App info → ⋮ → Allow restricted settings.")
                 .setPositiveButton("Open Accessibility", (d, w) -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))).setNegativeButton("Not now", null).show());
@@ -382,7 +382,7 @@ public class SettingsActivity extends Activity {
             kit.action(pay, "Daily spending cap", String.format(Locale.US, "Spent through Sevz today: $%.2f. A new payee, store, bill or higher amount always needs your approval code.", Approvals.spentToday()),
                     String.format(Locale.US, "$%.2f%s", S.dailyCap(), S.dailyCap() <= 0 ? " (always ask)" : ""), () -> {
                 final EditText e = new EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL); e.setText(String.valueOf(S.dailyCap()));
-                new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Daily spending cap ($)").setMessage("$0 = every payment needs your tap (or your code the first time). Above $0: trusted payments within today's cap get a 5-second Cancel window instead of a tap.")
+                new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Daily spending cap ($)").setMessage("$0 = every payment needs your tap (or your code the first time). Above $0: trusted payments within today's cap get a 5-second Cancel window instead of a tap.")
                         .setView(e).setPositiveButton("Save", (d, w) -> { try { S.p().edit().putFloat("dailyCap", Math.max(0, Float.parseFloat(e.getText().toString()))).apply(); } catch (Exception ignored) {} build(); }).setNegativeButton("Cancel", null).show();
             });
         }
@@ -408,7 +408,7 @@ public class SettingsActivity extends Activity {
                 }
                 kit.action(adp, "Cloudflare Account ID", GenRouter.masked(GenRouter.PREF_ACCT), "Set", () -> {
                     final EditText e = new EditText(this); e.setHint("32 hex characters"); e.setSingleLine(true); e.setTextColor(0xFFF5EBD7); e.setHintTextColor(0x99F5EBD7);
-                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Cloudflare Account ID").setMessage("Find it on the Cloudflare dashboard (Workers AI → Use REST API → Account ID). It's 32 hex characters.").setView(e)
+                    new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Cloudflare Account ID").setMessage("Find it on the Cloudflare dashboard (Workers AI → Use REST API → Account ID). It's 32 hex characters.").setView(e)
                             .setPositiveButton("Save", (d, w) -> {
                                 try { GenRouter.saveCreds(e.getText().toString(), Vault.dec(S.p().getString(GenRouter.PREF_TOKEN, ""))); Ui.toast(this, "Saved"); build(); }
                                 catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
@@ -416,7 +416,7 @@ public class SettingsActivity extends Activity {
                 });
                 kit.action(adp, "Cloudflare API Token", GenRouter.masked(GenRouter.PREF_TOKEN), "Set", () -> {
                     final EditText e = new EditText(this); e.setHint("API token with Workers AI permission"); e.setSingleLine(true); e.setTextColor(0xFFF5EBD7); e.setHintTextColor(0x99F5EBD7);
-                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Cloudflare API Token").setMessage("Create a token at Cloudflare dashboard → My Profile → API Tokens → Create Token → Workers AI → Edit. Paste it here.").setView(e)
+                    new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Cloudflare API Token").setMessage("Create a token at Cloudflare dashboard → My Profile → API Tokens → Create Token → Workers AI → Edit. Paste it here.").setView(e)
                             .setPositiveButton("Save", (d, w) -> {
                                 try { GenRouter.saveCreds(Vault.dec(S.p().getString(GenRouter.PREF_ACCT, "")), e.getText().toString()); Ui.toast(this, "Saved"); build(); }
                                 catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
@@ -431,7 +431,7 @@ public class SettingsActivity extends Activity {
                     final LinearLayout box = formBox();
                     final EditText tok = field(box, "hf_… token (free at huggingface.co → Settings → Access Tokens)", "", true);
                     final EditText mod = field(box, "Model (default " + MediaProviders.HF_DEFAULT_MODEL + ")", MediaProviders.find(GenRouter.ST, MediaProviders.HF).model, false);
-                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Hugging Face").setView(box)
+                    new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Hugging Face").setView(box)
                             .setPositiveButton("Save", (d, w) -> {
                                 try {
                                     if (!tok.getText().toString().trim().isEmpty()) MediaProviders.setKey(GenRouter.ST, GenRouter.CR, MediaProviders.HF, tok.getText().toString());
@@ -446,7 +446,7 @@ public class SettingsActivity extends Activity {
                     final EditText url = field(box, "Endpoint, e.g. http://127.0.0.1:7860 (adds /v1/images/generations)", loc.endpoint, false);
                     final EditText mod = field(box, "Model (optional)", loc.model, false);
                     final EditText key = field(box, "API key (optional; leave empty to keep)", "", true);
-                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Local / OpenAI-compatible").setView(box)
+                    new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("Local / OpenAI-compatible").setView(box)
                             .setPositiveButton("Save", (d, w) -> {
                                 String why = MediaProviders.endpointProblem(url.getText().toString());
                                 if (why != null) { info("Couldn't save", why); return; }
@@ -522,7 +522,7 @@ public class SettingsActivity extends Activity {
             android.speech.tts.Voice v = vs.get(i);
             names[i] = v.getName() + "  (" + (v.getQuality() >= android.speech.tts.Voice.QUALITY_VERY_HIGH ? "natural" : v.getQuality() >= android.speech.tts.Voice.QUALITY_HIGH ? "high" : "standard") + ", " + (v.isNetworkConnectionRequired() ? "online" : "offline") + ")";
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("All voices").setItems(names, (d, w) -> { m.speaker().setCustomVoice(vs.get(w).getName()); m.speaker().speak("Hello Kate, this is how I sound."); build(); }).show();
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle("All voices").setItems(names, (d, w) -> { m.speaker().setCustomVoice(vs.get(w).getName()); m.speaker().speak("Hello Kate, this is how I sound."); build(); }).show();
     }
 
     /** Checks Sevz core (bridge, port 8080) and Sev's screen (port 8090) on this tablet, off the main thread. */

@@ -62,6 +62,7 @@ final class Fx {
 
     static void decorate(View v, boolean night) {
         if (v == null) return;
+        if (v instanceof android.widget.TextView) AppleStyle.font((android.widget.TextView) v);   // v0.1.25: Apple-style sans on every text
         if (v.getTag(R.id.sevz_fx) == null && v.isClickable() && !(v instanceof EditText) && !(v instanceof SeekBar) && !(v instanceof AbsListView)
                 && v.getWidth() > 0 && v.getHeight() > 0 && v.getHeight() < v.getResources().getDisplayMetrics().heightPixels * 0.9f) {
             v.setTag(R.id.sevz_fx, Boolean.TRUE);
@@ -75,7 +76,7 @@ final class Fx {
 
     private static void press(View v, boolean night) {
         float d = v.getResources().getDisplayMetrics().density;
-        float r = Math.min(14 * d, Math.min(v.getWidth(), v.getHeight()) / 2f);
+        float r = Math.min(AppleTokens.R_BUTTON * d, Math.min(v.getWidth(), v.getHeight()) / 2f);
         int gold = gold(night);
         Drawable bg = v.getBackground();
         int pl = v.getPaddingLeft(), pt = v.getPaddingTop(), pr = v.getPaddingRight(), pb = v.getPaddingBottom();

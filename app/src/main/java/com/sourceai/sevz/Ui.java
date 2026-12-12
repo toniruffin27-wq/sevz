@@ -31,16 +31,14 @@ final class Ui {
         return Theme.get("night".equals(S.p().getString("theme", "light")));
     }
 
-    static Typeface serifSC(Activity a) {
-        try { return Typeface.createFromAsset(a.getAssets(), "fonts/CormorantSC-SemiBold.ttf"); }
-        catch (Exception e) { return Typeface.create("serif", Typeface.BOLD); }
-    }
+    /** v0.1.25: Apple-style sans title face (the old serif small-caps face is gone). */
+    static Typeface titleFace(Activity a) { return AppleStyle.medium(); }
 
     static LinearLayout page(Activity a, String title) {
         Theme th = theme(a);
         FrameLayout root = new FrameLayout(a);
         root.setBackgroundColor(Color.parseColor("#040608"));
-        root.setBackgroundResource(R.drawable.bg_plasma_screen);
+        AppleStyle.bg(root, AppleStyle.Kind.SCREEN);
         int inset = dpI(a, 8);
         root.setPadding(inset, inset, inset, inset);
         ScrollView sv = new ScrollView(a);
@@ -52,6 +50,7 @@ final class Ui {
         sv.addView(l);
         root.addView(sv);
         a.setContentView(root);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> AppleStyle.restyleTree(root));   // v0.1.25: sans face on every text, including late-added rows
         a.getWindow().setStatusBarColor(th.statusBar);
         a.getWindow().setNavigationBarColor(th.night ? Color.BLACK : Color.parseColor("#020305"));
         a.getWindow().getDecorView().setSystemUiVisibility(0);
@@ -59,11 +58,10 @@ final class Ui {
         t.setText(title);
         t.setTextColor(th.dialogAccent);
         t.setTextSize(22);
-        Typeface sc = serifSC(a);
-        t.setTypeface(sc);
+        AppleStyle.title(t);
         l.addView(t);
         View line = new View(a);
-        line.setBackgroundColor(Color.argb(160, 184, 240, 255));
+        line.setBackground(AppleStyle.rule());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dpI(a, 1));
         lp.topMargin = dpI(a, 4);
         lp.bottomMargin = dpI(a, 8);
@@ -77,11 +75,11 @@ final class Ui {
         t.setText(s);
         t.setTextColor(th.dialogAccent);
         t.setTextSize(19);
-        t.setTypeface(serifSC(a));
+        AppleStyle.title(t);
         t.setPadding(0, dpI(a, 18), 0, dpI(a, 2));
         l.addView(t);
         View line = new View(a);
-        line.setBackgroundColor(Color.argb(160, 184, 240, 255));
+        line.setBackground(AppleStyle.rule());
         l.addView(line, new LinearLayout.LayoutParams(-1, dpI(a, 1)));
         return t;
     }
@@ -102,10 +100,11 @@ final class Ui {
         Button b = new Button(a);
         b.setText(s);
         b.setAllCaps(false);
+        AppleStyle.label(b);
         boolean okGreen = color == 0xFF8BE0A4;
         b.setTextColor(okGreen ? 0xFF8BE0A4 : (th.night ? Color.parseColor("#F3E2B3") : th.fieldText));
         b.setTextSize(14);
-        b.setBackgroundResource(okGreen ? R.drawable.bg_plasma_button_ok : R.drawable.bg_plasma_button);
+        AppleStyle.bg(b, okGreen ? AppleStyle.Kind.BUTTON_OK : AppleStyle.Kind.BUTTON);
         b.setMinHeight(dpI(a, 48));
         b.setMinimumHeight(dpI(a, 48));
         int pad = dpI(a, 12);
@@ -145,7 +144,7 @@ final class Ui {
             e.setMinLines(3);
             e.setGravity(android.view.Gravity.TOP);
         }
-        e.setBackgroundResource(R.drawable.bg_plasma_field);
+        AppleStyle.bg(e, AppleStyle.Kind.FIELD);
         int p = dpI(a, 12);
         e.setPadding(p, p, p, p);
         e.setMinHeight(dpI(a, 48));

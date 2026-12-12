@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v0.1.25 dialog window: rounded 20dp, opaque charcoal (palette night #1C1C20), metallic gold trim. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetLeft="8dp" android:insetTop="8dp" android:insetRight="8dp" android:insetBottom="8dp">
+    <layer-list>
+        <item>
+            <shape android:shape="rectangle">
+                <corners android:radius="20dp" />
+                <gradient android:angle="315" android:startColor="#FFF2B2" android:centerColor="#C89B3C" android:endColor="#8F6B24" />
+            </shape>
+        </item>
+        <item android:left="1.5dp" android:top="1.5dp" android:right="1.5dp" android:bottom="1.5dp">
+            <shape android:shape="rectangle">
+                <corners android:radius="18.5dp" />
+                <solid android:color="#FF1C1C20" />
+            </shape>
+        </item>
+    </layer-list>
+</inset>

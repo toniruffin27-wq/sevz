@@ -105,7 +105,7 @@ public final class Gate {
     static TextView label(Activity a, String s, int sp, int color, boolean bold) {
         TextView t = new TextView(a);
         t.setText(s); t.setTextSize(sp); t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        if (bold) AppleStyle.label(t);
         t.setPadding(0, 8, 0, 8);
         return t;
     }
@@ -118,7 +118,7 @@ public final class Gate {
         return l;
     }
 
-    static AlertDialog.Builder dlg(Activity a) { return new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert); }
+    static AlertDialog.Builder dlg(Activity a) { return new AlertDialog.Builder(a, R.style.SevzDialog); }
 
     /** Plain yes/no confirmation (delete, move, call, a submit-like tap...). */
     public static boolean confirm(String title, String message, String yes) {

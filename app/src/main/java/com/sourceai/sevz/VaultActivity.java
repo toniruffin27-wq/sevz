@@ -31,7 +31,7 @@ public class VaultActivity extends Activity {
         if (Vault.unlocked()) build(); else unlock();
     }
 
-    private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert); }
+    private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, R.style.SevzDialog); }
 
     private void unlock() {
         l = Ui.page(this, "Vault");

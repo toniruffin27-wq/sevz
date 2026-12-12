@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
     SiriYundaFigure figure;
     private LinearLayout stage;
     Theme th;
-    private Typeface script, serifSC;
+    private Typeface logoFace, titleFace;
     private TextView caption, heard, notice, status, steps, setupBanner;
     private ScrollView stepScroll, chatScroll;
     private LinearLayout chat;
@@ -112,10 +112,9 @@ public class MainActivity extends Activity {
     private int dpI(float v) { return (int) (dp(v) + 0.5f); }
 
     private void loadFonts() {
-        try { if (script == null) script = Typeface.createFromAsset(getAssets(), "fonts/Italianno-Regular.ttf"); } catch (Exception ignored) {}
-        try { if (serifSC == null) serifSC = Typeface.createFromAsset(getAssets(), "fonts/CormorantSC-SemiBold.ttf"); } catch (Exception ignored) {}
-        if (script == null) script = Typeface.create("serif", Typeface.ITALIC);
-        if (serifSC == null) serifSC = Typeface.create("serif", Typeface.BOLD);
+        // v0.1.25: Apple-style sans everywhere (the script and serif small-caps faces are gone)
+        if (logoFace == null) logoFace = AppleStyle.light();
+        if (titleFace == null) titleFace = AppleStyle.medium();
     }
 
     private void applyWindowTheme() {
@@ -136,26 +135,12 @@ public class MainActivity extends Activity {
         else if (orb != null) setFigureState(s);
     }
 
-    private GradientDrawable goldFill() {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#F3D27A"), GOLD, Color.parseColor("#B8902E")});
-        g.setCornerRadius(dp(12));
-        g.setStroke(dpI(1), th.night ? Color.parseColor("#FFE9A8") : Color.parseColor("#A8842A"));
-        return g;
-    }
-
-    private GradientDrawable rounded(int fill, int stroke, float radiusDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(dp(radiusDp));
-        g.setStroke(dpI(1), stroke);
-        return g;
-    }
-
     private TextView goldText(String s, Typeface tf, float sizeSp) {
         final TextView t = new TextView(this);
         t.setText(s);
         t.setTypeface(tf);
+        t.setLetterSpacing(AppleTokens.TITLE_SPACING);
+        t.setTag(R.id.sevz_apple, Boolean.TRUE);
         t.setTextSize(sizeSp);
         t.setTextColor(GOLD);
         t.setSingleLine(true);
@@ -174,10 +159,10 @@ public class MainActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        TextView a = goldText("Sevz", script, sizeSp);
+        TextView a = goldText("Sevz", logoFace, sizeSp);
         a.setPadding(dpI(4), 0, dpI(3), 0);
         a.setContentDescription("Sevz AI");
-        TextView b = goldText("AI", serifSC, sizeSp * 0.6f);
+        TextView b = goldText("AI", titleFace, sizeSp * 0.6f);
         b.setLetterSpacing(0.06f);
         b.setPadding(dpI(1), dpI(3), dpI(4), 0);
         b.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -209,11 +194,11 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(label);
         b.setTextColor(Color.BLACK);
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        AppleStyle.label(b);
         b.setMinWidth(dpI(64));
         b.setMinimumWidth(dpI(64));
         b.setPadding(dpI(10), 0, dpI(10), 0);
-        b.setBackgroundResource(R.drawable.bg_plasma_button_gold);
+        AppleStyle.bg(b, AppleStyle.Kind.BUTTON_GOLD);
         b.setMinHeight(dpI(48));
         b.setMinimumHeight(dpI(48));
         b.setAllCaps(false);
@@ -224,9 +209,9 @@ public class MainActivity extends Activity {
         Button bt = goldButton(text);
         if (color == GOLD) return bt;
         // outlined pill for secondary actions (Talk / Chat) — shared plasma chrome
-        bt.setBackgroundResource(R.drawable.bg_plasma_button);
+        AppleStyle.bg(bt, AppleStyle.Kind.BUTTON);
         bt.setTextColor(th.fieldText);
-        bt.setTypeface(Typeface.DEFAULT_BOLD);
+        AppleStyle.label(bt);
         bt.setTextSize(14);
         return bt;
     }
@@ -237,7 +222,7 @@ public class MainActivity extends Activity {
 
         FrameLayout screen = new FrameLayout(this);
         screen.setBackgroundColor(Color.parseColor("#040608"));
-        screen.setBackgroundResource(R.drawable.bg_plasma_screen);
+        AppleStyle.bg(screen, AppleStyle.Kind.SCREEN);
         int screenPad = dpI(6);
         screen.setPadding(screenPad, screenPad, screenPad, screenPad);
         screen.setForeground(SourceSuiteUi.appBorder(getResources().getDisplayMetrics().density));   // v0.1.22 detailed suite border
@@ -252,7 +237,7 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundResource(R.drawable.bg_plasma_header);
+        AppleStyle.bg(bar, AppleStyle.Kind.HEADER);
         bar.setPadding(dpI(10), dpI(6), dpI(6), dpI(6));
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
@@ -282,7 +267,7 @@ public class MainActivity extends Activity {
 
         // v0.1.11: always-visible Sev brain status; one tap = Open Termux (copies the start command)
         brainPill = new TextView(this);
-        brainPill.setTextSize(13); brainPill.setTypeface(Typeface.DEFAULT_BOLD); brainPill.setGravity(Gravity.CENTER);
+        brainPill.setTextSize(13); AppleStyle.label(brainPill); brainPill.setGravity(Gravity.CENTER);
         brainPill.setPadding(dpI(14), dpI(6), dpI(14), dpI(6));
         brainPill.setMinHeight(dpI(36));
         brainPill.setClickable(true);
@@ -304,9 +289,9 @@ public class MainActivity extends Activity {
         // Chat area: mecha bust is drawn large in the bottom-left of this frame;
         // chat bubbles sit in their own scroll layer so they stay readable.
         centre = new FrameLayout(this);
-        centre.setBackgroundResource(R.drawable.bg_plasma_avatar_frame);
+        AppleStyle.bg(centre, AppleStyle.Kind.AVATAR_FRAME);
         centre.setPadding(dpI(6), dpI(6), dpI(6), dpI(6));
-        figure = new SiriYundaFigure(this, serifSC, th.night);
+        figure = new SiriYundaFigure(this, titleFace, th.night);
         orb = figure.orb;
         centre.addView(figure, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         chatScroll = new ScrollView(this);
@@ -347,21 +332,22 @@ public class MainActivity extends Activity {
         steps = new TextView(this);
         steps.setTextColor(th.meta);
         steps.setTextSize(11);
-        steps.setTypeface(Typeface.MONOSPACE);
+        AppleStyle.body(steps);
         steps.setPadding(dpI(14), dpI(4), dpI(14), dpI(4));
         stepScroll.addView(steps);
-        stepScroll.setBackgroundResource(R.drawable.bg_plasma_card);
+        AppleStyle.bg(stepScroll, AppleStyle.Kind.CARD);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dpI(92));
         slp.setMargins(dpI(12), dpI(4), dpI(12), dpI(4));
         stepScroll.setVisibility(View.GONE);
-        col.addView(stepScroll, slp);
+        // v0.1.25 (Kate): the thinking / step log box is no longer on the main screen. stepScroll stays detached so the step log keeps
+        // collecting silently (sink.step still records lines and S.t logs them); nothing is displayed.
 
         stopBtn = new Button(this);
         stopBtn.setText("STOP");
         stopBtn.setTextColor(Color.WHITE);
         stopBtn.setTextSize(22);
-        stopBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        stopBtn.setBackgroundResource(R.drawable.bg_plasma_button_stop);
+        AppleStyle.label(stopBtn);
+        AppleStyle.bg(stopBtn, AppleStyle.Kind.BUTTON_STOP);
         stopBtn.setContentDescription("Stop everything");
         LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dpI(64));
         stlp.setMargins(dpI(12), dpI(4), dpI(12), dpI(4));
@@ -378,7 +364,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(R.drawable.bg_plasma_input_bar);
+        AppleStyle.bg(row, AppleStyle.Kind.INPUT_BAR);
         row.setPadding(dpI(10), dpI(8), dpI(10), dpI(10));
         micBtn = pill("Talk", CYAN);
         micBtn.setContentDescription("Talk");
@@ -410,7 +396,7 @@ public class MainActivity extends Activity {
         input.setMaxLines(5);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setImeOptions(EditorInfo.IME_ACTION_SEND);
-        input.setBackgroundResource(R.drawable.bg_plasma_field);
+        AppleStyle.bg(input, AppleStyle.Kind.FIELD);
         input.setPadding(dpI(12), dpI(10), dpI(12), dpI(10));
         input.setMinHeight(dpI(48));
         input.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_SEND) { sendTyped(); return true; } return false; });
@@ -464,11 +450,7 @@ public class MainActivity extends Activity {
         boolean me = "me".equals(who);
         t.setText(Vault.mask(text)); t.setTextSize(15); t.setTextColor(me ? th.userText : th.asstText);
         t.setPadding(dpI(13), dpI(9), dpI(13), dpI(9));
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                me ? new int[]{th.userA, th.userB} : new int[]{th.asstA, th.asstB});
-        g.setCornerRadius(dp(16));
-        g.setStroke(Math.max(1, (int) ((me ? th.userStrokeDp : 1f) * getResources().getDisplayMetrics().density)), me ? th.userStroke : th.asstStroke);
-        t.setBackground(g);
+        t.setBackground(AppleStyle.bubble(getResources().getDisplayMetrics().density, me ? th.userA : th.asstA, me ? th.userB : th.asstB));   // v0.1.25: gold-trimmed bubble
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.gravity = me ? Gravity.END : Gravity.START;
         lp.topMargin = dpI(8);
@@ -485,7 +467,7 @@ public class MainActivity extends Activity {
     private void buildPicPanel() {
         picPanel = new LinearLayout(this);
         picPanel.setOrientation(LinearLayout.VERTICAL);
-        picPanel.setBackgroundResource(R.drawable.bg_plasma_card);
+        AppleStyle.bg(picPanel, AppleStyle.Kind.CARD);
         picPanel.setPadding(dpI(12), dpI(12), dpI(12), dpI(10));
         picPanel.setGravity(Gravity.CENTER_HORIZONTAL);
         picView = new ImageView(this);
@@ -595,7 +577,7 @@ public class MainActivity extends Activity {
     private ImageView addClipBubble(String name, String alt) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundResource(R.drawable.bg_plasma_card);
+        AppleStyle.bg(box, AppleStyle.Kind.CARD);
         box.setPadding(dpI(8), dpI(8), dpI(8), dpI(8));
         FrameLayout fr = new FrameLayout(this);
         ImageView iv = new ImageView(this);
@@ -739,7 +721,7 @@ public class MainActivity extends Activity {
     private ImageView addPicBubble(String name, String alt) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundResource(R.drawable.bg_plasma_card);
+        AppleStyle.bg(box, AppleStyle.Kind.CARD);
         box.setPadding(dpI(8), dpI(8), dpI(8), dpI(8));
         ImageView iv = new ImageView(this);
         iv.setAdjustViewBounds(true);
@@ -804,7 +786,7 @@ public class MainActivity extends Activity {
         if (muteBtn == null) return;
         muteBtn.setText(micMuted ? "🔇 Unmute" : "Mute");
         muteBtn.setContentDescription(micMuted ? "Microphone muted. Double tap to unmute." : "Mute my microphone");
-        muteBtn.setBackgroundResource(micMuted ? R.drawable.bg_plasma_button_stop : R.drawable.bg_plasma_button);
+        AppleStyle.bg(muteBtn, micMuted ? AppleStyle.Kind.BUTTON_STOP : AppleStyle.Kind.BUTTON);
         muteBtn.setTextColor(micMuted ? Color.WHITE : th.fieldText);
         if (announce) muteBtn.announceForAccessibility(micMuted ? "Microphone muted" : "Microphone on");
     }
@@ -862,7 +844,7 @@ public class MainActivity extends Activity {
 
     private final Brain.Sink sink = new Brain.Sink() {
         public void state(int s) { ui.post(() -> { if (!speaker.isSpeaking()) setFigureState(s); }); }
-        public void step(String line) { ui.post(() -> { steps.append(line + "\n"); stepScroll.post(() -> stepScroll.fullScroll(View.FOCUS_DOWN)); }); }
+        public void step(String line) { S.t("step: " + line); ui.post(() -> { steps.append(line + "\n"); stepScroll.post(() -> stepScroll.fullScroll(View.FOCUS_DOWN)); }); }
         public void notice(String line) { ui.post(() -> notice.setText(line)); }
         public void partial(String text) {
             if (BuildConfig.TEST_HOOKS && streamBuf.length() == 0) S.t("timing: first text piece shown");
@@ -1057,9 +1039,7 @@ public class MainActivity extends Activity {
         brainPill.setText(!known ? "● Checking Sev's brain…" : up ? "● Sev's brain: connected" : "○ Sev's brain: not running · tap to open Termux");
         brainPill.setTextColor(!known ? th.meta : up ? 0xFF8BE0A4 : 0xFFFFB36B);
         brainPill.setContentDescription(!known ? "Checking Sev's brain" : up ? "Sev's brain is connected. Tap to check again." : "Sev's brain is not running. Tap to open Termux and copy the start command.");
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(18)); g.setColor(th.night ? 0xCC0A0F24 : 0xE60A1220); g.setStroke(Math.max(1, (int) (getResources().getDisplayMetrics().density + 0.5f)), Fx.gold(th.night));
-        brainPill.setBackground(g);
+        brainPill.setBackground(AppleStyle.trim(getResources().getDisplayMetrics().density, AppleTokens.R_PILL, th.night ? 0xCC0A0F24 : 0xE60A1220, true));
     }
 
     // ---------------- v0.1.11: screenshots and pictures for Sev to read (words only, read on this tablet) ----------------
@@ -1136,7 +1116,7 @@ public class MainActivity extends Activity {
     private ImageView addShotBubble() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundResource(R.drawable.bg_plasma_card);
+        AppleStyle.bg(box, AppleStyle.Kind.CARD);
         box.setPadding(dpI(8), dpI(8), dpI(8), dpI(8));
         ImageView iv = new ImageView(this);
         iv.setAdjustViewBounds(true);
@@ -1200,7 +1180,7 @@ public class MainActivity extends Activity {
     // ---------------- test hooks (compiled out of the release APK: TEST_HOOKS is false there) ----------------
     // ---------------- v0.1.12: memory and jobs from other apps ----------------
     private void rememberMenu(final String text) {
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, R.style.SevzDialog)
                 .setItems(new String[]{"Remember this", "Copy", "Open Memory"}, (d, w) -> {
                     if (w == 0) { String err = MemoryStore.add(text); Ui.toast(this, err == null ? "Sev will remember that." : err); }
                     else if (w == 1) { android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); cm.setPrimaryClip(android.content.ClipData.newPlainText("Sev", Vault.mask(text))); Ui.toast(this, "Copied"); }

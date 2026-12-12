@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="plasma_radius">16dp</dimen>
-    <dimen name="plasma_radius_tight">12dp</dimen>
-    <dimen name="plasma_radius_screen">20dp</dimen>
+    <dimen name="plasma_radius">20dp</dimen>
+    <dimen name="plasma_radius_tight">16dp</dimen>
+    <dimen name="plasma_radius_screen">22dp</dimen>
     <dimen name="plasma_stroke">1.5dp</dimen>
     <dimen name="plasma_glow_inset">3dp</dimen>
     <dimen name="plasma_screen_inset">5dp</dimen>

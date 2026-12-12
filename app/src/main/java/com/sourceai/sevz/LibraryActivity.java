@@ -81,8 +81,8 @@ public class LibraryActivity extends Activity {
         for (int i = 0; i < 4; i++) {
             boolean sel = i == tab;
             Button b = tabBtn[i];
-            if (sel) { b.setBackgroundResource(R.drawable.bg_plasma_button_gold); b.setTextColor(Color.BLACK); b.setTypeface(Typeface.DEFAULT_BOLD); }
-            else { b.setBackground(kit.rounded(kit.th.chipBg, kit.th.cardStroke, 14)); b.setTextColor(kit.th.pageText); b.setTypeface(Typeface.DEFAULT); }
+            if (sel) { AppleStyle.bg(b, AppleStyle.Kind.BUTTON_GOLD); b.setTextColor(Color.BLACK); AppleStyle.label(b); }
+            else { b.setBackground(kit.rounded(kit.th.chipBg, kit.th.cardStroke, 14)); b.setTextColor(kit.th.pageText); AppleStyle.body(b); }
             b.setSelected(sel);
             String c = counts != null && counts[i] >= 0 ? ", " + counts[i] + (counts[i] == 1 ? " item" : " items") : "";
             b.setContentDescription(TABS[i] + " tab" + (sel ? ", selected" : "") + (sel ? c : ""));
@@ -126,7 +126,7 @@ public class LibraryActivity extends Activity {
 
     private void heading(String s) {
         TextView h = new TextView(this);
-        h.setText(s); h.setTextSize(19); h.setTypeface(Ui.serifSC(this));
+        h.setText(s); h.setTextSize(19); AppleStyle.title(h);
         h.setTextColor(kit.th.night ? Color.parseColor("#F3D27A") : kit.th.accent);
         h.setShadowLayer(6f, 0, 0, kit.th.captionShadow);
         if (android.os.Build.VERSION.SDK_INT >= 28) h.setAccessibilityHeading(true);
@@ -347,7 +347,7 @@ public class LibraryActivity extends Activity {
         b.setPadding(kit.dpI(10), 0, kit.dpI(10), kit.dpI(10));
         card.addView(b, new LinearLayout.LayoutParams(-1, -2));
         addBtn(b, "Open", "Open chat " + s.title, 1, v -> openChat(s));
-        addBtn(b, "Delete", "Delete chat " + s.title, 2, v -> new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        addBtn(b, "Delete", "Delete chat " + s.title, 2, v -> new AlertDialog.Builder(this, R.style.SevzDialog)
                 .setTitle("Delete this chat?").setMessage("“" + s.title + "” (" + sub + ") will be deleted from this tablet. This can't be undone.")
                 .setPositiveButton("Delete", (dd, w) -> { boolean ok = new ChatStore(getFilesDir()).delete(s.id); Ui.toast(this, ok ? "Chat deleted." : "Couldn't delete it."); show(); })
                 .setNegativeButton("Cancel", null).show());
@@ -370,6 +370,6 @@ public class LibraryActivity extends Activity {
             l.addView(t);
         }
         if (msgs.isEmpty()) { TextView t = new TextView(this); t.setText("This chat is empty."); t.setTextColor(Color.WHITE); l.addView(t); }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(s.title).setView(sv).setPositiveButton("Close", null).show();
+        new AlertDialog.Builder(this, R.style.SevzDialog).setTitle(s.title).setView(sv).setPositiveButton("Close", null).show();
     }
 }

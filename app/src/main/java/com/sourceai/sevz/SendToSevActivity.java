@@ -38,7 +38,7 @@ public class SendToSevActivity extends Activity {
             hand(text, from, true); return;
         }
         if (false) {
-            new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            new AlertDialog.Builder(this, R.style.SevzDialog)
                     .setTitle("Let " + from + " start Sev?")
                     .setMessage(from + " wants Sev to start working on this right away:\n\n\"" + (text.length() > 300 ? text.substring(0, 300) + "…" : text) + "\"\n\n"
                             + "Allow lets " + from + " start Sev from now on (change it in Settings → Jobs from other apps). Buying, sending, deleting and other approval steps still ask you.")

@@ -1,24 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- v0.1.25 Apple-style fallback: metallic gold frame (4 stops) around a rounded fill. The app draws the same look at full density in AppleStyle.GoldTrim. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="20dp" />
-            <stroke android:width="6dp" android:color="@color/plasma_glow_outer" />
-            <solid android:color="#00000000" />
+            <gradient android:angle="315" android:startColor="#FFF2B2" android:centerColor="#C89B3C" android:endColor="#8F6B24" />
         </shape>
     </item>
-    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+    <item android:left="1.5dp" android:top="1.5dp" android:right="1.5dp" android:bottom="1.5dp">
         <shape android:shape="rectangle">
-            <corners android:radius="20dp" />
-            <stroke android:width="3dp" android:color="@color/plasma_glow" />
-            <solid android:color="#00000000" />
-        </shape>
-    </item>
-    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="5dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="20dp" />
-            <stroke android:width="@dimen/plasma_stroke" android:color="@color/plasma_stroke" />
-            <solid android:color="@color/plasma_transparent" />
+            <corners android:radius="18.5dp" />
+            <solid android:color="#FF0A0F24" />
         </shape>
     </item>
 </layer-list>
