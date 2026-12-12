@@ -202,7 +202,6 @@ public class R029Test {
         File f = new File(dir, "dl/x.bin");
         ok(HydrationManager.copyVerified(new ByteArrayInputStream("abc".getBytes("UTF-8")), f, sha("abc".getBytes("UTF-8"))) && f.isFile(), "verified download kept on exact SHA-256");
         ok(!HydrationManager.copyVerified(new ByteArrayInputStream("abd".getBytes("UTF-8")), new File(dir, "dl/y.bin"), sha("abc".getBytes("UTF-8"))) && !new File(dir, "dl/y.bin").exists(), "mismatched download deleted");
-        for (HydrationManager.VoiceModel vm : HydrationManager.OPTIONAL) ok(vm.sha256.matches("[0-9a-f]{64}") && vm.url.startsWith("https://") && AsrPhrases.safeRelPath(vm.file), "optional model pinned: " + vm.id);
     }
 
     // ---------------- 6. self-update ----------------
@@ -213,9 +212,9 @@ public class R029Test {
         ok(h.equals(SelfUpdater.digestHex("sha256:" + h)) && SelfUpdater.digestHex("md5:abc") == null && SelfUpdater.digestHex(null) == null, "GitHub digest parse");
         String base = "https://github.com/toniruffin27-wq/sevz/releases/download/v0.1.30-40/";
         SelfUpdater.Asset ci = new SelfUpdater.Asset("Sevz-v0.1.30-40.apk", base + "Sevz-v0.1.30-40.apk", "sha256:" + h, 1000);
-        SelfUpdater.Asset un = new SelfUpdater.Asset("Sevz-v0.1.30-UNTESTED.apk", base + "Sevz-v0.1.30-UNTESTED.apk", "sha256:" + h, 1000);
-        SelfUpdater.Asset evil = new SelfUpdater.Asset("Sevz-v0.1.30-UNTESTED.apk", "https://evil.example/x.apk", "sha256:" + h, 1000);
-        ok(SelfUpdater.pickApk(Arrays.asList(ci, un)) == un && SelfUpdater.pickApk(Arrays.asList(ci)) == ci && SelfUpdater.pickApk(Arrays.asList(evil)) == null, "APK pick: -UNTESTED first, GitHub repo URLs only");
+        SelfUpdater.Asset un = new SelfUpdater.Asset("Sevz-v0.1.30.apk", base + "Sevz-v0.1.30.apk", "sha256:" + h, 1000);
+        SelfUpdater.Asset evil = new SelfUpdater.Asset("Sevz-v0.1.30.apk", "https://evil.example/x.apk", "sha256:" + h, 1000);
+        ok(SelfUpdater.pickApk(Arrays.asList(ci, un)) == un && SelfUpdater.pickApk(Arrays.asList(ci)) == ci && SelfUpdater.pickApk(Arrays.asList(evil)) == null, "APK pick: Sevz-v<version>.apk first, GitHub repo URLs only");
         List<String> pin = Collections.singletonList(EcosystemAuthBroker.CERT_SEVZ_GSAI);
         ok(SelfUpdater.gate("v0.1.30-40", "0.1.29", 43, un, h, "com.sourceai.sevz", 44, pin) == SelfUpdater.Verdict.OK, "all gates pass -> OK");
         ok(SelfUpdater.gate("v0.1.29-37", "0.1.29", 43, un, h, "com.sourceai.sevz", 44, pin) == SelfUpdater.Verdict.NOT_NEWER, "same version -> NOT_NEWER");

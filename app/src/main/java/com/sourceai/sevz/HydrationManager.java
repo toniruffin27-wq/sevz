@@ -8,8 +8,8 @@ import java.util.*;
  * 0.1.29 Part 8 first-run hydration (pure Java state machine; the Android side is {@link HydrationRunner}).
  * After the 0110 unlock: init the auth broker, register Sevz on the local control plane (broker + shared
  * memory), extract the bundled offline speech model from the APK and SHA-256-verify every file against the
- * CI manifest, then READY. Optional voice models download only with a pinned SHA-256 and are kept only on
- * an exact match. Progress is spoken. A failed check never leaves a half-trusted file in place.
+ * CI manifest, then READY. Every copy goes through a .part file and is kept only on an exact SHA-256
+ * match. Progress is spoken. A failed check never leaves a half-trusted file in place.
  */
 final class HydrationManager {
     enum State { IDLE, BROKER, REGISTER, EXTRACT, VERIFY, READY, FAILED }
@@ -31,13 +31,6 @@ final class HydrationManager {
         void say(String s);
         void progress(State s, String detail);
     }
-    /** Optional offline voice models (download on request; SHA-256 pinned). */
-    static final class VoiceModel { final String id, url, sha256, file, note; VoiceModel(String i, String u, String s, String f, String n) { id = i; url = u; sha256 = s; file = f; note = n; } }
-    static final List<VoiceModel> OPTIONAL = Collections.unmodifiableList(Arrays.asList(
-            new VoiceModel("silero-vad", "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
-                    "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6", "voice-models/silero_vad.onnx",
-                    "Silero VAD (sherpa-onnx build, 644 KB). Stored for the next engine; this build's turn detection is the built-in energy VAD.")));
-
     private State state = State.IDLE;
     private final List<State> history = new ArrayList<>();
     String lastError;

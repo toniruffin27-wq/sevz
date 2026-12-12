@@ -29,12 +29,12 @@ final class SelfUpdater {
         return 0;
     }
     static boolean newer(String tag, String currentVersionName) { String v = versionFromTag(tag); return v != null && currentVersionName != null && compareVersions(v, currentVersionName) > 0; }
-    /** Prefers the hand-checked "-UNTESTED.apk", else the first .apk; only https GitHub download URLs. */
+    /** Prefers the hand-checked "Sevz-v<version>.apk" (no run number), else the first .apk; only https GitHub download URLs. */
     static Asset pickApk(List<Asset> assets) {
         Asset first = null;
         for (Asset a : assets) {
             if (a.name == null || !a.name.endsWith(".apk") || a.url == null || !a.url.startsWith("https://github.com/" + REPO + "/releases/download/")) continue;
-            if (a.name.endsWith("-UNTESTED.apk")) return a;
+            if (a.name.matches("Sevz-v\\d+(\\.\\d+)*\\.apk")) return a;
             if (first == null) first = a;
         }
         return first;

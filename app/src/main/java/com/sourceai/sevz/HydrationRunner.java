@@ -28,14 +28,15 @@ final class HydrationRunner {
         if (started && hm.state() != HydrationManager.State.FAILED) return;
         started = true;
         final Context app = c.getApplicationContext(); final Handler ui = new Handler(Looper.getMainLooper());
-        new Thread(() -> runWith(app, true, (s, d) -> { if (l != null) ui.post(() -> l.update(s, d)); }), "sevz-hydrate").start();
+        final java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(1);
+        if (tts == null) tts = new TextToSpeech(app, st -> ready.countDown()); else ready.countDown();   // created on the UI thread; speech waits for init
+        new Thread(() -> { try { ready.await(4, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {} runWith(app, true, (s, d) -> { if (l != null) ui.post(() -> l.update(s, d)); }); }, "sevz-hydrate").start();
     }
     /** Synchronous (already off the UI thread), no speech. */
     static synchronized void runBlocking(Context app) { runWith(app, false, null); }
 
     private static synchronized void runWith(Context app, boolean speak, Listener l) {
         if (hm.state() == HydrationManager.State.READY) return;
-        if (speak && tts == null) tts = new TextToSpeech(app, s -> {});
         hm.run(new HydrationManager.Env() {
             public InputStream openAsset(String path) throws IOException { return app.getAssets().open(path); }
             public File filesDir() { return app.getFilesDir(); }
