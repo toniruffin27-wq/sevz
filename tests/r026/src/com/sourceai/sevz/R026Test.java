@@ -49,18 +49,18 @@ public class R026Test {
 
         // ---- command center client
         final List<String> calls = new ArrayList<>();
+        // 0.1.27: SourceBots' real loopback port (8097) and real endpoints; Great Source AI is an app-launch target (no fake port)
         CommandCenterClient cc = new CommandCenterClient((m, u, br, body) -> {
             calls.add(m + " " + u + " " + br + " " + body);
-            if (u.endsWith("/status")) return u.contains("8789") ? "{\"busy\":true}" : "{\"busy\":false}";
-            if (u.contains("8790") && u.endsWith("/bots/invoke")) throw new Exception("connection refused");
+            if (u.endsWith(":8097/bots") && m.equals("GET")) return "{\"bots\":[{\"id\":\"b1\",\"name\":\"Avil\",\"description\":\"\",\"status\":\"busy\",\"lastActive\":5}]}";
             return "{}"; }, "tok");
-        ok(cc.status("SourceBots", false).equals("SourceBots is busy."), "busy status, no id");
-        ok(cc.status("Great Source AI", true).equals("Great Source AI is idle (id greatsource)."), "idle with id on request");
+        ok(cc.status("SourceBots", false).startsWith("SourceBots is busy"), "busy status, no id");
+        ok(cc.status("Great Source AI", true).contains("no local API") && cc.status("Great Source AI", true).contains("(id greatsource)"), "GSAI honest app target, id on request");
         ok(cc.status("Nobody", false).contains("don't have"), "unknown bot plain");
-        ok(cc.delegate("sourcebots", "Say \"hi\"\n").equals("Sent to SourceBots."), "delegate ok");
-        ok(calls.get(calls.size() - 1).contains("\\\"hi\\\"\\n") && calls.get(calls.size() - 1).contains(" tok "), "prompt json-escaped + bearer sent");
-        ok(cc.delegate("Great Source AI", "x").startsWith("Couldn't reach Great Source AI"), "delegate failure honest");
-        ok(new CommandCenterClient((m, u, br, body) -> "{}", null).status("SourceBots", false).contains("unlock"), "no token -> unlock hint");
+        ok(cc.delegate("sourcebots", "Say \"hi\"\n").equals("Sent to Avil."), "delegate ok");
+        ok(calls.get(calls.size() - 1).contains("/bots/b1/prompts") && calls.get(calls.size() - 1).contains("\\\"hi\\\"\\n") && calls.get(calls.size() - 1).contains(" tok "), "prompt json-escaped + bearer sent");
+        ok(cc.delegate("Great Source AI", "x").equals("OPEN_APP:com.unfiltered.chat"), "GSAI delegation opens the app");
+        ok(new CommandCenterClient((m, u, br, body) -> "{}", null).status("SourceBots", false).contains("token"), "no token -> token hint");
         cc.add(new CommandCenterClient.Target("Amir (TikTok)", "w1", "http://127.0.0.1:8791"));
         ok(cc.targets().size() == 3, "worker bot registered");
         ok(CommandCenterClient.SOURCEBOTS_ENDPOINTS.length == 6, "6 loopback endpoints");
@@ -156,7 +156,7 @@ public class R026Test {
         String man = new String(Files.readAllBytes(Paths.get(root, "app/src/main/AndroidManifest.xml")), "UTF-8");
         ok(man.contains("com.sourceai.permission.ECOSYSTEM_AUTH") && man.contains("android:protectionLevel=\"signature\""), "signature-level permission declared");
         String gr = new String(Files.readAllBytes(Paths.get(root, "app/build.gradle")), "UTF-8");
-        ok(gr.contains("versionCode 40") && gr.contains("versionName '0.1.26'"), "version bumped");
+        ok(gr.contains("versionCode 41") && gr.contains("versionName '0.1.27'"), "version bumped");
 
         System.out.println("R026: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

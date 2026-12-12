@@ -106,6 +106,15 @@ public class MainActivity extends Activity {
         handleShare(getIntent());
         handleIntent(getIntent());
         handleJob(getIntent());
+        LockOverlay.guard(this, this::afterUnlock);   // v0.1.27: 0110 only on a cold start (process-lifetime session)
+    }
+
+    /** v0.1.27 Part 7 startup check: once per process, after unlock, say if the one-time ADB grant is missing. */
+    private boolean adbChecked;
+    private void afterUnlock() {
+        if (adbChecked || notice == null) return;
+        adbChecked = true;
+        if (!DeviceAccessActivity.granted(this)) notice.setText("Device control needs a one-time ADB grant (WRITE_SECURE_SETTINGS). Settings > Device control shows the exact lines.");
     }
 
     // ---------------- UI ----------------
@@ -185,8 +194,9 @@ public class MainActivity extends Activity {
         b.setBackgroundColor(Color.TRANSPARENT);
         b.setColorFilter(th.icon);
         b.setContentDescription(desc);
-        b.setOnClickListener(l);
-        b.setLayoutParams(new LinearLayout.LayoutParams(dpI(36), dpI(42)));
+        b.setOnClickListener(LuxuryUi.tap(l));   // v0.1.27: haptic tick + gold ripple on every header control
+        LuxuryUi.touch(b);
+        b.setLayoutParams(new LinearLayout.LayoutParams(dpI(44), dpI(48)));
         return b;
     }
 
@@ -257,7 +267,12 @@ public class MainActivity extends Activity {
         bar.addView(barButton(th.night ? R.drawable.ic_sun : R.drawable.ic_moon,
                 th.night ? "Switch to day mode" : "Switch to night mode", v -> toggleTheme()));
         bar.addView(barButton(R.drawable.ic_gallery, "Library: saved and recent photos, videos and chats", v -> Fx.start(this, new Intent(this, LibraryActivity.class))));
+        // v0.1.27: live suite screens + manual Lock (vector icons)
+        bar.addView(barButton(R.drawable.ic_bots, "Command Center: SourceBots, Great Source AI and worker bots", v -> Fx.start(this, new Intent(this, BotsHubActivity.class))));
+        bar.addView(barButton(R.drawable.ic_wave, "Live voice transcript", v -> Fx.start(this, new Intent(this, LiveVoiceActivity.class))));
+        bar.addView(barButton(R.drawable.ic_home, "Smart home and connectors", v -> Fx.start(this, new Intent(this, ConnectorsActivity.class))));
         bar.addView(barButton(R.drawable.ic_gear, "Settings", v -> Fx.start(this, new Intent(this, SettingsActivity.class))));
+        bar.addView(barButton(R.drawable.ic_lock, "Lock now", v -> LockOverlay.lockNow(this, this::afterUnlock)));
         col.addView(bar);
 
         View line = new View(this);
@@ -998,7 +1013,7 @@ public class MainActivity extends Activity {
     Speaker speaker() { return speaker; }
 
     // ---------------- lifecycle ----------------
-    @Override protected void onResume() { super.onResume(); resumed = true; inst = this; ui.removeCallbacks(brainPoll); ui.post(brainPoll); if (picIsClip && clipView != null && clipView.getVisibility() == View.VISIBLE) clipView.start(); if (figure != null) figure.setAnimating(true); else if (orb != null) orb.setAnimating(true); if (sky != null) sky.setAnimating(true);
+    @Override protected void onResume() { super.onResume(); if (!LockOverlay.guard(this, this::afterUnlock)) afterUnlock(); resumed = true; inst = this; ui.removeCallbacks(brainPoll); ui.post(brainPoll); if (picIsClip && clipView != null && clipView.getVisibility() == View.VISIBLE) clipView.start(); if (figure != null) figure.setAnimating(true); else if (orb != null) orb.setAnimating(true); if (sky != null) sky.setAnimating(true);
         boolean m = S.p().getBoolean("micMuted", false); if (m != micMuted) applyMute(m, false); else styleMute(false);
         refreshStatus(); SevzWidget.refresh(this); if (ListenService.wanted() && !ListenService.running()) try { ListenService.startFromUi(this); } catch (Exception e) { S.t("service start failed " + e); }
         String ps = pendingSay; pendingSay = null; if (ps != null) ui.postDelayed(() -> handle(ps), 300); }

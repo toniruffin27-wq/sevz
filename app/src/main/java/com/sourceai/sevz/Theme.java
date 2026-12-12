@@ -35,7 +35,7 @@ public final class Theme {
         if (!night) {
             // r11b "room" palette: the former white/cream chrome now uses the r11_room.webp
             // dark navy / blue-black tones so bars and fields read as part of the room.
-            baseTop = c("#FDFBFF"); baseBottom = c("#F9D5E5");   // v0.1.25: pearl-white into blush rose-pink, no gold wash, no blue
+            baseTop = c("#FDFBFF"); baseBottom = c("#FFD8BE");   // v0.1.27: GSAI lock-screen sky ends in soft light peach   // v0.1.25: pearl-white into blush rose-pink, no gold wash, no blue
             hazeA = Color.argb(40, 223, 197, 245); hazeB = Color.argb(30, 249, 213, 229);
             starA = Color.rgb(247, 236, 250); starB = Color.rgb(223, 197, 245);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;

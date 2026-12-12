@@ -116,7 +116,7 @@ public class CelestialView extends View {
                 skyW = w; skyH = h;
                 sky = night
                         ? new LinearGradient(0, 0, 0, h, new int[]{0xFF000000, 0xFF050507}, null, Shader.TileMode.CLAMP)
-                        : new LinearGradient(0, 0, 0, h, new int[]{0xFFFDFBFF, 0xFFF9D5E5}, null, Shader.TileMode.CLAMP);
+                        : new LinearGradient(0, 0, 0, h, new int[]{0xFFFDFBFF, 0xFFF9D5E5, 0xFFFFD8BE}, null, Shader.TileMode.CLAMP);
             }
             fill.setShader(sky); fill.setAlpha(255);
             c.drawRect(0, 0, w, h, fill);

@@ -49,6 +49,25 @@ public final class VoiceTurnController {
             if (silenceMs >= endOfTurnMs) commit();
         }
     }
+    /**
+     * 0.1.27: VAD + barge-in without an ASR engine (offline model not installed yet). The live screen still
+     * shows speech / pause / end-of-turn and a 200 ms barge-in still stops speech, but no words are invented.
+     * Returns "speech", "pause", "end" or "silence".
+     */
+    public String vadOnly(short[] pcm, int frameMs) {
+        boolean speech = rms(pcm) >= speechRms;
+        if (speech) {
+            speechRunMs += frameMs; silenceMs = 0;
+            if (botSpeaking && speechRunMs >= bargeInMs) { botSpeaking = false; sink.stopSpeakingNow(); sink.cancelReplyStream(); sink.status("Listening"); }
+            if (!inTurn) { inTurn = true; sink.status("Listening"); }
+            return "speech";
+        }
+        speechRunMs = 0;
+        if (!inTurn) return "silence";
+        silenceMs += frameMs;
+        if (silenceMs >= endOfTurnMs) { inTurn = false; silenceMs = 0; sink.status("End of turn"); return "end"; }
+        return "pause";
+    }
     /** True while a silence is still a mid-sentence pause (turn stays open). */
     public boolean inPause() { return inTurn && silenceMs > 0 && silenceMs < endOfTurnMs; }
     void commit() {

@@ -23,7 +23,7 @@ public class CommandCenterActivity extends Activity {
     private EditText about, how, always, never;
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); S.init(this); }
-    @Override protected void onResume() { super.onResume(); build(); }
+    @Override protected void onResume() { super.onResume(); build(); LockOverlay.guard(this, null); }
     @Override protected void onPause() { super.onPause(); saveText(); }
 
     private void saveText() {
@@ -36,6 +36,8 @@ public class CommandCenterActivity extends Activity {
 
     private void build() {
         l = Ui.page(this, "Command Center");
+        Ui.btn(this, l, "Bots & apps (live): SourceBots, Great Source AI, worker bots", MainActivity.GOLD, v -> Fx.start(this, new Intent(this, BotsHubActivity.class)));
+        Ui.btn(this, l, "Smart home & connectors", MainActivity.GOLD, v -> Fx.start(this, new Intent(this, ConnectorsActivity.class)));
         Ui.note(this, l, "Tell Sevz how to respond and how to do your jobs. All of this goes with every request.");
 
         Ui.h(this, l, "About me");

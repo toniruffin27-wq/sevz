@@ -59,3 +59,10 @@ Tests ran on emulator-5556 (AVD sevz30, API 30, x86_64, software rendering). The
 - ProcessSession: process-lifetime unlock (no re-lock on background/Home/screen-off/DeX); EcosystemAuthBroker with signature-level permission + caller cert check + scoped tokens (routine silent, destructive/external-send one confirm).
 - CommandCenterClient (SourceBots 6-endpoint loopback, Great Source AI, worker bots), SmartHomeConnector (Google Home APIs path, schema validation, confirm gate, plain state reports, honest not-linked), VoiceTurnController (VAD 700ms pause / 1200ms commit, 200ms barge-in, live partials, offline ASR adapter, no Google speech).
 - Logic modules + 81 unit tests (tests/r026). NOT yet wired into screens; Approvals code flow unchanged. UNTESTED on hardware.
+
+## 0.1.27 (vc41) - Dec 12, 2026
+- Part 9 luxury layer: LuxuryTokens/LuxuryUi. Day sky everywhere (Kit pages, Ui pages, live screens, lock) = pearl #FDFBFF > blush rose #F9D5E5 > GSAI soft light peach #FFE5D4 > #FFD8BE at GSAI lock-screen stop positions; zero blue. Night unchanged (pure black + stars); night lock screen ends in GSAI dusky peach. Gold-trimmed glass cards, gold ripple + haptic + eased press on every Ui/header/Luxury button, shared empty/loading/error states, 9 new VectorDrawables.
+- 0110 process-lifetime lock screen (LockOverlay, GSAI style, vector emblem, round gold keypad) on cold start only; Lock button in header and Settings revokes every suite token (EcosystemAuthBroker.lockAndRevoke).
+- Live screens: Command Center (BotsHubActivity: SourceBots 127.0.0.1:8097 real endpoints, idle/busy, ids hidden unless asked, transcripts, prompts, create, confirmed-only delete), Smart Home & Connectors (honest not-linked Google Home / Drive), Device control (WRITE_SECURE_SETTINGS check, ADB lines, live readback toggles), Live voice (AudioRecord 16 kHz + AEC, VAD 700/1200 ms, 200 ms barge-in, offline ASR hook).
+- AuthBrokerService: bound Binder service behind com.sourceai.permission.ECOSYSTEM_AUTH, caller uid/package/cert checked every call.
+- Tests: tests/r027 (CI). UNTESTED on a device.

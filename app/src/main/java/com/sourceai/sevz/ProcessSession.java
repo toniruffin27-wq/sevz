@@ -19,6 +19,9 @@ public final class ProcessSession {
         if (!codeOk) return false;
         unlocked = true; generation++; return true;
     }
+    /** 0.1.27: the suite's cold-start lock code (0110). Only a fresh process asks for it. */
+    public static final String LOCK_CODE = "0110";
+    public static boolean unlockWithCode(String code) { return unlock(code != null && LOCK_CODE.equals(code.trim())); }
     public static boolean isUnlocked() {
         if (!unlocked) return false;
         if (userExpiryAt > 0 && clock.now() >= userExpiryAt) { lockManual(); return false; }

@@ -45,7 +45,7 @@ final class Kit {
         this.a = a;
         th = Ui.theme(a);
         a.getWindow().setStatusBarColor(th.night ? Color.parseColor("#000000") : Color.parseColor("#FDFBFF"));
-        a.getWindow().setNavigationBarColor(th.night ? Color.parseColor("#000000") : Color.parseColor("#F9D5E5"));
+        a.getWindow().setNavigationBarColor(th.night ? Color.parseColor("#000000") : Color.parseColor("#FFD8BE"));   // v0.1.27 soft light peach
         int flags = 0;
         if (!th.night) { flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; }
         a.getWindow().getDecorView().setSystemUiVisibility(flags);

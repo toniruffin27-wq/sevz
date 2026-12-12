@@ -13,7 +13,9 @@ import java.util.*;
  */
 public final class EcosystemAuthBroker {
     public static final Set<String> PACKAGES = new HashSet<>(Arrays.asList(
-            "com.sourceai.sevz", "com.sourceai.greatsource", "com.sourceai.sourcebots"));
+            "com.sourceai.sevz", "com.sourceai.greatsource", "com.sourceai.sourcebots",
+            // 0.1.27: the installed package names of Great Source AI and SourceBots on the Tab S11
+            "com.unfiltered.chat", "com.sourcebots.app"));
     public static final Set<String> ROUTINE = new HashSet<>(Arrays.asList(
             "bots:read", "bots:invoke", "chat:stream", "memory:read", "files:read", "smart_home:read", "status:read", "transcripts:read"));
     public static final Set<String> CONFIRM_ONCE = new HashSet<>(Arrays.asList(
@@ -58,4 +60,11 @@ public final class EcosystemAuthBroker {
     public synchronized void confirm(String scope, String actionId) { confirmed.add(scope + "|" + actionId); }
     public synchronized void revokeAll() { tokens.clear(); confirmed.clear(); }
     public synchronized int liveTokens() { return tokens.size(); }
+
+    // 0.1.27: one broker per process, shared by the bound AuthBrokerService and the Lock button.
+    private static EcosystemAuthBroker shared;
+    public static synchronized EcosystemAuthBroker shared(Set<String> trustedCertSha256Hex) { if (shared == null) shared = new EcosystemAuthBroker(trustedCertSha256Hex); return shared; }
+    public static synchronized EcosystemAuthBroker sharedOrNull() { return shared; }
+    /** Manual Lock: ends the session and kills every token at once. */
+    public static synchronized void lockAndRevoke() { ProcessSession.lockManual(); if (shared != null) shared.revokeAll(); }
 }

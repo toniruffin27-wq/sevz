@@ -37,12 +37,13 @@ final class Ui {
     static LinearLayout page(Activity a, String title) {
         Theme th = theme(a);
         FrameLayout root = new FrameLayout(a);
-        root.setBackgroundColor(Color.parseColor("#040608"));
-        AppleStyle.bg(root, AppleStyle.Kind.SCREEN);
-        int inset = dpI(a, 8);
+        // v0.1.27 Part 9: GSAI lock-screen sky ending in soft light peach behind a gold-trimmed dark glass sheet
+        root.setBackground(LuxuryUi.sky(th.night));
+        root.setForeground(SourceSuiteUi.appBorder(a.getResources().getDisplayMetrics().density));
+        int inset = dpI(a, 16);
         root.setPadding(inset, inset, inset, inset);
         ScrollView sv = new ScrollView(a);
-        sv.setBackgroundColor(Color.TRANSPARENT);
+        AppleStyle.bg(sv, AppleStyle.Kind.SCREEN);
         LinearLayout l = new LinearLayout(a);
         l.setOrientation(LinearLayout.VERTICAL);
         int p = dpI(a, 20);
@@ -51,8 +52,8 @@ final class Ui {
         root.addView(sv);
         a.setContentView(root);
         root.getViewTreeObserver().addOnGlobalLayoutListener(() -> AppleStyle.restyleTree(root));   // v0.1.25: sans face on every text, including late-added rows
-        a.getWindow().setStatusBarColor(th.statusBar);
-        a.getWindow().setNavigationBarColor(th.night ? Color.BLACK : Color.parseColor("#020305"));
+        a.getWindow().setStatusBarColor(th.night ? Color.BLACK : LuxuryTokens.PEACH_SKY[0]);
+        a.getWindow().setNavigationBarColor(th.night ? 0xFF3D2A22 : LuxuryTokens.LIGHT_PEACH);
         a.getWindow().getDecorView().setSystemUiVisibility(0);
         TextView t = new TextView(a);
         t.setText(title);
@@ -113,7 +114,8 @@ final class Ui {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, dpI(a, 6), 0, 0);
         if (l != null) l.addView(b, lp);
-        b.setOnClickListener(on);
+        b.setOnClickListener(LuxuryUi.tap(on));   // v0.1.27: haptic + gold ripple + eased press
+        LuxuryUi.touch(b);
         return b;
     }
 

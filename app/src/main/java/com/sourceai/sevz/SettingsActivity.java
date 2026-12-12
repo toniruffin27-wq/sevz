@@ -48,7 +48,7 @@ public class SettingsActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); S.init(this); }
     static volatile boolean visible;
-    @Override protected void onResume() { super.onResume(); visible = true; build(); if (kit != null) kit.sky.setAnimating(true); }
+    @Override protected void onResume() { super.onResume(); visible = true; build(); LockOverlay.guard(this, null); if (kit != null) kit.sky.setAnimating(true); }
     private volatile boolean dlCancel;
 
     /** One legacy model picker (Chat / Video / Pictures). Each saves to its own pref. */
@@ -325,6 +325,14 @@ public class SettingsActivity extends Activity {
                 + ". Everything else is refused before connecting. No analytics, no crash reporting, no cloud backup. Nothing you say is sent to any online model.\n"
                 + (blocks.isEmpty() ? "Blocked attempts this session: none." : "Blocked this session: " + android.text.TextUtils.join(", ", blocks)));
         if (S.on(S.V_ROUTER)) routerSection(core);
+
+        // ---------------- v0.1.27 suite (live screens) ----------------
+        LinearLayout suite = kit.section("Suite & device", "◆");
+        kit.action(suite, "Command Center (live)", "SourceBots on 127.0.0.1:" + CommandCenterClient.SOURCEBOTS_PORT + ", Great Source AI and worker bots: status, transcripts, prompts, confirmed delete.", null, () -> Fx.start(this, new Intent(this, BotsHubActivity.class)));
+        kit.action(suite, "Live voice", "Word-by-word transcript, 700 / 1200 ms turn timing, 200 ms barge-in. Offline speech only.", null, () -> Fx.start(this, new Intent(this, LiveVoiceActivity.class)));
+        kit.action(suite, "Smart home & connectors", "Google Home and Google Drive link status. Nothing is faked when they aren't linked.", null, () -> Fx.start(this, new Intent(this, ConnectorsActivity.class)));
+        kit.action(suite, "Device control", (DeviceAccessActivity.granted(this) ? "Secure settings granted. " : "Needs the one-time ADB grant. ") + "Live readback of system settings.", null, () -> Fx.start(this, new Intent(this, DeviceAccessActivity.class)));
+        kit.action(suite, "Lock now", "Ends this session. 0110 is asked again before anything else, and every suite token is revoked.", null, () -> { EcosystemAuthBroker.lockAndRevoke(); finish(); });
 
         // ---------------- Command Center ----------------
         LinearLayout cc = kit.section("About me and Command Center", "✦");

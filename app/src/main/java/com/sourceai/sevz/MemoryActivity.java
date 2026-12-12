@@ -13,7 +13,7 @@ import java.util.List;
 public class MemoryActivity extends Activity {
     @Override public void finish() { super.finish(); Fx.closed(this); }
     @Override protected void onCreate(Bundle b) { super.onCreate(b); S.init(this); }
-    @Override protected void onResume() { super.onResume(); build(); }
+    @Override protected void onResume() { super.onResume(); build(); LockOverlay.guard(this, null); }
 
     private AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, R.style.SevzDialog); }
 

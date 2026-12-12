@@ -20,6 +20,8 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- 0.1.27 Part 7: granted only once over ADB (pm grant); Sevz checks it live and reads values back -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -74,6 +76,15 @@
         </activity>
         <activity android:name=".LibraryActivity" android:exported="false" />
         <activity android:name=".CommandCenterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <!-- 0.1.27 live suite screens (Part 9 luxury layer) -->
+        <activity android:name=".BotsHubActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+        <activity android:name=".ConnectorsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+        <activity android:name=".DeviceAccessActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+        <activity android:name=".LiveVoiceActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+        <!-- 0.1.27 Streamline auth broker: bound only by apps signed with the suite key (signature permission) -->
+        <service android:name=".AuthBrokerService" android:exported="true" android:permission="com.sourceai.permission.ECOSYSTEM_AUTH">
+            <intent-filter><action android:name="com.sourceai.action.ECOSYSTEM_AUTH" /></intent-filter>
+        </service>
         <activity android:name=".VaultActivity" android:exported="false" android:enabled="@bool/test_hooks" />
         <activity android:name=".SampleShopActivity" android:exported="true" android:enabled="@bool/test_hooks"
             android:label="Demo Shop" android:launchMode="singleTask" android:taskAffinity="com.sourceai.sevz.demoshop">

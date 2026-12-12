@@ -53,7 +53,7 @@ public class LibraryActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("tab", tab); }
-    @Override protected void onResume() { super.onResume(); if (kit != null) kit.sky.setAnimating(true); }
+    @Override protected void onResume() { super.onResume(); if (kit != null) kit.sky.setAnimating(true); LockOverlay.guard(this, null); }
     @Override protected void onPause() { if (kit != null) kit.sky.setAnimating(false); super.onPause(); }
 
     private void build() {
