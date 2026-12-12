@@ -133,7 +133,7 @@ public class R025Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 41") && gradle.contains("versionName '0.1.27'"), "version 0.1.27 / 41");
+        ok(gradle.contains("versionCode 42") && gradle.contains("versionName '0.1.28'"), "version 0.1.28 / 42");
 
         System.out.println("R025: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

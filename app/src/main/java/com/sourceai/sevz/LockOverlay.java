@@ -11,10 +11,13 @@ import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * 0.1.27: the process-lifetime 0110 lock screen in the Great Source AI lock-screen style (sky ending in
+ * 0.1.28: card has an explicit responsive width (360dp, capped to window width - 32dp, re-applied on resize), the keypad is sized from that width, and the card sits in a fill-viewport ScrollView (landscape / DeX / Multi-Window never clip). 0.1.27: the process-lifetime 0110 lock screen in the Great Source AI lock-screen style (sky ending in
  * soft light peach, gold-trimmed glass card, vector emblem, round gold keypad, haptics). It is drawn over
  * the decor view only while {@link ProcessSession#needsPin()} is true, i.e. after a fresh cold start or the
  * manual Lock button. Home, app switching, screen-off, DeX and Multi-Window never bring it back.
@@ -38,6 +41,8 @@ final class LockOverlay {
         guard(a, onUnlocked);
     }
 
+    private static LinearLayout.LayoutParams centered(LinearLayout.LayoutParams lp) { lp.gravity = Gravity.CENTER_HORIZONTAL; return lp; }
+
     private static View build(Activity a, ViewGroup decor, Runnable onUnlocked) {
         boolean night = LuxuryUi.night();
         FrameLayout ov = new FrameLayout(a); ov.setTag(TAG);
@@ -46,31 +51,33 @@ final class LockOverlay {
         ov.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 
         LinearLayout card = new LinearLayout(a); card.setOrientation(LinearLayout.VERTICAL); card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setBackground(AppleStyle.trim(a.getResources().getDisplayMetrics().density, AppleStyle.Kind.CARD));
-        int p = LuxuryUi.px(a, 32); card.setPadding(p, p, p, p);
+        card.setBackground(AppleStyle.trim(a.getResources().getDisplayMetrics().density, AppleTokens.R_CARD, LuxuryTokens.GLASS_DARK, false));   // warm obsidian, zero blue
+        int p = LuxuryUi.px(a, LuxuryTokens.LOCK_PAD_DP); card.setPadding(p, p, p, p);
         ImageView em = new ImageView(a); em.setImageResource(R.drawable.ic_sevz_emblem); em.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        card.addView(em, new LinearLayout.LayoutParams(LuxuryUi.px(a, 72), LuxuryUi.px(a, 72)));
+        card.addView(em, centered(new LinearLayout.LayoutParams(LuxuryUi.px(a, 72), LuxuryUi.px(a, 72))));
         TextView t = new TextView(a); t.setText("Source AI Sevz"); t.setTextSize(26); t.setTextColor(0xFFF3D27A); AppleStyle.title(t); t.setGravity(Gravity.CENTER);
-        t.setPadding(0, LuxuryUi.px(a, 12), 0, 0); card.addView(t);
+        t.setPadding(0, LuxuryUi.px(a, 12), 0, 0); card.addView(t, new LinearLayout.LayoutParams(-1, -2));
         TextView sub = new TextView(a); sub.setText("Enter your code"); sub.setTextSize(15); sub.setTextColor(0xFFD9C48A); AppleStyle.body(sub); sub.setGravity(Gravity.CENTER);
-        card.addView(sub);
+        card.addView(sub, new LinearLayout.LayoutParams(-1, -2));
 
         final StringBuilder code = new StringBuilder();
         LinearLayout dots = new LinearLayout(a); dots.setGravity(Gravity.CENTER); dots.setPadding(0, LuxuryUi.px(a, 18), 0, LuxuryUi.px(a, 18));
         final View[] d = new View[LuxuryTokens.LOCK_DIGITS];
         for (int i = 0; i < d.length; i++) { d[i] = new View(a); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LuxuryUi.px(a, 16), LuxuryUi.px(a, 16)); lp.setMargins(LuxuryUi.px(a, 10), 0, LuxuryUi.px(a, 10), 0); dots.addView(d[i], lp); }
-        card.addView(dots);
+        card.addView(dots, new LinearLayout.LayoutParams(-1, -2));
         Runnable paint = () -> { for (int i = 0; i < d.length; i++) { GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setStroke(LuxuryUi.px(a, 1.5f), 0xFFE6BE68); g.setColor(i < code.length() ? 0xFFE6BE68 : Color.TRANSPARENT); d[i].setBackground(g); } };
         paint.run();
 
         GridLayout pad = new GridLayout(a); pad.setColumnCount(3);
+        final List<View> cells = new ArrayList<>();
         String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"};
         for (String k : keys) {
             Button b = new Button(a); b.setText(k); b.setAllCaps(false); b.setTextSize(24); b.setTextColor(0xFFF3E2B3); b.setTypeface(AppleStyle.light()); b.setTag(R.id.sevz_apple, Boolean.TRUE);
-            int s = LuxuryUi.px(a, 76);
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(); lp.width = s; lp.height = s; lp.setMargins(LuxuryUi.px(a, 8), LuxuryUi.px(a, 8), LuxuryUi.px(a, 8), LuxuryUi.px(a, 8));
-            if (k.isEmpty()) { View sp = new View(a); pad.addView(sp, lp); continue; }
-            b.setBackground(AppleStyle.trim(a.getResources().getDisplayMetrics().density, 40f, 0xE60A0F24, true));
+            int s = LuxuryUi.px(a, LuxuryTokens.lockKeySizeDp(LuxuryTokens.LOCK_CARD_TARGET_DP)), m = LuxuryUi.px(a, LuxuryTokens.LOCK_KEY_MARGIN_DP);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(); lp.width = s; lp.height = s; lp.setMargins(m, m, m, m);
+            if (k.isEmpty()) { View sp = new View(a); pad.addView(sp, lp); cells.add(sp); continue; }
+            cells.add(b);
+            b.setBackground(AppleStyle.trim(a.getResources().getDisplayMetrics().density, 40f, LuxuryTokens.GLASS_KEY, true));
             b.setContentDescription(k.equals("⌫") ? "Delete digit" : k);
             LuxuryUi.touch(b);
             b.setOnClickListener(v -> {
@@ -91,11 +98,29 @@ final class LockOverlay {
             });
             pad.addView(b, lp);
         }
-        card.addView(pad);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-2, -2); plp.gravity = Gravity.CENTER_HORIZONTAL;
+        card.addView(pad, plp);
         TextView note = new TextView(a); note.setText("Asked only after a fresh start or when you tap Lock."); note.setTextSize(12); note.setTextColor(0xFFB8A67E); AppleStyle.body(note); note.setGravity(Gravity.CENTER);
-        note.setPadding(0, LuxuryUi.px(a, 10), 0, 0); card.addView(note);
+        note.setPadding(0, LuxuryUi.px(a, 10), 0, 0); card.addView(note, new LinearLayout.LayoutParams(-1, -2));
 
-        ov.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        // 0.1.28: explicit card width (never WRAP_CONTENT over MATCH_PARENT children) inside a fill-viewport ScrollView
+        ScrollView sv = new ScrollView(a); sv.setFillViewport(true); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false);
+        FrameLayout holder = new FrameLayout(a);
+        int vm = LuxuryUi.px(a, LuxuryTokens.GAP_L);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(LuxuryUi.px(a, LuxuryTokens.LOCK_CARD_TARGET_DP), -2, Gravity.CENTER);
+        clp.topMargin = vm; clp.bottomMargin = vm;
+        holder.addView(card, clp);
+        sv.addView(holder, new FrameLayout.LayoutParams(-1, -2));
+        ov.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+        final int[] lastW = {-1};
+        ov.addOnLayoutChangeListener((v, l, tp, r, bt, ol, ot, or, ob) -> {
+            int w = r - l; if (w <= 0 || w == lastW[0]) return; lastW[0] = w;
+            float density = a.getResources().getDisplayMetrics().density;
+            float cardDp = LuxuryTokens.lockCardWidthDp(w / density), keyDp = LuxuryTokens.lockKeySizeDp(cardDp);
+            clp.width = LuxuryUi.px(a, cardDp); holder.updateViewLayout(card, clp);
+            int ks = LuxuryUi.px(a, keyDp);
+            for (View c : cells) { ViewGroup.LayoutParams cl = c.getLayoutParams(); cl.width = ks; cl.height = ks; c.setLayoutParams(cl); }
+        });
         ov.setAlpha(0f); ov.animate().alpha(1f).setDuration(LuxuryTokens.MOTION_MED).start();
         return ov;
     }

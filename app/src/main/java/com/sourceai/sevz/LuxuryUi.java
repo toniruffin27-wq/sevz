@@ -75,9 +75,10 @@ final class LuxuryUi {
     static LinearLayout page(Activity a, String title, String subtitle, int iconRes) {
         boolean n = night();
         a.getWindow().setStatusBarColor(n ? Color.BLACK : LuxuryTokens.PEACH_SKY[0]);
-        a.getWindow().setNavigationBarColor(n ? 0xFF3D2A22 : LuxuryTokens.LIGHT_PEACH);
+        a.getWindow().setNavigationBarColor(n ? LuxuryTokens.NIGHT_LOCK[3] : LuxuryTokens.LIGHT_PEACH);
         int flags = 0;
-        if (!n) { flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; }
+        if (!n) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;   // 0.1.28: the bottom edge is light peach in both modes, so dark nav icons
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
         FrameLayout root = new FrameLayout(a);
         root.setBackground(sky(n));

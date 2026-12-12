@@ -39,6 +39,8 @@ jobs:
         run: sh tests/r026/run.sh
       - name: Unit tests (0.1.27 live Command Center on :8097 + confirmed delete, 0110 lock + revoke, VAD/barge-in, luxury peach tokens, ADB bootstrap, wiring)
         run: sh tests/r027/run.sh
+      - name: Unit tests (0.1.28 lock card width + keypad math, zero-blue lock fills, night soft-light-peach bottom)
+        run: sh tests/r028/run.sh
       - name: Signing key from secrets
         env:
           KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}

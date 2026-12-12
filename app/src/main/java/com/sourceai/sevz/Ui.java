@@ -53,8 +53,8 @@ final class Ui {
         a.setContentView(root);
         root.getViewTreeObserver().addOnGlobalLayoutListener(() -> AppleStyle.restyleTree(root));   // v0.1.25: sans face on every text, including late-added rows
         a.getWindow().setStatusBarColor(th.night ? Color.BLACK : LuxuryTokens.PEACH_SKY[0]);
-        a.getWindow().setNavigationBarColor(th.night ? 0xFF3D2A22 : LuxuryTokens.LIGHT_PEACH);
-        a.getWindow().getDecorView().setSystemUiVisibility(0);
+        a.getWindow().setNavigationBarColor(th.night ? LuxuryTokens.NIGHT_LOCK[3] : LuxuryTokens.LIGHT_PEACH);
+        a.getWindow().getDecorView().setSystemUiVisibility(android.os.Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
         TextView t = new TextView(a);
         t.setText(title);
         t.setTextColor(th.dialogAccent);

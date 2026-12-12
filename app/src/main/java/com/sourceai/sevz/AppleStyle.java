@@ -60,14 +60,14 @@ final class AppleStyle {
             case SCREEN: return new GoldTrim(d, AppleTokens.R_SCREEN, AppleTokens.STROKE_DP, 0xF004060C, null, false, true);
             case HEADER: return new GoldTrim(d, AppleTokens.R_BAR, AppleTokens.STROKE_DP, 0xCC050810, null, true, true);
             case AVATAR_FRAME: return new GoldTrim(d, AppleTokens.R_CARD, AppleTokens.STROKE_DP, 0, null, false, true);
-            case CARD: return new GoldTrim(d, AppleTokens.R_CARD, AppleTokens.STROKE_DP, 0xE60A0F24, null, true, true);
-            case PANEL: return new GoldTrim(d, AppleTokens.R_PANEL, AppleTokens.STROKE_DP, 0xE60A0F24, null, true, true);
+            case CARD: return new GoldTrim(d, AppleTokens.R_CARD, AppleTokens.STROKE_DP, LuxuryTokens.GLASS_DARK, null, true, true);
+            case PANEL: return new GoldTrim(d, AppleTokens.R_PANEL, AppleTokens.STROKE_DP, LuxuryTokens.GLASS_DARK, null, true, true);
             case BUTTON_GOLD: return new GoldTrim(d, AppleTokens.R_BUTTON, AppleTokens.STROKE_DP, 0, new int[]{0xFFF3D27A, 0xFFD4AF37, 0xFFB8902E}, true, true);
-            case BUTTON_OK: return new GoldTrim(d, AppleTokens.R_BUTTON, AppleTokens.STROKE_DP, 0xE60A0F24, null, true, true);
+            case BUTTON_OK: return new GoldTrim(d, AppleTokens.R_BUTTON, AppleTokens.STROKE_DP, LuxuryTokens.GLASS_DARK, null, true, true);
             case BUTTON_STOP: return new GoldTrim(d, AppleTokens.R_BUTTON, AppleTokens.STROKE_DP, 0xFFC62828, null, true, true);
             case INPUT_BAR: return new GoldTrim(d, AppleTokens.R_BAR, AppleTokens.STROKE_DP, 0xE6050810, null, true, true);
-            case FIELD: return new GoldTrim(d, AppleTokens.R_INPUT, AppleTokens.STROKE_THIN_DP, 0xE60A0F24, null, false, true);
-            default: return new GoldTrim(d, AppleTokens.R_BUTTON, AppleTokens.STROKE_DP, 0xE60A0F24, null, true, true);
+            case FIELD: return new GoldTrim(d, AppleTokens.R_INPUT, AppleTokens.STROKE_THIN_DP, LuxuryTokens.GLASS_DARK, null, false, true);
+            default: return new GoldTrim(d, AppleTokens.R_BUTTON, AppleTokens.STROKE_DP, LuxuryTokens.GLASS_DARK, null, true, true);
         }
     }
 
