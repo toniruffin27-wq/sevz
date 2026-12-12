@@ -35,8 +35,8 @@ public final class Theme {
         if (!night) {
             // r11b "room" palette: the former white/cream chrome now uses the r11_room.webp
             // dark navy / blue-black tones so bars and fields read as part of the room.
-            baseTop = c("#0A1220"); baseBottom = c("#030508");
-            hazeA = Color.argb(40, 40, 70, 120); hazeB = Color.argb(30, 20, 40, 90);
+            baseTop = c("#1C1C20"); baseBottom = c("#0A0A0C");   // v0.1.24: suite charcoal, no navy/blue
+            hazeA = Color.argb(40, 120, 90, 60); hazeB = Color.argb(30, 59, 51, 48);
             starA = Color.rgb(197, 198, 214); starB = Color.rgb(226, 194, 122);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;
             headerBg = c("#D9050810"); inputBarBg = c("#D9050810"); fieldBg = c("#CC0A0F24"); fieldStroke = c("#D4AF37");
@@ -55,8 +55,8 @@ public final class Theme {
             pageText = c("#2A1A04"); pageSub = c("#4A3A22"); cardBg = c("#E6FFFDF8"); cardStroke = c("#D4AF37"); cardDivider = c("#33A8842A");
             accent = c("#5C4108"); accentText = Color.WHITE; navBg = c("#F2FFFDF8"); navSel = c("#FFF3E2B3"); chipBg = c("#FFFBF0D4"); dangerText = c("#B3261E");
         } else {
-            baseTop = c("#0B1A40"); baseBottom = c("#010208");   // v4.5: deep navy-to-black night sky
-            hazeA = Color.argb(70, 90, 30, 140); hazeB = Color.argb(60, 20, 50, 140);
+            baseTop = c("#1C1C20"); baseBottom = c("#0A0A0C");   // v0.1.24: SourceBots / GSAI night charcoal (was navy #0B1A40)
+            hazeA = Color.argb(70, 90, 60, 50); hazeB = Color.argb(60, 59, 51, 48);
             starA = Color.WHITE; starB = Color.rgb(200, 215, 255);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;
             headerBg = Color.argb(170, 0, 0, 0); inputBarBg = Color.argb(190, 0, 0, 0); fieldBg = c("#CC0A0F24"); fieldStroke = c("#D4AF37");

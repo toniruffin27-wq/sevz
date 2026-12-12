@@ -31,6 +31,8 @@ jobs:
         run: sh tests/r012/run.sh
       - name: Unit tests (0.1.23 plasma star orb textures and rules)
         run: sh tests/r023/run.sh
+      - name: Unit tests (0.1.24 internet pictures, Termux bridge, smooth voice, Source Voice, palette, GenPolicy)
+        run: sh tests/r024/run.sh
       - name: Signing key from secrets
         env:
           KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}

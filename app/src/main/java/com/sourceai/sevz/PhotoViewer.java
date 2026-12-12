@@ -42,6 +42,15 @@ final class PhotoViewer {
         } catch (Exception e) { return null; }
     }
 
+    /** v0.1.24: a web picture (web-....jpg) lives in Sevz's own picture cache; everything else is on Sev's screen. */
+    static byte[] fetchAny(String name) throws SevScreen.ScreenError {
+        if (WebPics.isWebName(name)) {
+            try { return java.nio.file.Files.readAllBytes(new java.io.File(new java.io.File(S.app.getFilesDir(), "sevz_pics"), name).toPath()); }
+            catch (Exception e) { throw new SevScreen.ScreenError("That web picture isn't on this tablet any more."); }
+        }
+        return SevScreen.fetch(name);
+    }
+
     /** A picture in Sev's folder (loaded from Sev's screen). */
     static void showSev(Activity a, String name, Runnable onChanged) { show(a, name, null, onChanged); }
 
@@ -55,7 +64,7 @@ final class PhotoViewer {
         root.setBackgroundColor(Color.BLACK);
         final ImageView iv = new ImageView(a);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        String alt = PicRef.alt(name);
+        String alt = WebPics.isWebName(name) ? WebPics.alt(name) : PicRef.alt(name);
         iv.setContentDescription("Picture: " + alt + ". Pinch to zoom, double tap to reset.");
         root.addView(iv, new FrameLayout.LayoutParams(-1, -1));
         final TextView msg = new TextView(a);
@@ -96,7 +105,7 @@ final class PhotoViewer {
             if (saved != null) {
                 IO.execute(() -> { boolean ok = MediaSaver.delete(a, saved); a.runOnUiThread(() -> { Ui.toast(a, ok ? "Deleted from Gallery." : "Android didn't let me delete it."); if (ok) { d.dismiss(); if (onChanged != null) onChanged.run(); } }); });
             } else {
-                IO.execute(() -> { String err = SevScreen.delete(name, false); a.runOnUiThread(() -> { Ui.toast(a, err == null ? "Deleted from Sev's folder." : err); if (err == null) { d.dismiss(); if (onChanged != null) onChanged.run(); } }); });
+                IO.execute(() -> { String err = WebPics.isWebName(name) ? (new java.io.File(new java.io.File(S.app.getFilesDir(), "sevz_pics"), name).delete() ? null : "Couldn't delete it.") : SevScreen.delete(name, false); a.runOnUiThread(() -> { Ui.toast(a, err == null ? "Deleted from Sev's folder." : err); if (err == null) { d.dismiss(); if (onChanged != null) onChanged.run(); } }); });
             }
         })));
         bar.addView(btn(a, "Close", "Close picture", false, v -> d.dismiss()));
@@ -106,7 +115,7 @@ final class PhotoViewer {
         d.show();
         IO.execute(() -> {
             Bitmap b = null; String err = null;
-            try { b = saved != null ? decodeUri(a, saved, 2400) : decode(SevScreen.fetch(name), 2400); }
+            try { b = saved != null ? decodeUri(a, saved, 2400) : decode(fetchAny(name), 2400); }
             catch (SevScreen.ScreenError e) { err = e.getMessage(); }
             catch (OutOfMemoryError e) { err = "The picture is too big to show."; }
             final Bitmap fb = b; final String fe = err;
@@ -141,7 +150,7 @@ final class PhotoViewer {
                 boolean had = MediaSaver.find(a, name, false) != null;
                 if (had) done = "Already in your Gallery, in Pictures/Sev.";
                 else {
-                    MediaSaver.save(a, SevScreen.fetch(name), name, false);   // original bytes, original size (no upscaling)
+                    MediaSaver.save(a, fetchAny(name), name, false);   // original bytes, original size (no upscaling)
                     done = "Saved to your Gallery, in Pictures/Sev.";
                 }
             } catch (Exception e) { done = "Couldn't save it: " + e.getMessage(); }

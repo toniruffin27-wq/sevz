@@ -108,12 +108,12 @@ public class CelestialView extends View {
             float bw = bg.getWidth() * sc, bh = bg.getHeight() * sc;
             dst.set((w - bw) / 2f, h - bh, (w - bw) / 2f + bw, h);   // keep the bottom (clouds / horizon) in view
             bmp.setAlpha(255); c.drawBitmap(bg, null, dst, bmp);
-        } else {
+        } else if (false) {   // v0.1.24: the old blue gradient painted over the suite wallpaper (that was the bright sky-blue Kate saw); removed
             if (sky == null || skyW != w || skyH != h) {
                 skyW = w; skyH = h;
                 sky = night
-                        ? new LinearGradient(0, 0, 0, h, new int[]{Color.rgb(4, 7, 22), Color.rgb(14, 22, 52)}, null, Shader.TileMode.CLAMP)
-                        : new LinearGradient(0, 0, 0, h, new int[]{Color.rgb(30, 92, 178), Color.rgb(188, 216, 240)}, null, Shader.TileMode.CLAMP);
+                        ? new LinearGradient(0, 0, 0, h, new int[]{0xFF1C1C20, 0xFF0A0A0C}, null, Shader.TileMode.CLAMP)
+                        : new LinearGradient(0, 0, 0, h, new int[]{0xFFFBF7EE, 0xFFFFE5D4}, null, Shader.TileMode.CLAMP);
             }
             fill.setShader(sky); fill.setAlpha(255);
             c.drawRect(0, 0, w, h, fill);

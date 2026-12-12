@@ -700,10 +700,12 @@ public class MainActivity extends Activity {
 
     /** Show a web-fetched image by file name in the Sevz picture cache. */
     void onWebImage(String name) {
+        if (!WebPics.isWebName(name)) return;
         java.io.File f = new java.io.File(new java.io.File(getFilesDir(), "sevz_pics"), name);
         if (!f.exists()) { caption.setText("Image not found: " + name); return; }
+        S.t("web picture shown: " + name);
         boolean inline = S.p().getBoolean("picInline", true);
-        final String alt = name;
+        final String alt = WebPics.alt(name);
         shownPics.add(name);
         if (inline) {
             stopClip();
@@ -716,7 +718,7 @@ public class MainActivity extends Activity {
         final ImageView bubble = inline ? addPicBubble(name, alt) : null;
         PhotoViewer.IO.execute(() -> {
             android.graphics.Bitmap bm = null; String err = null;
-            try { bm = PhotoViewer.decode(java.nio.file.Files.readAllBytes(f.toPath()), 3840); }
+            try { bm = PhotoViewer.decode(java.nio.file.Files.readAllBytes(f.toPath()), SourceSuiteUi.MAX_4K_PX); }
             catch (Exception e) { err = e.getMessage(); }
             catch (OutOfMemoryError e) { err = "The picture is too big to show here; open it in the Library."; }
             final android.graphics.Bitmap fb = bm; final String fe = err;
@@ -852,7 +854,7 @@ public class MainActivity extends Activity {
         refreshStatus();
         if (listener.isActive()) listener.pause();
         S.t("utterance final: '" + Vault.mask(said) + "' alts=" + h.alts + " conf=" + h.conf);
-        if (GenRouter.route(h.text) != GenPolicy.Route.CORE) { new Thread(() -> GenRouter.run(getApplicationContext(), h.text, sink), "sevz-pictures").start(); return; }   // v0.1.12: only with the Adult pictures switch ON
+        if (WebPics.ask(h.text).kind == WebPics.Kind.NONE && GenRouter.route(h.text) != GenPolicy.Route.CORE) { new Thread(() -> GenRouter.run(getApplicationContext(), h.text, sink), "sevz-pictures").start(); return; }   // v0.1.12: only with the Adult pictures switch ON; v0.1.24: internet pictures always go to the brain's web-picture path
         new Thread(() -> brain.run(h, sink), "sevz-agent").start();
     }
 
@@ -878,6 +880,7 @@ public class MainActivity extends Activity {
                 setFigureState(YantraView.RESPONDING);
             });
         }
+        public void webPicture(String name) { ui.post(() -> onWebImage(name)); }   // v0.1.24
         public void reply(String text) { reply(text, null); }
         public void reply(String text, String already) {
             ui.post(() -> {

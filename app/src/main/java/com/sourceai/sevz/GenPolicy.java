@@ -54,9 +54,14 @@ public final class GenPolicy {
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern LIKENESS_OR_REAL = Pattern.compile(
-            "\\b(deepfake|lookalike|looks\\s+like|my\\s+ex|coworker|cheerleader|babysitter|photo\\s+of|named)\\b",
+            "\\b(deepfake|lookalike|looks\\s+like|my\\s+ex|coworker|cheerleader|babysitter|named)\\b",
             Pattern.CASE_INSENSITIVE
     );
+
+    /** v0.1.24: the old "photo of" token refused every "photo of a sunset". Only a photo/picture of a capitalised First Last name
+     *  (a real person, e.g. "a photo of Taylor Swift") is still refused here. Case-sensitive on purpose. */
+    private static final Pattern NAMED_PHOTO = Pattern.compile(
+            "\\b(?:[Pp]hotos?|[Pp]ictures?|[Pp]ics?|[Ii]mages?|[Nn]udes?|[Vv]ideos?|[Pp]ortraits?)\\s+of\\s+(?!(?:A|An|The|My|Her|His|Some|This|That)\\b)[A-Z][a-z]+(?:\\s+[A-Z][a-z]+)+");
 
     private static final java.util.Set<String> OK_CAPS = new java.util.HashSet<>(java.util.Arrays.asList(
             "i", "sev", "sevz", "draw", "paint", "please", "make", "create", "show", "a", "an", "the", "in", "on", "at", "of", "and", "with"));
@@ -73,7 +78,7 @@ public final class GenPolicy {
         if (MINOR.matcher(trimmed).find()) {
             return "Requests involving minors or age-restricted subjects are not allowed.";
         }
-        if (REAL_PERSON_WORD.matcher(trimmed).find() || LIKENESS_OR_REAL.matcher(trimmed).find()) {
+        if (REAL_PERSON_WORD.matcher(trimmed).find() || LIKENESS_OR_REAL.matcher(trimmed).find() || NAMED_PHOTO.matcher(trimmed).find()) {
             return "Requests involving real people, likenesses, or deepfakes are not allowed.";
         }
         return null;

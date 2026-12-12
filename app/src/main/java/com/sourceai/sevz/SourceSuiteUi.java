@@ -25,8 +25,10 @@ public final class SourceSuiteUi {
     /** True 4K long edge used by every picture decode path. */
     public static final int MAX_4K_PX = 3840;
 
-    // Exact SourceBots / Great Source AI wallpaper (lock-screen sky to light-peach finish), not darkened.
-    public static final int[] DAY_SKY = {0xFF7EC8F0, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4};
+    // v0.1.24 (Kate: not blue): the shared Great Source AI / SourceBots palette without the sky-blue top stop.
+    // Day: GSAI cream window background #FBF7EE into the suite's sunrise gold #FAD6A0 and light-peach finish #FFD8BE / #FFE5D4.
+    // Night: SourceBots / GSAI lock-screen charcoal #1C1C20 to #0A0A0C with the peach glow #3B3330 (exact).
+    public static final int[] DAY_SKY = {0xFFFBF7EE, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4};
     public static final float[] DAY_POS = {0f, 0.5f, 0.82f, 1f};
     public static final int[] NIGHT_SKY = {0xFF1C1C20, 0xFF0A0A0C, 0xFF3B3330};
     public static final float[] NIGHT_POS = {0f, 0.62f, 1f};

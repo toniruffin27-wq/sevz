@@ -46,7 +46,7 @@ final class Kit {
         this.a = a;
         th = Ui.theme(a);
         serif = Ui.serifSC(a);
-        a.getWindow().setStatusBarColor(th.night ? Color.BLACK : Color.parseColor("#7EC8F0"));
+        a.getWindow().setStatusBarColor(th.night ? Color.BLACK : Color.parseColor("#1C1C20"));
         a.getWindow().setNavigationBarColor(th.night ? Color.BLACK : Color.parseColor("#FAD6A0"));
         int flags = 0;
         if (!th.night) { flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; }

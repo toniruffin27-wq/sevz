@@ -149,6 +149,36 @@ public class SettingsActivity extends Activity {
 
     static String firstOther(java.util.List<Models.M> ms, String id) { for (Models.M m : ms) if (!m.id.equals(id)) return m.label; return "?"; }
 
+    /** v0.1.24: writes the bundled source_voice.py into Download/ (MediaStore) and copies the Termux line. */
+    private void saveSourceVoice() {
+        new Thread(() -> {
+            String err = null;
+            try {
+                byte[] data;
+                try (java.io.InputStream in = getAssets().open("source_voice.py")) { data = SourceVoice.read(in, 1 << 20); }
+                android.content.ContentResolver cr = getContentResolver();
+                android.net.Uri col = android.provider.MediaStore.Downloads.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                try (android.database.Cursor c = cr.query(col, new String[]{android.provider.MediaStore.MediaColumns._ID}, android.provider.MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{"source_voice.py"}, null)) {
+                    while (c != null && c.moveToNext()) { try { cr.delete(android.content.ContentUris.withAppendedId(col, c.getLong(0)), null, null); } catch (Exception ignored) {} }
+                }
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "source_voice.py");
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/x-python");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                android.net.Uri u = cr.insert(col, v);
+                if (u == null) throw new Exception("Android didn't make the file");
+                try (java.io.OutputStream o = cr.openOutputStream(u)) { o.write(data); }
+            } catch (Exception e) { err = e.getMessage(); }
+            final String fe = err;
+            runOnUiThread(() -> {
+                if (fe != null) { info("Source Voice", "Couldn't save source_voice.py to Downloads: " + fe); return; }
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Source Voice", SourceVoice.TERMUX_SETUP));
+                info("Source Voice", "Saved Download/source_voice.py. The Termux line is copied; paste it in Termux:\n\n" + SourceVoice.TERMUX_SETUP);
+            });
+        }).start();
+    }
+
     void info(String title, String msg) { new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show(); }
 
     static String pauseText(long ms) { return String.format(java.util.Locale.US, "Wait before answering: %.1f s of silence (1.5–5 s). Sevz never answers while you're still talking; raise this if it cuts you off.", ms / 1000.0); }
@@ -168,13 +198,22 @@ public class SettingsActivity extends Activity {
         String p = Speaker.preset();
         kit.choice(voice, "Soft Low", "Default. Gentle and low, with its own pitch and rate below.", Speaker.SOFT.equals(p), () -> pickPreset(Speaker.SOFT));
         kit.choice(voice, "Southern Gentleman", "Male voice.", Speaker.GENT.equals(p), () -> pickPreset(Speaker.GENT));
-        kit.choice(voice, "Southern Lady", "Female voice, warm (pitch 0.95, rate 0.92).", Speaker.LADY.equals(p), () -> pickPreset(Speaker.LADY));
+        kit.choice(voice, "Southern Lady", "Female voice, warm (pitch 0.98, rate 0.95).", Speaker.LADY.equals(p), () -> pickPreset(Speaker.LADY));
         if (!Speaker.SOFT.equals(p) && !Speaker.GENT.equals(p) && !Speaker.LADY.equals(p))
             kit.choice(voice, "Custom voice", S.p().getString("customVoice", "Picked from all voices"), true, () -> {});
         if (Speaker.SOFT.equals(p)) {
-            voiceSlider(voice, "Pitch", "Soft Low pitch. 1.00 is the engine's normal voice.", "voicePitch", 0.70f);
-            voiceSlider(voice, "Rate", "Soft Low speed. 1.00 is the engine's normal speed.", "voiceRate", 0.85f);
+            voiceSlider(voice, "Pitch", "Soft Low pitch. 1.00 is the engine's normal voice (0.80 is the lowest that still sounds natural).", "voicePitch", VoiceText.SOFT_PITCH);
+            voiceSlider(voice, "Rate", "Soft Low speed. 1.00 is the engine's normal speed.", "voiceRate", VoiceText.SOFT_RATE);
         }
+        // v0.1.24: Source Voice, the shared human-sounding neural voice (Kokoro-82M in Termux, same for Great Source AI and SourceBots)
+        kit.toggle(voice, "Real-person neural voice (Source Voice)", "Uses the free Kokoro-82M voice running in Termux on this tablet (127.0.0.1:8096). If it isn't running, Sevz uses Android's voice by itself.",
+                S.p().getBoolean("neuralVoice", true), on -> { S.p().edit().putBoolean("neuralVoice", on).apply(); SourceVoice.forget(); });
+        kit.action(voice, "Set up Source Voice in Termux", "Saves source_voice.py to Downloads and copies the one Termux line to the clipboard.", "⬇", this::saveSourceVoice);
+        kit.action(voice, "Source Voice status", "Checks whether the neural voice is answering.", null, () -> new Thread(() -> {
+            SourceVoice.forget(); boolean up = SourceVoice.available();
+            runOnUiThread(() -> info("Source Voice", up ? "Running: " + SourceVoice.engine() + " voice on 127.0.0.1:" + SourceVoice.port + ". Sevz speaks with it now (voice " + S.p().getString("neuralVoiceId", SourceVoice.voiceFor(Speaker.preset())) + ")."
+                    : "Not running. Sevz is using Android's voice. Tap \"Set up Source Voice in Termux\", then paste the copied line in Termux."));
+        }).start());
         if (m != null) {
             kit.action(voice, "All voices on this tablet", "In use now: " + m.speaker().chosenVoiceName(), null, () -> pickVoice(m));
             kit.action(voice, "Preview", "Hear how Sevz sounds now.", "▶", () -> m.speaker().speak("Good evening, Kate. Everything is in order, and I'm right here when you need me."));
@@ -383,9 +422,9 @@ public class SettingsActivity extends Activity {
     }
 
     private void voiceSlider(LinearLayout card, String label, String desc, String key, float def) {
-        final float min = 0.50f, max = 1.20f;
+        final float min = "voicePitch".equals(key) ? VoiceText.MIN_PITCH : 0.50f, max = 1.20f;
         float cur = Math.max(min, Math.min(max, S.p().getFloat(key, def)));
-        final android.widget.SeekBar sb = kit.slider(card, label, desc, String.format(Locale.US, "%.2f", cur), 70, Math.round((cur - min) * 100), (pr, user) -> {});
+        final android.widget.SeekBar sb = kit.slider(card, label, desc, String.format(Locale.US, "%.2f", cur), Math.round((max - min) * 100), Math.round((cur - min) * 100), (pr, user) -> {});
         sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(android.widget.SeekBar s, int prog, boolean fromUser) {
                 float v = min + prog / 100f;

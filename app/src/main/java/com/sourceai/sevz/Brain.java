@@ -27,6 +27,8 @@ public class Brain {
         default void speakEarly(String sentence) {}
         /** r3: final reply; alreadySpoken is the prefix that was spoken early (speak only the rest). */
         default void reply(String text, String alreadySpoken) { reply(text); }
+        /** v0.1.24: a picture fetched from the internet (file in Sevz's picture cache) to show on screen. */
+        default void webPicture(String name) {}
     }
 
     // r3 early speech: sentences of the streaming reply are released for speech only if they pass the same gates
@@ -249,6 +251,8 @@ public class Brain {
             if (!LocalCommands.isQuestion(local)) sink.step("✓ Local command: " + Vault.mask(local).replace('\n', ' '));
             sink.reply(local); remember(said, local); return;
         }
+        // v0.1.24: pictures from the internet are handled ON THE TABLET with search_images + fetch_image, also when Sevz core in Termux is the brain
+        if (webPictureTurn(said, sink)) return;
         if (h.lowConfidence() && !h.distinctAlts().isEmpty()) {
             List<String> opts = new ArrayList<>(); opts.add(said); opts.add(h.distinctAlts().get(0));
             Heard.ask(opts);
@@ -312,7 +316,13 @@ public class Brain {
             }
             JSONArray calls = msg.optJSONArray("tool_calls");
             String content = msg.optString("content");
-            if (S.CORE_ID.equals(model)) {   /* r5: Sevz core answers in plain text; its text is never run as a phone tool */
+            if (S.CORE_ID.equals(model)) {   /* r5: Sevz core answers in plain text; only the read-only internet tools below may run from its text (v0.1.24) */
+                if (coreToolTurn(said, content, sink)) return;
+                if (WebPics.deniesInternet(content) && WebPics.ask(said).kind == WebPics.Kind.NONE && said.toLowerCase(Locale.US).matches("(?s).*\\b" + WebPics.NOUN + "\\b.*")) {
+                    sink.step("Gate HONEST: Sevz core said it can't get internet pictures, but this tablet can (search_images + fetch_image)");
+                    pendingWebPic = System.currentTimeMillis();
+                    sink.reply(WebPics.GENERAL_REPLY); remember(said, WebPics.GENERAL_REPLY); return;
+                }
                 // v0.1.4: a picture Sev core made is a tool result, but only once Sev's screen confirms the file is really there
                 String pic = PicRef.find(content);
                 if (pic != null) {
@@ -390,6 +400,119 @@ public class Brain {
         }
         if (cancelled) { sink.reply("Stopped."); return; }
         sink.reply("I've hit my limit of " + max + " steps for one request, Kate. Tell me to continue and I'll pick up from here.");
+    }
+
+    // ---------------- v0.1.24: internet pictures (search_images + fetch_image) ----------------
+    private volatile long pendingWebPic;
+
+    /** Handles "get me a picture of a tiger from the internet" (and the follow-up answer to "what would you like a picture of?"). */
+    boolean webPictureTurn(String said, Sink sink) {
+        long now = System.currentTimeMillis();
+        String subject = null;
+        WebPics.Ask wa = WebPics.ask(said);
+        if (pendingWebPic > 0 && now - pendingWebPic < 120000 && wa.kind == WebPics.Kind.NONE) subject = WebPics.answerSubject(said);
+        pendingWebPic = 0;
+        if (wa.kind == WebPics.Kind.SUBJECT) subject = wa.subject;
+        if (subject == null && wa.kind == WebPics.Kind.GENERAL) {
+            sink.step("Web pictures: handled on this tablet (search_images + fetch_image), model not asked");
+            pendingWebPic = now;
+            sink.reply(WebPics.GENERAL_REPLY); remember(said, WebPics.GENERAL_REPLY);
+            return true;
+        }
+        if (subject == null) return false;
+        webPicture(said, subject, null, sink);
+        return true;
+    }
+
+    /** Sevz core emitted {"tool":"search_images"|"image_search"|"fetch_image"|"search_web",...}: run it here on the tablet. */
+    boolean coreToolTurn(String said, String content, Sink sink) {
+        JSONArray cc = parseJsonAction(content);
+        if (cc == null) return false;
+        try {
+            JSONObject f = cc.getJSONObject(0).getJSONObject("function");
+            String tn = WebPics.canonicalTool(f.optString("name"));
+            if (!WebPics.coreToolAllowed(tn)) { S.t("core tool not allowed from Termux text: " + tn); return false; }
+            JSONObject args = new JSONObject(f.optString("arguments", "{}").isEmpty() ? "{}" : f.optString("arguments", "{}"));
+            sink.step("Sevz core asked the tablet to run " + tn);
+            if (tn.equals("search_images")) {
+                String q = args.optString("query").trim();
+                if (q.isEmpty()) { WebPics.Ask a = WebPics.ask(said); q = a.subject == null ? "" : a.subject; }
+                if (q.isEmpty()) { pendingWebPic = System.currentTimeMillis(); sink.reply(WebPics.GENERAL_REPLY); remember(said, WebPics.GENERAL_REPLY); return true; }
+                webPicture(said, q, null, sink); return true;
+            }
+            if (tn.equals("fetch_image")) { webPicture(said, args.optString("subject", "picture"), args.optString("url"), sink); return true; }
+            if (tn.equals("search_web")) {
+                List<Honesty.Action> acts = new ArrayList<>(); curActs = acts; curSaid = said;
+                sink.step("▶ search_web " + Vault.mask(args.toString()).replace("\\/", "/"));
+                String res = tools.run("search_web", args);
+                acts.add(new Honesty.Action("search_web", res));
+                sink.step("  " + (acts.get(0).ok ? "✓ " : "✗ ") + Honesty.shortRes(res));
+                String reply = acts.get(0).ok ? "Here's what I found on the web, Kate:\n" + (res.length() > 1800 ? res.substring(0, 1800) + "…" : res) : "The web search didn't work: " + Honesty.shortRes(res);
+                finishTurn(said, reply, acts, sink);
+                return true;
+            }
+        } catch (Exception e) { S.t("core tool bridge error: " + e); }
+        return false;
+    }
+
+    /** search_images, then fetch_image on each candidate until one is a real picture; shows it and replies through the gates. */
+    void webPicture(String said, String subject, String directUrl, Sink sink) {
+        List<Honesty.Action> acts = new ArrayList<>();
+        curActs = acts; curSaid = said;
+        sink.state(YantraView.THINKING);
+        if (S.privateMode()) {
+            String r = "Private mode is on, so I can't reach the internet for pictures right now, Kate. Turn it off in Settings and ask me again.";
+            sink.step("Web pictures: blocked by Private mode"); sink.reply(r); remember(said, r); return;
+        }
+        long t0 = System.currentTimeMillis();
+        List<String> urls = new ArrayList<>();
+        try {
+            if (directUrl != null && !directUrl.trim().isEmpty()) urls.add(directUrl.trim());
+            else {
+                JSONObject qa = new JSONObject().put("query", subject).put("max_results", 12);
+                sink.step("▶ search_images " + Vault.mask(qa.toString()).replace("\\/", "/"));
+                String res = tools.run("search_images", qa);
+                Honesty.Action sa = new Honesty.Action("search_images", res);
+                acts.add(sa);
+                urls.addAll(tools.lastImageUrls);
+                sink.step("  " + (urls.isEmpty() ? "✗ no pictures came back" : "✓ " + urls.size() + " pictures found"));
+            }
+            String name = null; int tries = 0;
+            for (String u : urls) {
+                if (cancelled || tries >= 6) break;
+                tries++;
+                JSONObject fa = new JSONObject().put("url", u).put("subject", subject);
+                sink.step("▶ fetch_image " + WebPics.host(u));
+                String fr = tools.run("fetch_image", fa);
+                Honesty.Action ac = new Honesty.Action("fetch_image", fr);
+                acts.add(ac);
+                sink.step("  " + (ac.ok ? "✓ " : "✗ ") + Honesty.shortRes(fr));
+                if (ac.ok && (name = Tools.savedWebName(fr)) != null) break;
+            }
+            S.t("web picture '" + Vault.mask(subject) + "': " + (name != null ? name : "none") + " after " + tries + " downloads, " + (System.currentTimeMillis() - t0) + " ms");
+            if (cancelled) { sink.reply("Stopped."); return; }
+            String reply;
+            if (name != null) reply = "Here's a picture of " + subject + " from the internet, Kate. It's on the screen now; tap it for full screen or Save to Gallery.";
+            else if (urls.isEmpty()) reply = "I searched the internet for a picture of " + subject + ", but no pictures came back. Want me to try different words?";
+            else reply = "I found pictures of " + subject + ", but none of the " + tries + " I tried would download. Want me to try different words?";
+            if (name != null) sink.webPicture(name);
+            finishTurn(said, reply, acts, sink);
+        } catch (Exception e) {
+            sink.reply("Something went wrong getting that picture: " + e.getMessage());
+        }
+    }
+
+    /** Same gates as a model answer: HONEST (claims need tool results) and FACTS. */
+    private void finishTurn(String said, String reply, List<Honesty.Action> acts, Sink sink) {
+        String checked = Honesty.check(reply, acts);
+        sink.step(checked.equals(reply) ? "Gate HONEST: passed (" + acts.size() + " tool result" + (acts.size() == 1 ? "" : "s") + " this turn)" : "Gate HONEST: corrected a claim without a tool result");
+        if (checked.equals(reply)) {
+            String why = Gates.unverifiedReason(checked, said, acts);
+            if (why != null) { checked = Gates.labelUnverified(checked); sink.step("Gate FACTS: unverified " + why + ", labelled"); }
+            else sink.step("Gate FACTS: passed");
+        }
+        sink.reply(checked);
+        remember(said, checked);
     }
 
     static String egressLabel(String tool, JSONObject a) {

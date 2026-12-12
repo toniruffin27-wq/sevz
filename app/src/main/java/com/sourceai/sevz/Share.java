@@ -26,7 +26,7 @@ final class Share {
                         if (!PicRef.safe(name)) throw new Exception("That isn't a picture name I can share.");
                         File dir = new File(a.getCacheDir(), "share"); dir.mkdirs();
                         f = new File(dir, name);
-                        if (!f.isFile() || f.length() == 0) { byte[] b = SevScreen.fetch(name); try (FileOutputStream o = new FileOutputStream(f)) { o.write(b); } }
+                        if (!f.isFile() || f.length() == 0) { byte[] b = PhotoViewer.fetchAny(name); try (FileOutputStream o = new FileOutputStream(f)) { o.write(b); } }
                     }
                     u = ShareProvider.uriFor(f);
                 }

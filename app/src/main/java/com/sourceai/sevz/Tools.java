@@ -249,7 +249,8 @@ public final class Tools {
             }
             case "search_web": return searchWeb(a.optString("query"), a.optInt("max_results", 5));
             case "search_images": return searchImages(a.optString("query"), a.optInt("max_results", 10));
-            case "fetch_image": return fetchImage(a.optString("url"));
+            case "fetch_image": return fetchImage(a.optString("url"), a.optString("subject", ""));
+            case "image_search": return searchImages(a.optString("query"), a.optInt("max_results", 10));   // v0.1.24: same tool under the name Sevz core may use
             case "web_search": start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(a.optString("query"))))); return "Opened a web search for '" + a.optString("query") + "' in her browser.";
             case "flashlight": return torch(a.optBoolean("on"));
             case "device_info": return deviceInfo();
@@ -440,54 +441,44 @@ public final class Tools {
         }
     }
 
+    /** v0.1.24: the candidate URLs from the last search_images (Brain downloads them in order until one is a real picture). */
+    volatile java.util.List<String> lastImageUrls = new java.util.ArrayList<>();
+    static final WebPics.Http WEB = new WebPics.UrlHttp(NetPolicy::check);   // every hop: https only, Private mode blocks, no local addresses
+
     private String searchImages(String query, int maxResults) {
         try {
-            String encoded = Uri.encode(query);
-            // DuckDuckGo image search HTML endpoint with safe search off (kp=-1)
-            String url = "https://duckduckgo.com/?q=" + encoded + "&iax=images&ia=images&kp=-1";
-            String html = Net.readAll(new URL(url).openStream());
-            java.util.List<String[]> results = new java.util.ArrayList<>();
-            // Pattern for image results in DuckDuckGo HTML
-            java.util.regex.Pattern p = java.util.regex.Pattern.compile("<img[^>]*class=\"tile--img__img\"[^>]*data-src=\"([^\"]*)\"[^>]*>", java.util.regex.Pattern.DOTALL);
-            java.util.regex.Matcher m = p.matcher(html);
-            while (m.find() && results.size() < maxResults) {
-                String imgUrl = m.group(1);
-                if (!imgUrl.isEmpty() && (imgUrl.startsWith("http") || imgUrl.startsWith("//"))) {
-                    if (imgUrl.startsWith("//")) imgUrl = "https:" + imgUrl;
-                    results.add(new String[]{imgUrl, ""});
-                }
-            }
-            // Also try to get titles from nearby elements
-            p = java.util.regex.Pattern.compile("<a[^>]*class=\"tile--img__link\"[^>]*title=\"([^\"]*)\"", java.util.regex.Pattern.DOTALL);
-            m = p.matcher(html);
-            java.util.List<String> titles = new java.util.ArrayList<>();
-            while (m.find()) titles.add(m.group(1).replaceAll("&[a-z]+;", " ").trim());
-            StringBuilder sb = new StringBuilder("Image search results for: " + query + "\n\n");
-            for (int i = 0; i < results.size(); i++) {
-                String title = i < titles.size() && !titles.get(i).isEmpty() ? titles.get(i) : "Image " + (i+1);
-                sb.append(i+1).append(". ").append(title).append("\n   ").append(results.get(i)[0]).append("\n\n");
-            }
-            if (results.isEmpty()) sb.append("No images found.");
-            return sb.toString();
+            if (query == null || query.trim().isEmpty()) return "Image search needs words to search for.";
+            if (S.privateMode()) return "Image search blocked: Private mode is on.";
+            // DuckDuckGo images first (her setting: safe search off, kp=-1), then Bing (adlt=off), then Wikimedia Commons
+            java.util.List<String> urls = WebPics.search(query.trim(), Math.max(1, Math.min(20, maxResults)), WEB, l -> S.t("search_images: " + l));
+            lastImageUrls = urls;
+            return WebPics.imageResultText(query.trim(), urls);
         } catch (Exception e) {
             return "Image search failed: " + e.getMessage();
         }
     }
 
-    private String fetchImage(String url) {
+    private String fetchImage(String url, String subject) {
         try {
-            byte[] data = Net.getBytes(url);
-            // Save to Sevz picture cache with a generated name
-            String name = "web-" + System.currentTimeMillis() + ".jpg";
+            NetPolicy.checkImageFetch(url);
+            byte[] data = WEB.bytes(url, WebPics.MAX_BYTES);
+            String type = WebPics.imageType(data);
+            if (type == null || data.length < WebPics.MIN_BYTES) return "Failed to fetch image: not a picture (" + data.length + " bytes) from " + WebPics.host(url);
+            String name = WebPics.fileName(subject, type, System.currentTimeMillis());
             java.io.File dir = new java.io.File(c.getFilesDir(), "sevz_pics");
             if (!dir.exists()) dir.mkdirs();
             java.io.File f = new java.io.File(dir, name);
             try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f)) { fos.write(data); }
-            // Return the name so it can be shown via onPicture logic
-            return "Image saved as " + name + " (" + data.length + " bytes). Use the picture viewer to see it.";
+            return "Image saved as " + name + " (" + data.length + " bytes, " + type + ") from " + WebPics.host(url) + ". It's shown on Sevz's screen.";
         } catch (Exception e) {
             return "Failed to fetch image: " + e.getMessage();
         }
+    }
+
+    /** The saved web picture name in a fetch_image result, or null. */
+    static String savedWebName(String result) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^Image saved as (web-[A-Za-z0-9.-]+)").matcher(result == null ? "" : result);
+        return m.find() && WebPics.isWebName(m.group(1)) ? m.group(1) : null;
     }
 
     // ---------------- sending ----------------

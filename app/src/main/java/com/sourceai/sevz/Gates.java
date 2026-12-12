@@ -51,7 +51,7 @@ final class Gates {
 
     // ---------------- C: facts ----------------
     private static final Set<String> FACT_TOOLS = new HashSet<>(java.util.Arrays.asList(
-            "read_file", "summarize_document", "list_files", "read_screen", "read_notifications", "read_clipboard", "search_contacts", "device_info", "router", "list_logins", "draw_image", "make_clip"));
+            "read_file", "summarize_document", "list_files", "read_screen", "read_notifications", "read_clipboard", "search_contacts", "device_info", "router", "list_logins", "draw_image", "make_clip", "search_images", "fetch_image", "search_web"));   // v0.1.24: web pictures / web results
     /** v0.1.4: links, folder paths and file names are not factual claims: their digits (dates in "sev-20261129-133932-….jpg",
      *  ports in "127.0.0.1:8090") are removed before the number check. */
     private static final Pattern PATHISH = Pattern.compile(

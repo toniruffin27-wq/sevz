@@ -60,6 +60,12 @@ public class Speaker {
         if (sp.getInt("voiceSchema", 0) < 12) {
             sp.edit().putString("voicePreset", SOFT).putInt("voiceSchema", 12).apply();
         }
+        if (sp.getInt("voiceSchema", 0) < 13) {   // v0.1.24 smooth voice: old robotic defaults (pitch 0.70 / rate 0.85) move to 0.90 / 0.95; her own changes stay
+            android.content.SharedPreferences.Editor e = sp.edit().putInt("voiceSchema", 13);
+            if (sp.contains("voicePitch")) e.putFloat("voicePitch", VoiceText.migratePitch(sp.getFloat("voicePitch", VoiceText.SOFT_PITCH)));
+            if (sp.contains("voiceRate")) e.putFloat("voiceRate", VoiceText.migrateRate(sp.getFloat("voiceRate", VoiceText.SOFT_RATE)));
+            e.apply();
+        }
     }
 
     public static String preset() {
@@ -78,16 +84,17 @@ public class Speaker {
 
     private static float clampVoice(float v) { return Math.max(0.50f, Math.min(1.20f, v)); }
     float rate() {
-        if (SOFT.equals(preset())) return clampVoice(S.p().getFloat("voiceRate", 0.85f));
-        return LADY.equals(preset()) ? 0.92f : 0.95f;
+        if (SOFT.equals(preset())) return clampVoice(S.p().getFloat("voiceRate", VoiceText.SOFT_RATE));
+        return LADY.equals(preset()) ? 0.95f : 0.97f;
     }
     float pitch() {
-        if (SOFT.equals(preset())) return clampVoice(S.p().getFloat("voicePitch", 0.70f));
-        return LADY.equals(preset()) ? 0.95f : 0.98f;
+        if (SOFT.equals(preset())) return Math.max(VoiceText.MIN_PITCH, clampVoice(S.p().getFloat("voicePitch", VoiceText.SOFT_PITCH)));
+        return LADY.equals(preset()) ? 0.98f : 0.96f;
     }
 
     void apply() {
         if (!ready) return;
+        try { tts.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build()); } catch (Exception ignored) {}
         tts.setSpeechRate(rate());
         tts.setPitch(pitch());
         String p = preset();
@@ -100,8 +107,8 @@ public class Speaker {
         S.t("voice preset " + p + " -> " + chosenVoiceName() + " rate=" + rate() + " pitch=" + pitch());
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String id) { ui.post(() -> { if (ev != null) ev.onStart(); }); }
-            @Override public void onDone(String id) { if (queued.decrementAndGet() <= 0) { queued.set(0); finish(); } }
-            @Override public void onError(String id) { if (queued.decrementAndGet() <= 0) { queued.set(0); finish(); } }
+            @Override public void onDone(String id) { ttsDone(); }
+            @Override public void onError(String id) { ttsDone(); }
             @Override public void onStop(String id, boolean interrupted) { speaking = false; }
             @Override public void onRangeStart(String id, int start, int end, int frame) {
                 final float pr = current.isEmpty() ? 0 : start / (float) current.length();
@@ -155,24 +162,52 @@ public class Speaker {
 
     private final java.util.concurrent.atomic.AtomicInteger queued = new java.util.concurrent.atomic.AtomicInteger();
 
+    /** v0.1.24: one engine utterance finished; queued sentences that arrived meanwhile go out as ONE utterance (no choppy per-sentence gaps). */
+    private void ttsDone() {
+        String next;
+        synchronized (pendingAndroid) { next = pendingAndroid.length() > 0 ? pendingAndroid.toString() : null; pendingAndroid.setLength(0); }
+        if (next != null && speaking) { tts.speak(next, TextToSpeech.QUEUE_ADD, null, "sevzq" + System.nanoTime()); return; }   // queued count unchanged: this replaces the one that finished
+        if (queued.decrementAndGet() <= 0) { queued.set(0); if (!neuralPlaying) finish(); }
+    }
+    private final StringBuilder pendingAndroid = new StringBuilder();
+
+    /** Android voice: speak now, keep one sentence queued ahead (the engine prepares it while the first plays), merge the rest. */
+    private void androidAdd(String clean, boolean first) {
+        if (first) { synchronized (pendingAndroid) { pendingAndroid.setLength(0); } queued.set(1); tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "sevzq" + System.nanoTime()); return; }
+        if (queued.get() >= 2) { synchronized (pendingAndroid) { if (pendingAndroid.length() > 0) pendingAndroid.append(' '); pendingAndroid.append(clean); } return; }
+        queued.incrementAndGet();
+        tts.speak(clean, TextToSpeech.QUEUE_ADD, null, "sevzq" + System.nanoTime());
+    }
+
+    static boolean elevenOn() { return !S.p().getString("eleven_" + preset(), "").trim().isEmpty() && !S.p().getString("elevenKey", "").trim().isEmpty() && !S.privateMode(); }
+    /** v0.1.24: Source Voice (Kokoro-82M neural voice in Termux) unless she turned it off. Falls back to Android's voice by itself. */
+    static boolean neuralWanted() { return S.p().getBoolean("neuralVoice", true) && !elevenOn(); }
+
     /** r3: speak a sentence now, or queue it after what is already being said (first sentence starts while the rest streams). */
     public boolean speakAdd(String text) {
-        String clean = Vault.mask(text).replaceAll("[*#`_>|]", "").replaceAll("\\[(.*?)\\]\\(.*?\\)", "$1").trim();
+        String clean = VoiceText.clean(Vault.mask(text));
         if (clean.isEmpty()) return true;
-        if (!S.p().getString("eleven_" + preset(), "").trim().isEmpty() && !S.p().getString("elevenKey", "").trim().isEmpty() && !S.privateMode()) return false;   // ElevenLabs: whole reply at the end
+        if (elevenOn()) return false;   // ElevenLabs: whole reply at the end
         if (BuildConfig.TEST_HOOKS) S.t("timing: tts speak requested (queued sentence, " + clean.length() + " chars, engine ready=" + ready + "): " + (clean.length() > 60 ? clean.substring(0, 60) + "…" : clean));
+        if (neuralWanted()) {
+            boolean first = !speaking;
+            speaking = true;
+            current = first ? clean : current + " " + clean;
+            if (first) neuralStart();
+            neuralQueue(clean);
+            return true;
+        }
         if (!ready) return false;   // no engine yet: the caller speaks the whole reply at the end
         boolean first = !speaking;
         speaking = true;
         current = first ? clean : current + " " + clean;
-        queued.incrementAndGet();
-        tts.speak(clean, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "sevzq" + System.nanoTime());
+        androidAdd(clean, first);
         return true;
     }
 
     public void speak(String text) {
         stop();
-        String clean = Vault.mask(text).replaceAll("[*#`_>|]", "").replaceAll("\\[(.*?)\\]\\(.*?\\)", "$1").trim();
+        String clean = VoiceText.clean(Vault.mask(text));
         if (clean.isEmpty()) return;
         if (BuildConfig.TEST_HOOKS) S.t("timing: tts speak requested (" + clean.length() + " chars, engine ready=" + ready + "): " + (clean.length() > 60 ? clean.substring(0, 60) + "…" : clean));
         current = clean;
@@ -180,9 +215,112 @@ public class Speaker {
         String eleven = S.p().getString("eleven_" + preset(), "").trim();
         String ek = S.p().getString("elevenKey", "").trim();
         if (!eleven.isEmpty() && !ek.isEmpty() && !S.privateMode()) { speakEleven(eleven, ek, clean); return; }
+        if (neuralWanted()) { neuralStart(); for (String c : VoiceText.chunksFastStart(clean, 80, 320)) neuralQueue(c); return; }
         if (!ready) { finish(); return; }
-        queued.set(1);
-        tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "sevz" + System.nanoTime());
+        androidAdd(clean, true);
+    }
+
+    // ---------------- v0.1.24 Source Voice: neural, streamed, gapless ----------------
+    private static final class NText { final int gen; final String text; NText(int g, String t) { gen = g; text = t; } }
+    private static final class NPcm { final int gen, rate; final byte[] pcm; NPcm(int g, int r, byte[] p) { gen = g; rate = r; pcm = p; } }
+    private final java.util.concurrent.LinkedBlockingQueue<NText> nText = new java.util.concurrent.LinkedBlockingQueue<>();
+    private final java.util.concurrent.LinkedBlockingQueue<NPcm> nPcm = new java.util.concurrent.LinkedBlockingQueue<>();
+    private volatile int nGen;
+    private volatile boolean neuralPlaying, synthBusy, fellBack;
+    private Thread synthThread, playThread;
+    private android.media.AudioTrack track; private int trackRate;
+    private long written;   // frames written to the track in this utterance
+
+    private void neuralStart() {
+        nGen++; fellBack = false;
+        nText.clear(); nPcm.clear();
+        if (synthThread == null) { synthThread = new Thread(this::synthLoop, "sevz-voice-synth"); synthThread.setDaemon(true); synthThread.start(); }
+        if (playThread == null) { playThread = new Thread(this::playLoop, "sevz-voice-play"); playThread.setDaemon(true); playThread.start(); }
+    }
+    private void neuralQueue(String text) { nText.offer(new NText(nGen, text)); }
+
+    /** Sentences -> neural audio, one ahead of playback (the next sentence is made while the current one plays). */
+    private void synthLoop() {
+        while (true) {
+            NText t;
+            try { t = nText.take(); } catch (InterruptedException e) { return; }
+            if (t.gen != nGen) continue;
+            synthBusy = true;
+            try {
+                if (fellBack || !SourceVoice.available()) { fallbackAndroid(t); continue; }
+                long t0 = System.currentTimeMillis();
+                byte[] wav = SourceVoice.synth(t.text, S.p().getString("neuralVoiceId", SourceVoice.voiceFor(preset())), SOFT.equals(preset()) ? Math.max(0.8f, Math.min(1.2f, rate() + 0.03f)) : 1.0f);
+                VoiceText.Wav w = VoiceText.parseWav(wav);
+                byte[] pcm = VoiceText.smoothPcm(wav, w, 200, 70, 6);
+                if (BuildConfig.TEST_HOOKS) S.t("timing: source voice " + t.text.length() + " chars in " + (System.currentTimeMillis() - t0) + " ms (" + SourceVoice.engine() + ")");
+                if (t.gen == nGen && pcm.length > 0) nPcm.offer(new NPcm(t.gen, w.rate, pcm));
+            } catch (Exception e) {
+                S.t("source voice failed, Android voice instead: " + e.getMessage());
+                SourceVoice.forget();
+                fallbackAndroid(t);
+            } finally { synthBusy = false; }
+        }
+    }
+
+    /** Source Voice isn't running: this sentence (and the rest of this reply) uses Android's voice. */
+    private void fallbackAndroid(NText t) {
+        fellBack = true;
+        ui.post(() -> {
+            if (t.gen != nGen || !speaking) return;
+            if (!ready) { if (!neuralPlaying && nText.isEmpty()) finish(); return; }
+            androidAdd(t.text, queued.get() == 0 && !neuralPlaying);
+        });
+    }
+
+    /** One continuous AudioTrack stream: sentences join with a short natural breath and 6 ms fades (no clicks). */
+    private void playLoop() {
+        while (true) {
+            NPcm p;
+            try { p = nPcm.poll(120, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { return; }
+            if (p == null) {
+                if (neuralPlaying && nText.isEmpty() && nPcm.isEmpty() && !synthBusy && drained()) {
+                    neuralPlaying = false;
+                    if (queued.get() == 0) finish();
+                } else if (neuralPlaying && track != null && written > 0) {
+                    final float pr = Math.min(1f, track.getPlaybackHeadPosition() / (float) written);
+                    ui.post(() -> { if (ev != null) ev.onRange(pr); });
+                }
+                continue;
+            }
+            if (p.gen != nGen) continue;
+            try {
+                ensureTrack(p.rate);
+                if (!neuralPlaying) { neuralPlaying = true; written = 0; track.flush(); track.play(); ui.post(() -> { if (ev != null) ev.onStart(); }); }
+                int off = 0, step = p.rate / 5 * 2;   // ~200 ms per write so STOP is quick
+                while (off < p.pcm.length && p.gen == nGen) { int n = track.write(p.pcm, off, Math.min(step, p.pcm.length - off)); if (n <= 0) break; off += n; }
+                written += off / 2;
+                if (p.gen == nGen) { byte[] gap = VoiceText.silence(p.rate, 1, 110); track.write(gap, 0, gap.length); written += gap.length / 2; }
+            } catch (Exception e) { S.t("voice playback error: " + e); neuralPlaying = false; finish(); }
+        }
+    }
+
+    private boolean drained() {
+        try { return track == null || track.getPlaybackHeadPosition() >= written; } catch (Exception e) { return true; }
+    }
+
+    private void ensureTrack(int rate) {
+        if (track != null && trackRate == rate) return;
+        if (track != null) { try { track.release(); } catch (Exception ignored) {} }
+        int min = android.media.AudioTrack.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_OUT_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+        track = new android.media.AudioTrack.Builder()
+                .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(new android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(Math.max(min * 4, rate / 2 * 2))   // ~0.5 s buffer: smooth, and STOP is still quick
+                .setTransferMode(android.media.AudioTrack.MODE_STREAM).build();
+        trackRate = rate;
+    }
+
+    private void neuralStop() {
+        nGen++;
+        nText.clear(); nPcm.clear();
+        neuralPlaying = false;
+        android.media.AudioTrack t = track;
+        if (t != null) try { t.pause(); t.flush(); } catch (Exception ignored) {}
     }
 
     private void speakEleven(String voiceId, String key, String text) {
@@ -193,7 +331,8 @@ public class Speaker {
                 c.setRequestProperty("xi-api-key", key);
                 c.setRequestProperty("Content-Type", "application/json");
                 c.setDoOutput(true);
-                try (OutputStream os = c.getOutputStream()) { os.write(new JSONObject().put("text", text).put("model_id", "eleven_multilingual_v2").toString().getBytes("UTF-8")); }
+                JSONObject vs = new JSONObject().put("stability", VoiceText.EL_STABILITY).put("similarity_boost", VoiceText.EL_SIMILARITY).put("style", VoiceText.EL_STYLE).put("use_speaker_boost", VoiceText.EL_SPEAKER_BOOST);   // v0.1.24: steady, natural read
+                try (OutputStream os = c.getOutputStream()) { os.write(new JSONObject().put("text", text).put("model_id", "eleven_multilingual_v2").put("voice_settings", vs).toString().getBytes("UTF-8")); }
                 if (c.getResponseCode() / 100 != 2) throw new Exception("ElevenLabs HTTP " + c.getResponseCode());
                 File f = new File(ctx.getCacheDir(), "say.mp3");
                 try (InputStream is = c.getInputStream(); FileOutputStream fo = new FileOutputStream(f)) { byte[] b = new byte[16384]; int n; while ((n = is.read(b)) > 0) fo.write(b, 0, n); }
@@ -230,9 +369,11 @@ public class Speaker {
     public void stop() {
         speaking = false;
         queued.set(0);
+        synchronized (pendingAndroid) { pendingAndroid.setLength(0); }
+        neuralStop();
         try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
         releaseMp();
     }
 
-    public void shutdown() { stop(); try { tts.shutdown(); } catch (Exception ignored) {} }
+    public void shutdown() { stop(); try { tts.shutdown(); } catch (Exception ignored) {} try { if (track != null) track.release(); } catch (Exception ignored) {} track = null; }
 }
