@@ -179,6 +179,45 @@ public class SettingsActivity extends Activity {
         }).start();
     }
 
+    // ---------------- v0.1.24 provider picker helpers ----------------
+    private LinearLayout formBox() { LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); int p = Math.round(20 * getResources().getDisplayMetrics().density); box.setPadding(p, p / 2, p, 0); return box; }
+    private EditText field(LinearLayout box, String hint, String value, boolean secret) {
+        EditText e = new EditText(this); e.setHint(hint); e.setSingleLine(true); e.setText(value == null ? "" : value); e.setTextColor(0xFFF5EBD7); e.setHintTextColor(0x99F5EBD7);
+        if (secret) e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        box.addView(e); return e;
+    }
+    private android.widget.CheckBox check(LinearLayout box, String text, boolean on) { android.widget.CheckBox c = new android.widget.CheckBox(this); c.setText(text); c.setChecked(on); c.setTextColor(0xFFF5EBD7); box.addView(c); return c; }
+
+    private void pickProvider(MediaProviders.Kind k) {
+        final java.util.List<MediaProviders.Provider> ps = MediaProviders.forKind(GenRouter.ST, k);
+        String[] names = new String[ps.size() + 1]; names[0] = "Sev core on this tablet (nothing goes online)";
+        String act = MediaProviders.activeId(GenRouter.ST, k); int sel = 0;
+        for (int i = 0; i < ps.size(); i++) { MediaProviders.Provider p = ps.get(i); names[i + 1] = p.name + (MediaProviders.ready(GenRouter.ST, p, GenRouter.hasCreds()) ? "" : " (needs setup)"); if (p.id.equals(act)) sel = i + 1; }
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(k == MediaProviders.Kind.PICTURE ? "Picture provider" : k == MediaProviders.Kind.EDIT ? "Photo edit provider" : "Video provider")
+                .setSingleChoiceItems(names, sel, (d, w) -> { MediaProviders.setActive(GenRouter.ST, k, w == 0 ? MediaProviders.CORE : ps.get(w - 1).id); d.dismiss(); build(); })
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private void customDialog(final MediaProviders.Provider cp) {
+        final LinearLayout box = formBox();
+        final EditText name = field(box, "Provider name", cp == null ? "" : cp.name, false);
+        final EditText url = field(box, "Endpoint URL (https://…, or http://127.0.0.1:port)", cp == null ? "" : cp.endpoint, false);
+        final EditText key = field(box, cp != null && MediaProviders.hasKey(GenRouter.ST, cp.id) ? "API key (saved " + MediaProviders.maskedKey(GenRouter.ST, GenRouter.CR, cp.id) + "; empty = keep)" : "API key (optional)", "", true);
+        final EditText mod = field(box, "Model name (optional)", cp == null ? "" : cp.model, false);
+        final android.widget.CheckBox pic = check(box, "Pictures", cp == null || cp.picture), ed = check(box, "Photo edits", cp != null && cp.edit), vid = check(box, "Videos", cp != null && cp.video);
+        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(cp == null ? "Add custom provider" : "Edit " + cp.name).setView(box)
+                .setPositiveButton("Save", (d, w) -> {
+                    try {
+                        String k = key.getText().toString().trim();
+                        MediaProviders.saveCustom(GenRouter.ST, GenRouter.CR, cp == null ? null : cp.id, name.getText().toString(), pic.isChecked(), ed.isChecked(), vid.isChecked(), url.getText().toString(), k.isEmpty() ? null : k, mod.getText().toString());
+                        Ui.toast(this, "Saved"); build();
+                    } catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
+                }).setNegativeButton("Cancel", null);
+        if (cp != null) b.setNeutralButton("Delete", (d, w) -> new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Delete " + cp.name + "?").setMessage("Removes this provider and its saved key from this tablet.")
+                .setPositiveButton("Delete", (d2, w2) -> { MediaProviders.deleteCustom(GenRouter.ST, cp.id); Ui.toast(this, "Deleted " + cp.name); build(); }).setNegativeButton("Cancel", null).show());
+        b.show();
+    }
+
     void info(String title, String msg) { new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show(); }
 
     static String pauseText(long ms) { return String.format(java.util.Locale.US, "Wait before answering: %.1f s of silence (1.5–5 s). Sevz never answers while you're still talking; raise this if it cuts you off.", ms / 1000.0); }
@@ -352,15 +391,21 @@ public class SettingsActivity extends Activity {
             kit.toggle(otp, "Fill 2FA codes from notifications", "Off by default (needs notification access). The code is typed locally; never shown, spoken or sent to the model.",
                     S.otpFromNotifs(), on -> S.p().edit().putBoolean("otpFromNotifs", on).apply());
         }
-        // Adult pictures (Cloudflare) — always visible now
+        // ---------------- v0.1.24: online pictures, photo edits and video (provider picker) ----------------
         {
-            LinearLayout adp = kit.section("Adult pictures", "🔞");
-            kit.toggle(adp, "Adult pictures (online, Cloudflare)", "OFF: all picture requests go to Sev core on this tablet. ON: picture requests go to Cloudflare Workers AI (Flux Schnell) using your Account ID and API token. The token and account are encrypted on this tablet, never logged, never sent to Sev core.",
+            LinearLayout adp = kit.section("Online pictures, edits and video", "🖼");
+            kit.toggle(adp, "Online pictures, edits and video", "OFF: all picture and video requests go to Sev core on this tablet. ON: they go to the provider you pick below. Keys are encrypted on this tablet, never logged, never sent to Sev core. Minors, real people and deepfakes are always refused, with every provider.",
                     GenRouter.switchOn(), on -> {
                         S.p().edit().putBoolean(GenRouter.PREF_ON, on).apply();
                         build();
                     });
             if (GenRouter.switchOn()) {
+                for (final MediaProviders.Kind k : MediaProviders.Kind.values()) {
+                    MediaProviders.Provider act = MediaProviders.active(GenRouter.ST, k);
+                    String label = k == MediaProviders.Kind.PICTURE ? "Picture provider" : k == MediaProviders.Kind.EDIT ? "Photo edit provider" : "Video provider";
+                    String now = act == null ? "Sev core on this tablet" : act.name + (MediaProviders.ready(GenRouter.ST, act, GenRouter.hasCreds()) ? "" : " (needs setup)");
+                    kit.action(adp, label, now, "Pick", () -> pickProvider(k));
+                }
                 kit.action(adp, "Cloudflare Account ID", GenRouter.masked(GenRouter.PREF_ACCT), "Set", () -> {
                     final EditText e = new EditText(this); e.setHint("32 hex characters"); e.setSingleLine(true); e.setTextColor(0xFFF5EBD7); e.setHintTextColor(0x99F5EBD7);
                     new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Cloudflare Account ID").setMessage("Find it on the Cloudflare dashboard (Workers AI → Use REST API → Account ID). It's 32 hex characters.").setView(e)
@@ -382,7 +427,40 @@ public class SettingsActivity extends Activity {
                     Ui.toast(this, "Cleared");
                     build();
                 });
-                kit.note(adp, "Pictures are generated at 1024×1024 and saved to Pictures/Sev. Only picture requests (\"draw…\", \"paint…\", \"generate a picture of…\") go to Cloudflare; chat still goes to Sev core. Cloudflare's own safety filters apply.");
+                kit.action(adp, "Hugging Face token", MediaProviders.maskedKey(GenRouter.ST, GenRouter.CR, MediaProviders.HF) + " · model " + MediaProviders.find(GenRouter.ST, MediaProviders.HF).model, "Set", () -> {
+                    final LinearLayout box = formBox();
+                    final EditText tok = field(box, "hf_… token (free at huggingface.co → Settings → Access Tokens)", "", true);
+                    final EditText mod = field(box, "Model (default " + MediaProviders.HF_DEFAULT_MODEL + ")", MediaProviders.find(GenRouter.ST, MediaProviders.HF).model, false);
+                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Hugging Face").setView(box)
+                            .setPositiveButton("Save", (d, w) -> {
+                                try {
+                                    if (!tok.getText().toString().trim().isEmpty()) MediaProviders.setKey(GenRouter.ST, GenRouter.CR, MediaProviders.HF, tok.getText().toString());
+                                    String hm = mod.getText().toString().trim(); GenRouter.ST.put(MediaProviders.K_HF_MODEL, hm.isEmpty() ? MediaProviders.HF_DEFAULT_MODEL : hm);
+                                    Ui.toast(this, "Saved"); build();
+                                } catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
+                            }).setNegativeButton("Cancel", null).show();
+                });
+                MediaProviders.Provider loc = MediaProviders.find(GenRouter.ST, MediaProviders.LOCAL);
+                kit.action(adp, "Local Termux / OpenAI-compatible", loc.endpoint + (loc.model.isEmpty() ? "" : " · " + loc.model) + " · " + MediaProviders.maskedKey(GenRouter.ST, GenRouter.CR, MediaProviders.LOCAL), "Set", () -> {
+                    final LinearLayout box = formBox();
+                    final EditText url = field(box, "Endpoint, e.g. http://127.0.0.1:7860 (adds /v1/images/generations)", loc.endpoint, false);
+                    final EditText mod = field(box, "Model (optional)", loc.model, false);
+                    final EditText key = field(box, "API key (optional; leave empty to keep)", "", true);
+                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Local / OpenAI-compatible").setView(box)
+                            .setPositiveButton("Save", (d, w) -> {
+                                String why = MediaProviders.endpointProblem(url.getText().toString());
+                                if (why != null) { info("Couldn't save", why); return; }
+                                try {
+                                    GenRouter.ST.put(MediaProviders.K_LOCAL_URL, url.getText().toString().trim()); GenRouter.ST.put(MediaProviders.K_LOCAL_MODEL, mod.getText().toString().trim());
+                                    if (!key.getText().toString().trim().isEmpty()) MediaProviders.setKey(GenRouter.ST, GenRouter.CR, MediaProviders.LOCAL, key.getText().toString());
+                                    Ui.toast(this, "Saved"); build();
+                                } catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
+                            }).setNegativeButton("Cancel", null).show();
+                });
+                for (final MediaProviders.Provider cp : MediaProviders.customs(GenRouter.ST))
+                    kit.action(adp, "★ " + cp.name, cp.caps() + " · " + MediaProviders.host(cp.endpoint) + (cp.model.isEmpty() ? "" : " · " + cp.model) + " · " + MediaProviders.maskedKey(GenRouter.ST, GenRouter.CR, cp.id), "Edit", () -> customDialog(cp));
+                kit.action(adp, "Add custom provider", "Your own picture, photo edit or video service: name, endpoint (https, or http on 127.0.0.1), optional API key and model.", "+", () -> customDialog(null));
+                kit.note(adp, "Pollinations needs no key. Picture requests (\"draw…\", \"generate a picture of…\"), photo edits (\"edit this picture to…\", uses the picture on Sev's screen) and videos (\"make a video of…\") go to the provider picked above; chat still goes to Sev core. OpenAI-compatible providers get /v1/images/generations, /v1/images/edits or /v1/videos.");
             }
         }
 

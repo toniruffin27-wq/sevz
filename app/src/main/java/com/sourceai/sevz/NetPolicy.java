@@ -27,9 +27,16 @@ public final class NetPolicy {
         try { String h = Uri.parse(url).getHost(); return h == null ? "" : h.toLowerCase(Locale.US); } catch (Exception e) { return ""; }
     }
 
+    /** v0.1.24: a provider Kate saved on this tablet (http://127.0.0.1 / localhost) is allowed, also in Private mode (it never leaves the tablet). */
+    static boolean savedLoopback(String url) {
+        try { return MediaProviders.loopbackHost(host(url)) && MediaProviders.savedHostAllowed(GenRouter.ST, url); } catch (Exception e) { return false; }
+    }
+
     public static String reason(String url) {
         String h = host(url);
         if (h.isEmpty()) return "no host";
+        if (savedLoopback(url)) return null;                                                        // v0.1.24: her saved local provider
+        if (!S.privateMode() && MediaProviders.savedHostAllowed(GenRouter.ST, url)) return null;  // v0.1.24: her saved https providers (explicit)
         if (!url.toLowerCase(Locale.US).startsWith("https://")) return "not https";
         if (S.privateMode()) return "Private mode is on";
         for (String a : ALLOWED) if (h.equals(a)) return null;
@@ -55,6 +62,7 @@ public final class NetPolicy {
 
     public static void check(String url) throws Blocked {
         String why = reason(url);
+        if (why == null && savedLoopback(url)) return;   // loopback on purpose: no rebinding check
         if (why == null) {
             try { why = rebindReason(java.net.InetAddress.getAllByName(host(url))); }
             catch (java.net.UnknownHostException e) { why = null; /* let the connection fail normally */ }

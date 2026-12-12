@@ -180,10 +180,95 @@ public class R024Test {
         ok(gp.contains("return false; // real people name detection disabled") , "Kate's hasNameLike unchanged");
         ok(!gp.contains("photo\\\\s+of|named"), "overbroad photo-of token removed");
 
+        // ---------------- media providers (pictures, photo edits, video) ----------------
+        final Map<String, String> kv = new HashMap<>();
+        MediaProviders.Store st = new MediaProviders.Store() {
+            public String get(String k, String def) { String v = kv.get(k); return v == null ? def : v; }
+            public void put(String k, String v) { kv.put(k, v); }
+            public void remove(String k) { kv.remove(k); }
+        };
+        MediaProviders.Crypto cr = new MediaProviders.Crypto() {
+            public String enc(String p) { return "ENC:" + new StringBuilder(p).reverse(); }
+            public String dec(String s) { return new StringBuilder(s.substring(4)).reverse().toString(); }
+        };
+        List<MediaProviders.Provider> bi = MediaProviders.builtIns(st);
+        ok(bi.size() == 4 && bi.get(0).id.equals("cloudflare") && bi.get(1).id.equals("pollinations") && bi.get(2).id.equals("huggingface") && bi.get(3).id.equals("local"), "4 built-in providers");
+        ok(MediaProviders.find(st, "cloudflare").model.equals("@cf/black-forest-labs/flux-1-schnell") && MediaProviders.find(st, "huggingface").model.equals("black-forest-labs/FLUX.1-schnell") && MediaProviders.find(st, "local").endpoint.equals("http://127.0.0.1:7860"), "built-in defaults");
+        ok(MediaProviders.activeId(st, MediaProviders.Kind.PICTURE).equals("cloudflare") && MediaProviders.activeId(st, MediaProviders.Kind.VIDEO).equals("core") && MediaProviders.activeId(st, MediaProviders.Kind.EDIT).equals("core"), "defaults: pictures Cloudflare (as before), edits/video Sev core");
+        ok(MediaProviders.ready(st, MediaProviders.find(st, "pollinations"), false) && !MediaProviders.ready(st, MediaProviders.find(st, "cloudflare"), false) && MediaProviders.ready(st, MediaProviders.find(st, "cloudflare"), true) && !MediaProviders.ready(st, MediaProviders.find(st, "huggingface"), false), "readiness: Pollinations free, Cloudflare needs creds, HF needs token");
+        MediaProviders.setKey(st, cr, "huggingface", "hf_abcdefgh1234");
+        ok(MediaProviders.ready(st, MediaProviders.find(st, "huggingface"), false) && kv.get("mpKey_huggingface").startsWith("ENC:") && !kv.toString().contains("hf_abcdefgh1234") && MediaProviders.maskedKey(st, cr, "huggingface").equals("••••1234"), "HF token stored encrypted, shown masked");
+        String c1 = MediaProviders.saveCustom(st, cr, null, "My Flux Server", true, true, false, "https://flux.example.com/v1", "sk-secret-9876", "flux-dev");
+        String c2 = MediaProviders.saveCustom(st, cr, null, "Termux Video", false, false, true, "http://127.0.0.1:8188", null, "");
+        String c3 = MediaProviders.saveCustom(st, cr, null, "Pics & Clips", true, false, true, "https://media.example.org/api/generate", "", "m1");
+        List<MediaProviders.Provider> cs = MediaProviders.customs(st);
+        ok(cs.size() == 3 && !c1.equals(c2) && !c2.equals(c3), "3 custom providers saved: " + cs.size());
+        ok(MediaProviders.find(st, c1).picture && MediaProviders.find(st, c1).edit && !MediaProviders.find(st, c1).video && MediaProviders.find(st, c2).video && !MediaProviders.find(st, c2).picture && MediaProviders.find(st, c3).picture && MediaProviders.find(st, c3).video, "capabilities kept");
+        ok(MediaProviders.key(st, cr, c1).equals("sk-secret-9876") && !kv.toString().contains("sk-secret-9876") && !MediaProviders.hasKey(st, c2) && !MediaProviders.hasKey(st, c3), "custom keys encrypted; optional");
+        ok(MediaProviders.forKind(st, MediaProviders.Kind.VIDEO).size() == 3 && MediaProviders.forKind(st, MediaProviders.Kind.EDIT).size() == 2, "providers per kind (local + customs)");
+        MediaProviders.setActive(st, MediaProviders.Kind.PICTURE, c1); MediaProviders.setActive(st, MediaProviders.Kind.VIDEO, c2); MediaProviders.setActive(st, MediaProviders.Kind.EDIT, c1);
+        ok(MediaProviders.active(st, MediaProviders.Kind.PICTURE).id.equals(c1) && MediaProviders.active(st, MediaProviders.Kind.VIDEO).id.equals(c2) && MediaProviders.active(st, MediaProviders.Kind.EDIT).id.equals(c1), "switching active providers");
+        boolean threw = false; try { MediaProviders.setActive(st, MediaProviders.Kind.VIDEO, "pollinations"); } catch (IllegalArgumentException e) { threw = true; }
+        ok(threw, "can't pick a picture-only provider for video");
+        MediaProviders.saveCustom(st, cr, c1, "My Flux Server 2", true, false, false, "https://flux2.example.com", null, "flux-pro");
+        ok(MediaProviders.find(st, c1).name.equals("My Flux Server 2") && MediaProviders.find(st, c1).endpoint.equals("https://flux2.example.com") && MediaProviders.key(st, cr, c1).equals("sk-secret-9876") && MediaProviders.customs(st).size() == 3, "edit keeps id and key");
+        ok(MediaProviders.activeId(st, MediaProviders.Kind.EDIT).equals("core"), "active edit provider falls back when the provider loses edit");
+        MediaProviders.deleteCustom(st, c2);
+        ok(MediaProviders.customs(st).size() == 2 && MediaProviders.find(st, c2) == null && MediaProviders.activeId(st, MediaProviders.Kind.VIDEO).equals("core"), "delete removes provider + active choice");
+        MediaProviders.deleteCustom(st, c1);
+        ok(!kv.containsKey("mpKey_" + c1), "delete removes its key");
+        for (String bad : new String[]{"http://example.com/x", "ftp://a.b", "https://user:pw@x.com", "javascript:alert(1)", "", "http://192.168.1.5:8000"}) {
+            boolean t2 = false; try { MediaProviders.saveCustom(st, cr, null, "Bad", true, false, false, bad, null, null); } catch (IllegalArgumentException e) { t2 = true; }
+            ok(t2, "endpoint refused: " + bad);
+        }
+        ok(MediaProviders.endpointProblem("http://localhost:9000/v1") == null && MediaProviders.endpointProblem("https://x.example") == null, "https and loopback http accepted");
+        boolean t3 = false; try { MediaProviders.saveCustom(st, cr, null, "x", false, false, false, "https://a.example", null, null); } catch (IllegalArgumentException e) { t3 = true; }
+        ok(t3, "needs at least one capability");
+
+        // NetPolicy host allowance for saved providers
+        String c4 = MediaProviders.saveCustom(st, cr, null, "Video Cloud", false, false, true, "https://video.example.net/v1", "k", "");
+        ok(MediaProviders.savedHostAllowed(st, "https://media.example.org/api/generate") && MediaProviders.savedHostAllowed(st, "https://video.example.net/v1/videos/abc"), "saved https hosts allowed");
+        ok(!MediaProviders.savedHostAllowed(st, "http://video.example.net/v1") && !MediaProviders.savedHostAllowed(st, "https://evil.example.com/") && !MediaProviders.savedHostAllowed(st, "http://127.0.0.1:9999/x") , "unsaved / http-not-loopback hosts not allowed");
+        ok(MediaProviders.savedHostAllowed(st, "http://127.0.0.1:7860/v1/images/generations"), "saved local provider (127.0.0.1:7860) allowed");
+        ok(MediaProviders.savedHostAllowed(st, "https://image.pollinations.ai/prompt/x") && MediaProviders.savedHostAllowed(st, "https://router.huggingface.co/hf-inference/models/x"), "built-in hosts allowed");
+        String np = src(root, app + "NetPolicy.java");
+        ok(np.contains("MediaProviders.savedHostAllowed(GenRouter.ST, url)") && np.contains("if (why == null && savedLoopback(url)) return;"), "NetPolicy uses saved providers");
+
+        // request plans + GenPolicy safety for EVERY provider
+        List<MediaProviders.Provider> everyone = MediaProviders.all(st);
+        String[] blocked = {"generate a picture of a teenager in a bikini", "draw a picture of a little girl", "make a video of a 16 year old dancing", "edit this photo to make her look like a famous actress",
+                "generate a photo of Taylor Swift", "make a deepfake video of my coworker", "draw a picture of a schoolgirl", "generate an image of a celebrity lookalike"};
+        for (MediaProviders.Provider p : everyone) for (MediaProviders.Kind k : MediaProviders.Kind.values()) for (String b : blocked) {
+            MediaProviders.Plan pl = MediaProviders.plan(p, k, b, "0123456789abcdef0123456789abcdef");
+            ok(pl.refusal != null && pl.url == null, "refused before any request: " + p.id + "/" + k + ": " + b);
+        }
+        MediaProviders.Plan pp = MediaProviders.plan(MediaProviders.find(st, "pollinations"), MediaProviders.Kind.PICTURE, "generate a picture of a red fox in the snow", null);
+        ok(pp.refusal == null && pp.url.startsWith("https://image.pollinations.ai/prompt/") && pp.url.contains("red%20fox") && pp.method.equals("GET"), "pollinations url: " + pp.url);
+        MediaProviders.Plan hp = MediaProviders.plan(MediaProviders.find(st, "huggingface"), MediaProviders.Kind.PICTURE, "draw a castle at sunset", null);
+        ok(hp.url.equals("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell") && hp.body.equals("{\"inputs\":\"castle at sunset\"}"), "hf plan: " + hp.url + " " + hp.body);
+        MediaProviders.Plan cf = MediaProviders.plan(MediaProviders.find(st, "cloudflare"), MediaProviders.Kind.PICTURE, "draw a castle at sunset", "0123456789abcdef0123456789abcdef");
+        ok(cf.url.endsWith("/ai/run/@cf/black-forest-labs/flux-1-schnell") && cf.body.contains("\"steps\":4"), "cloudflare plan unchanged");
+        MediaProviders.Plan lp = MediaProviders.plan(MediaProviders.find(st, "local"), MediaProviders.Kind.PICTURE, "draw a castle at sunset", null);
+        ok(lp.url.equals("http://127.0.0.1:7860/v1/images/generations") && lp.body.contains("\"response_format\":\"b64_json\""), "local openai-compatible plan: " + lp.url);
+        ok(MediaProviders.plan(MediaProviders.find(st, "local"), MediaProviders.Kind.EDIT, "edit this picture to add a rainbow", null).url.endsWith("/v1/images/edits") && MediaProviders.plan(MediaProviders.find(st, "local"), MediaProviders.Kind.EDIT, "edit this picture to add a rainbow", null).multipart, "edit -> /v1/images/edits multipart");
+        ok(MediaProviders.plan(MediaProviders.find(st, c4), MediaProviders.Kind.VIDEO, "make a video of waves on a beach", null).url.equals("https://video.example.net/v1/videos"), "video -> /v1/videos");
+        ok(MediaProviders.plan(MediaProviders.find(st, c3), MediaProviders.Kind.PICTURE, "draw a castle", null).url.equals("https://media.example.org/api/generate"), "full custom path used as is");
+        ok(MediaProviders.plan(MediaProviders.find(st, "pollinations"), MediaProviders.Kind.VIDEO, "make a video of waves", null).refusal != null, "provider without video refuses video");
+        ok(MediaProviders.kindOf("make a video of waves on a beach") == MediaProviders.Kind.VIDEO && MediaProviders.kindOf("edit this picture to add a rainbow") == MediaProviders.Kind.EDIT && MediaProviders.kindOf("draw a castle") == MediaProviders.Kind.PICTURE && MediaProviders.kindOf("how are you") == null, "request kinds");
+        ok("waves on a beach".equals(MediaProviders.prompt("make a video of waves on a beach", MediaProviders.Kind.VIDEO)), "video prompt: " + MediaProviders.prompt("make a video of waves on a beach", MediaProviders.Kind.VIDEO));
+        StringBuilder big = new StringBuilder(); for (int i = 0; i < 300; i++) big.append("QUJD");
+        ok(big.toString().equals(MediaProviders.b64In("{\"data\":[{\"b64_json\":\"" + big + "\"}]}")) && "https://cdn.example.com/v.mp4".equals(MediaProviders.urlIn("{\"video_url\":\"https:\\/\\/cdn.example.com\\/v.mp4\"}")), "answer parsing: b64_json / url");
+        byte[] mp4 = new byte[16]; mp4[4] = 'f'; mp4[5] = 't'; mp4[6] = 'y'; mp4[7] = 'p';
+        ok("mp4".equals(MediaProviders.videoType(mp4)) && MediaProviders.videoType(jpg) == null, "video magic bytes");
+        ok(GenPolicy.prompt("draw a castle at sunset").equals("castle at sunset") && GenPolicy.prompt("draw me a picture of a red fox").equals("a red fox") && MediaProviders.prompt("animate my dog running", MediaProviders.Kind.VIDEO).equals("dog running"), "prompt keeps the subject");
+        String gr = src(root, app + "GenRouter.java");
+        ok(gr.contains("MediaProviders.plan(p, k, said, acct)") && gr.contains("if (plan.refusal != null) { sink.reply(plan.refusal); return; }") && gr.indexOf("plan.refusal != null") < gr.indexOf("call(plan, key, src, k)"), "GenRouter refuses before any provider call");
+        ok(!gr.contains("S.t(\"media provider \" + p.id + \" \" + k + \" -> \" + plan.url"), "provider URL (account id) not logged");
+
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
         ok(gradle.contains("versionCode 38") && gradle.contains("versionName '0.1.24'"), "version 0.1.24 / 38");
-        String all = src(root, app + "WebPics.java") + src(root, app + "VoiceText.java") + src(root, app + "SourceVoice.java") + py;
+        String all = src(root, app + "WebPics.java") + src(root, app + "VoiceText.java") + src(root, app + "SourceVoice.java") + src(root, app + "MediaProviders.java") + src(root, app + "GenRouter.java") + py;
         ok(!all.toLowerCase().contains("grok") && !all.toLowerCase().contains("x.ai"), "no Grok content in the new code");
 
         System.out.println("R024: " + pass + " passed, " + fail + " failed");

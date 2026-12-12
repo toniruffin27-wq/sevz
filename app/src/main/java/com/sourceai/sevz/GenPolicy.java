@@ -27,7 +27,7 @@ public final class GenPolicy {
 
     private static final Pattern LEAD = Pattern.compile(
             "^\\s*(please\\s+)?(can you\\s+|could you\\s+)?(draw|paint|sketch|render|illustrate|generate|create|make|show)(\\s+me)?"
-            + "(\\s+(an?|the|some))?(\\s+\\w+)?(\\s+(picture|image|photo|pic|drawing|painting|portrait|illustration|artwork|render)s?)?(\\s+of)?\\s*[:,-]?\\s*",
+            + "(\\s+(an?|the|some))?((\\s+\\w+)?(\\s+(picture|image|photo|pic|drawing|painting|portrait|illustration|artwork|render)s?))?(\\s+of)?\\s*[:,-]?\\s*",   // v0.1.24: the extra word is only dropped before "picture" ("draw a castle" keeps "castle")
             Pattern.CASE_INSENSITIVE);
 
     /** The words sent to Cloudflare: her request without the "draw me a picture of" lead-in. */

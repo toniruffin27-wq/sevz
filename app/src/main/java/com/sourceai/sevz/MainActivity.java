@@ -671,6 +671,7 @@ public class MainActivity extends Activity {
         boolean inline = S.p().getBoolean("picInline", true);
         final String alt = PicRef.alt(name);
         shownPics.add(name);
+        GenRouter.lastPicture = name;   // v0.1.24: "edit this picture" uses the one on screen
         if (inline) {
             stopClip();
             picName = name;
@@ -704,6 +705,7 @@ public class MainActivity extends Activity {
         java.io.File f = new java.io.File(new java.io.File(getFilesDir(), "sevz_pics"), name);
         if (!f.exists()) { caption.setText("Image not found: " + name); return; }
         S.t("web picture shown: " + name);
+        GenRouter.lastPicture = name;
         boolean inline = S.p().getBoolean("picInline", true);
         final String alt = WebPics.alt(name);
         shownPics.add(name);
