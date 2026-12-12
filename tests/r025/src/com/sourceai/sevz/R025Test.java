@@ -94,9 +94,12 @@ public class R025Test {
         ok(src(root, res + "values/ids.xml").contains("sevz_apple"), "sevz_apple tag id");
         ok(styles.contains("SevzTheme") && styles.contains("android:fontFamily"), "app theme sans family");
 
-        // ---------------- palette kept (v0.1.24) and orb untouched ----------------
+        // ---------------- palette (v0.1.25 pearl/rose/lavender, obsidian/amethyst/plum) and orb untouched ----------------
         String suite = src(root, app + "SourceSuiteUi.java");
-        ok(suite.contains("0xFFFBF7EE, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4") && suite.contains("0xFF1C1C20, 0xFF0A0A0C, 0xFF3B3330"), "Day/Night palette unchanged");
+        ok(suite.contains("0xFFFDFBFF, 0xFFF9D5E5, 0xFFDFC5F5, 0xFFF7ECFA") && suite.contains("0xFF0D0A14, 0xFF211233, 0xFF2E1428, 0xFF120C1A"), "Day pearl/rose/lavender and Night obsidian/amethyst/plum palette");
+        ok(!suite.contains("DAY_SKY = {0xFFFBF7EE") && !suite.contains("0xFF3B3330}"), "old gold/peach wallpaper stops are gone");
+        String theme = src(root, app + "Theme.java");
+        ok(theme.contains("baseTop = c(\"#FDFBFF\")") && theme.contains("baseTop = c(\"#0D0A14\")") && !theme.contains("Color.rgb(200, 215, 255)"), "Theme bases follow the new palette, no blue star tint");
         ok(new File(root, app + "PlasmaStarOrb.java").exists() && src(root, app + "PlasmaStarOrb.java").length() > 10000, "PlasmaStarOrb present");
 
         // ---------------- v0.1.24 features preserved ----------------

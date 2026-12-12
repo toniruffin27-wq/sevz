@@ -25,13 +25,13 @@ public final class SourceSuiteUi {
     /** True 4K long edge used by every picture decode path. */
     public static final int MAX_4K_PX = 3840;
 
-    // v0.1.24 (Kate: not blue): the shared Great Source AI / SourceBots palette without the sky-blue top stop.
-    // Day: GSAI cream window background #FBF7EE into the suite's sunrise gold #FAD6A0 and light-peach finish #FFD8BE / #FFE5D4.
-    // Night: SourceBots / GSAI lock-screen charcoal #1C1C20 to #0A0A0C with the peach glow #3B3330 (exact).
-    public static final int[] DAY_SKY = {0xFFFBF7EE, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4};
-    public static final float[] DAY_POS = {0f, 0.5f, 0.82f, 1f};
-    public static final int[] NIGHT_SKY = {0xFF1C1C20, 0xFF0A0A0C, 0xFF3B3330};
-    public static final float[] NIGHT_POS = {0f, 0.62f, 1f};
+    // v0.1.25 (Kate: "more of the colors from all the other apps", "too gold", still zero blue): the gold now lives only in the trim.
+    // Day: luminous pearl-white #FDFBFF into blush rose-pink #F9D5E5, orchid lavender-purple #DFC5F5 and a delicate warm pearl #F7ECFA.
+    // Night: deep obsidian #0D0A14 into rich dark amethyst #211233, velvet plum-rose #2E1428 and obsidian #120C1A.
+    public static final int[] DAY_SKY = {0xFFFDFBFF, 0xFFF9D5E5, 0xFFDFC5F5, 0xFFF7ECFA};
+    public static final float[] DAY_POS = {0f, 0.38f, 0.74f, 1f};
+    public static final int[] NIGHT_SKY = {0xFF0D0A14, 0xFF211233, 0xFF2E1428, 0xFF120C1A};
+    public static final float[] NIGHT_POS = {0f, 0.34f, 0.7f, 1f};
     public static final int GOLD = 0xFFD4AF37, GOLD_LIGHT = 0xFFF3D27A, GOLD_DEEP = 0xFF9A741E, CREAM = 0xFFFFFDF8, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF0A0F24, CHARCOAL = 0xFF1C1C20;
 
     /** Orb colour cycle: pink, purple, then the exact suite background colours. */

@@ -44,8 +44,8 @@ final class Kit {
     Kit(Activity a, String title, Runnable back, boolean sideList) {
         this.a = a;
         th = Ui.theme(a);
-        a.getWindow().setStatusBarColor(th.night ? Color.BLACK : Color.parseColor("#1C1C20"));
-        a.getWindow().setNavigationBarColor(th.night ? Color.BLACK : Color.parseColor("#FAD6A0"));
+        a.getWindow().setStatusBarColor(th.night ? Color.parseColor("#0D0A14") : Color.parseColor("#FDFBFF"));
+        a.getWindow().setNavigationBarColor(th.night ? Color.parseColor("#120C1A") : Color.parseColor("#F9D5E5"));
         int flags = 0;
         if (!th.night) { flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; }
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
