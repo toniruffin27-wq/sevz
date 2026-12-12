@@ -46,6 +46,7 @@ final class Fx {
         Window w = d.getWindow();
         if (w == null) return;
         w.getAttributes().windowAnimations = R.style.SevzSlideDialog;
+        SourceSuiteUi.fullScreen(d);   // v0.1.22: every window opens/closes full screen
         attach(w, "night".equals(S.p().getString("theme", "light")));
     }
 

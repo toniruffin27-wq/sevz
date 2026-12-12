@@ -240,6 +240,7 @@ public class MainActivity extends Activity {
         screen.setBackgroundResource(R.drawable.bg_plasma_screen);
         int screenPad = dpI(6);
         screen.setPadding(screenPad, screenPad, screenPad, screenPad);
+        screen.setForeground(SourceSuiteUi.appBorder(getResources().getDisplayMetrics().density));   // v0.1.22 detailed suite border
 
         // v0.1.4: animated sky behind everything (light: pulsing sun; dark: shimmering moon and twinkling stars) + sacred geometry
         sky = new CelestialView(this, th.night, 0.36f, 0.27f);   // sun / moon between Sev's head and the picture panel, below the header
@@ -681,7 +682,7 @@ public class MainActivity extends Activity {
         final ImageView bubble = inline ? addPicBubble(name, alt) : null;
         PhotoViewer.IO.execute(() -> {
             android.graphics.Bitmap bm = null; String err = null;
-            try { bm = PhotoViewer.decode(SevScreen.fetch(name), 3840); }
+            try { bm = PhotoViewer.decode(SevScreen.fetch(name), SourceSuiteUi.MAX_4K_PX); }
             catch (SevScreen.ScreenError e) { err = e.getMessage(); }
             catch (OutOfMemoryError e) { err = "The picture is too big to show here; open it in the Library."; }
             final android.graphics.Bitmap fb = bm; final String fe = err;

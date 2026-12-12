@@ -100,9 +100,10 @@ public class CelestialView extends View {
         if (w <= 0 || h <= 0) return;
         boolean moving = animating && attachedVisible && motionAllowed();
         float t = moving ? (SystemClock.uptimeMillis() - t0) / 1000f : 2.0f;
-        ensureImages(w, h);
-        Bitmap bg = bgBmp;
-        if (bg != null && bgNight == night) {
+        // v0.1.22: exact SourceBots / Great Source AI wallpaper, not darkened (no photo, no room overlay)
+        SourceSuiteUi.drawWallpaper(c, w, h, night, fill);
+        Bitmap bg = null;
+        if (false) {
             float sc = Math.max(w / (float) bg.getWidth(), h / (float) bg.getHeight());
             float bw = bg.getWidth() * sc, bh = bg.getHeight() * sc;
             dst.set((w - bw) / 2f, h - bh, (w - bw) / 2f + bw, h);   // keep the bottom (clouds / horizon) in view
@@ -119,7 +120,7 @@ public class CelestialView extends View {
             fill.setShader(null);
         }
 
-        if (room && roomBmp != null) {
+        if (false && room && roomBmp != null) {
             float s = Math.max(w / (float) roomBmp.getWidth(), h / (float) roomBmp.getHeight());
             float bw = roomBmp.getWidth() * s, bh = roomBmp.getHeight() * s;
             dst.set((w - bw) / 2f, (h - bh) * 0.3f, (w - bw) / 2f + bw, (h - bh) * 0.3f + bh);
@@ -129,7 +130,7 @@ public class CelestialView extends View {
 
         float m = Math.min(w, h);
         float ox = w * orbX, oy = h * orbY;   // sun / moon position
-        if (night) drawNight(c, w, h, m, ox, oy, t); else drawDay(c, w, h, m, ox, oy, t);
+        // v0.1.22: sun/moon art removed so the suite wallpaper shows as-is
         if (geo) drawGeometry(c, w, h, m, ox, oy, t);
 
         if (moving) postInvalidateDelayed(33);

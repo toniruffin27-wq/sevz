@@ -60,6 +60,7 @@ public class SiriYundaFigure extends FrameLayout {
     private static final int NSP = 90;
     private final float[] spx = new float[NSP], spy = new float[NSP], spp = new float[NSP], sps = new float[NSP];
     private boolean spInit;
+    private final SourceSuiteUi.PlasmaOrb plasma = new SourceSuiteUi.PlasmaOrb();
     // v0.1.21 living-alien motion: blinking eyes with gaze, speaking jaw, attentive lean, thinking neural scan
     private static final float EYE_LX = 630f, EYE_LY = 305f, EYE_RX = 705f, EYE_RY = 288f, MOUTH_X = 622f, MOUTH_Y = 402f;
     private float jaw, lean, gazeX, gazeY, blink = 1f;
@@ -71,7 +72,7 @@ public class SiriYundaFigure extends FrameLayout {
         super(c);
         setWillNotDraw(false);
         setClipChildren(false);
-        setContentDescription("Siri Yunda, idle");
+        setContentDescription("Sevz orb, idle");
         setFocusable(true);
         setClickable(false);
         ensureMecha(c);
@@ -126,7 +127,7 @@ public class SiriYundaFigure extends FrameLayout {
         String st = s == YantraView.LISTENING ? "listening"
                 : s == YantraView.THINKING ? "thinking"
                 : s == YantraView.RESPONDING ? "answering" : "idle";
-        setContentDescription("Siri Yunda, " + st);
+        setContentDescription("Sevz orb, " + st);
         invalidate();
     }
 
@@ -238,6 +239,16 @@ public class SiriYundaFigure extends FrameLayout {
         sway += (swayT - sway) * k;
 
         int w = getWidth(), h = getHeight();
+        // v0.1.22 (Kate, Dec 12): the figure is removed; a central living plasma/moonstone orb takes its place.
+        if (w > 0 && h > 0) {
+            float energy = Math.max(level, Math.max(pulse, state == YantraView.RESPONDING ? 0.35f + 0.25f * (float) Math.abs(Math.sin(t * 9.0)) * respondMix : 0f));
+            float busy = state == YantraView.THINKING ? 1f : 0f;
+            float r = Math.min(w, h) * (0.20f - 0.08f * chatMix);
+            plasma.draw(c, w / 2f, h * (0.42f - 0.12f * chatMix), r, t, energy, busy);
+            orb.setVisibility(GONE);
+            if (animating && frozenAt < 0 && isShown() && !reduceMotion()) Ui.nextFrame(this, tick);
+            return;
+        }
         if (w <= 0 || h <= 0 || mecha == null) { super.dispatchDraw(c); return; }
         layoutPlacement(w, h);
 
