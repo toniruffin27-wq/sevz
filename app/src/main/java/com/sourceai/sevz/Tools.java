@@ -66,6 +66,7 @@ public final class Tools {
         {"call_number", "Open the dialer with a number ready; she presses call.", "number*:string:phone number or contact name"},
         {"open_url", "Open a web page in her browser.", "url*:string:https URL"},
         {"search_web", "Search the web programmatically (DuckDuckGo, safe search off). Returns top results with titles, snippets, and URLs.", "query*:string:search terms", "max_results:integer:default 5"},
+        {"search_images", "Search for images on the web (DuckDuckGo, safe search off). Returns direct image URLs with titles.", "query*:string:search terms", "max_results:integer:default 10"},
         {"fetch_image", "Download an image from a URL and save it to Sevz's picture cache. Returns the picture name for viewing.", "url*:string:direct image URL"},
         {"web_search", "Search the web in her browser.", "query*:string:search terms"},
         {"flashlight", "Turn the flashlight on or off.", "on*:boolean:true for on"},
@@ -246,6 +247,7 @@ public final class Tools {
                 start(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); return "Opened " + u + " in her browser.";
             }
             case "search_web": return searchWeb(a.optString("query"), a.optInt("max_results", 5));
+            case "search_images": return searchImages(a.optString("query"), a.optInt("max_results", 10));
             case "fetch_image": return fetchImage(a.optString("url"));
             case "web_search": start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(a.optString("query"))))); return "Opened a web search for '" + a.optString("query") + "' in her browser.";
             case "flashlight": return torch(a.optBoolean("on"));
@@ -434,6 +436,40 @@ public final class Tools {
             return sb.toString();
         } catch (Exception e) {
             return "Search failed: " + e.getMessage();
+        }
+    }
+
+    private String searchImages(String query, int maxResults) {
+        try {
+            String encoded = Uri.encode(query);
+            // DuckDuckGo image search HTML endpoint with safe search off (kp=-1)
+            String url = "https://duckduckgo.com/?q=" + encoded + "&iax=images&ia=images&kp=-1";
+            String html = Net.readAll(new URL(url).openStream());
+            java.util.List<String[]> results = new java.util.ArrayList<>();
+            // Pattern for image results in DuckDuckGo HTML
+            java.util.regex.Pattern p = java.util.regex.Pattern.compile("<img[^>]*class=\"tile--img__img\"[^>]*data-src=\"([^\"]*)\"[^>]*>", java.util.regex.Pattern.DOTALL);
+            java.util.regex.Matcher m = p.matcher(html);
+            while (m.find() && results.size() < maxResults) {
+                String imgUrl = m.group(1);
+                if (!imgUrl.isEmpty() && (imgUrl.startsWith("http") || imgUrl.startsWith("//"))) {
+                    if (imgUrl.startsWith("//")) imgUrl = "https:" + imgUrl;
+                    results.add(new String[]{imgUrl, ""});
+                }
+            }
+            // Also try to get titles from nearby elements
+            p = java.util.regex.Pattern.compile("<a[^>]*class=\"tile--img__link\"[^>]*title=\"([^\"]*)\"", java.util.regex.Pattern.DOTALL);
+            m = p.matcher(html);
+            java.util.List<String> titles = new java.util.ArrayList<>();
+            while (m.find()) titles.add(m.group(1).replaceAll("&[a-z]+;", " ").trim());
+            StringBuilder sb = new StringBuilder("Image search results for: " + query + "\n\n");
+            for (int i = 0; i < results.size(); i++) {
+                String title = i < titles.size() && !titles.get(i).isEmpty() ? titles.get(i) : "Image " + (i+1);
+                sb.append(i+1).append(". ").append(title).append("\n   ").append(results.get(i)[0]).append("\n\n");
+            }
+            if (results.isEmpty()) sb.append("No images found.");
+            return sb.toString();
+        } catch (Exception e) {
+            return "Image search failed: " + e.getMessage();
         }
     }
 
