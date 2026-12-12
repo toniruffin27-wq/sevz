@@ -102,7 +102,7 @@
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
         </service>
         <receiver android:name=".TestReceiver" android:exported="true" android:enabled="@bool/test_hooks" />
-        <service android:name=".HandsService" android:exported="true" android:enabled="@bool/test_hooks" android:label="Sevz hands"
+        <service android:name=".HandsService" android:exported="true" android:enabled="true" android:label="Sevz hands"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/hands_service" />

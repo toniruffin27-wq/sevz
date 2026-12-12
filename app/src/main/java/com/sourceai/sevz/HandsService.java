@@ -295,7 +295,7 @@ public class HandsService extends AccessibilityService {
     public String global(String what) {
         String n = need(); if (n != null) return n;
         if (!"home".equals(what) && targetRoot() == null) return SEVZ_FRONT;   // Back must never land on Sevz's own screen
-        int a = "home".equals(what) ? GLOBAL_ACTION_HOME : "recents".equals(what) ? GLOBAL_ACTION_RECENTS : GLOBAL_ACTION_BACK;
+        int a = "home".equals(what) ? GLOBAL_ACTION_HOME : "recents".equals(what) ? GLOBAL_ACTION_RECENTS : "notifications".equals(what) ? GLOBAL_ACTION_NOTIFICATIONS : "quick_settings".equals(what) ? GLOBAL_ACTION_QUICK_SETTINGS : GLOBAL_ACTION_BACK;   // v0.1.22: + notifications / quick settings
         return performGlobalAction(a) ? "Pressed " + what + "." : "Couldn't press " + what + ".";
     }
 
