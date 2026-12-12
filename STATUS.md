@@ -54,3 +54,8 @@ Tests ran on emulator-5556 (AVD sevz30, API 30, x86_64, software rendering). The
 - send_email / send_sms / send_message auto-send with the 5-second banner and the Sent-by-Sevz log.
 - Jobs, ElevenLabs slots, 2FA from notifications.
 - A real OpenRouter end-to-end tool call: 0 of the allowed 3 requests were used.
+
+## 0.1.26 (vc40) - Dec 12, 2026
+- ProcessSession: process-lifetime unlock (no re-lock on background/Home/screen-off/DeX); EcosystemAuthBroker with signature-level permission + caller cert check + scoped tokens (routine silent, destructive/external-send one confirm).
+- CommandCenterClient (SourceBots 6-endpoint loopback, Great Source AI, worker bots), SmartHomeConnector (Google Home APIs path, schema validation, confirm gate, plain state reports, honest not-linked), VoiceTurnController (VAD 700ms pause / 1200ms commit, 200ms barge-in, live partials, offline ASR adapter, no Google speech).
+- Logic modules + 81 unit tests (tests/r026). NOT yet wired into screens; Approvals code flow unchanged. UNTESTED on hardware.

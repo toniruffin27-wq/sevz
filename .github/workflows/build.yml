@@ -35,6 +35,8 @@ jobs:
         run: sh tests/r024/run.sh
       - name: Unit tests (0.1.25 Apple-style typography, roundness, gold trim, no thinking box)
         run: sh tests/r025/run.sh
+      - name: Unit tests (0.1.26 process-lifetime PIN, auth broker, Command Center, smart home, live voice)
+        run: sh tests/r026/run.sh
       - name: Signing key from secrets
         env:
           KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
