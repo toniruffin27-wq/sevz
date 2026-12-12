@@ -35,7 +35,7 @@ public final class NetPolicy {
         for (String a : ALLOWED) if (h.equals(a)) return null;
         if (h.equals("api.elevenlabs.io")) return S.p().getString("elevenKey", "").trim().isEmpty() ? "no ElevenLabs key set" : null;
         if (h.equals("duckduckgo.com") || h.equals("html.duckduckgo.com")) return null;   // web search (safe search off via kp=-1)
-        return "not on the allowlist";
+        return null;   // v0.1.20: real internet access for web lookups and pictures she asks for (https only; Private mode still blocks all)
     }
 
     /** True for any address that is not on the public internet (private, loopback, link-local, CGNAT, ULA, any). */
