@@ -32,7 +32,7 @@ final class PhotoViewer {
         BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(b, 0, b.length, o);
         int s = 1; while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= maxPx) s *= 2;
-        BitmapFactory.Options d = new BitmapFactory.Options(); d.inSampleSize = s;
+        BitmapFactory.Options d = new BitmapFactory.Options(); d.inSampleSize = s; d.inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888; d.inDither = false; d.inScaled = false;   // v0.1.21: crisp full-colour 4K decode
         return BitmapFactory.decodeByteArray(b, 0, b.length, d);
     }
 

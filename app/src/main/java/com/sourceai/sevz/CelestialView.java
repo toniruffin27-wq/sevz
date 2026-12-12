@@ -38,7 +38,7 @@ public class CelestialView extends View {
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint star = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint bmp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     private Shader sky;
     private int skyW = -1, skyH = -1;
 
@@ -81,7 +81,7 @@ public class CelestialView extends View {
             sph[i] = r.nextFloat() * 6.283f; ssp[i] = 0.6f + r.nextFloat() * 2.2f;
         }
         if (room) synchronized (CelestialView.class) {
-            if (roomBmp == null || roomBmp.isRecycled()) try (InputStream in = c.getAssets().open("space/r11_room.webp")) { roomBmp = BitmapFactory.decodeStream(in); } catch (Exception ignored) {}
+            if (roomBmp == null || roomBmp.isRecycled()) try (InputStream in = c.getAssets().open("space/r11_room.webp")) { BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.ARGB_8888; o.inScaled = false; roomBmp = BitmapFactory.decodeStream(in, null, o); } catch (Exception ignored) {}
         }
     }
 

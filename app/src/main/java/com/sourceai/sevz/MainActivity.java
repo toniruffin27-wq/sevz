@@ -681,7 +681,7 @@ public class MainActivity extends Activity {
         final ImageView bubble = inline ? addPicBubble(name, alt) : null;
         PhotoViewer.IO.execute(() -> {
             android.graphics.Bitmap bm = null; String err = null;
-            try { bm = PhotoViewer.decode(SevScreen.fetch(name), 1600); }
+            try { bm = PhotoViewer.decode(SevScreen.fetch(name), 3840); }
             catch (SevScreen.ScreenError e) { err = e.getMessage(); }
             catch (OutOfMemoryError e) { err = "The picture is too big to show here; open it in the Library."; }
             final android.graphics.Bitmap fb = bm; final String fe = err;

@@ -70,7 +70,7 @@ final class Kit {
         bar.setPadding(dpI(8), dpI(6), dpI(12), dpI(6));
         bar.setBackgroundResource(R.drawable.bg_plasma_header);
         Button bk = new Button(a);
-        bk.setText("‹ Back"); bk.setAllCaps(false); bk.setTextColor(Color.parseColor("#F4E4C1")); bk.setTextSize(16);
+        bk.setText("‹ Back"); bk.setAllCaps(false); bk.setTextColor(Color.parseColor("#F3E2B3")); bk.setTextSize(16);
         bk.setBackgroundColor(Color.TRANSPARENT); bk.setContentDescription("Back");
         bk.setMinHeight(dpI(48)); bk.setMinimumHeight(dpI(48));
         bk.setOnClickListener(v -> back.run());
@@ -131,7 +131,8 @@ final class Kit {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(rounded(th.cardBg, th.cardStroke, 18));
-        card.setPadding(dpI(4), dpI(4), dpI(4), dpI(4));
+        card.setPadding(dpI(6), dpI(6), dpI(6), dpI(6));
+        if (Build.VERSION.SDK_INT >= 21) { card.setElevation(dp(4)); card.setClipToOutline(false); }   // v0.1.21: subtle lift
         body.addView(card, new LinearLayout.LayoutParams(-1, -2));
         if (nav != null) {
             TextView n = new TextView(a);
@@ -313,4 +314,53 @@ final class Kit {
     }
 
     static void announce(View v, String text) { if (v != null) v.announceForAccessibility(text); }
+
+    /** v0.1.21: live "Search settings" field at the top of the page; hides rows, cards and headings that don't match. */
+    android.widget.EditText addSearch() {
+        final android.widget.EditText q = new android.widget.EditText(a);
+        q.setHint("Search settings"); q.setSingleLine(true); q.setTextSize(16);
+        q.setTextColor(th.night ? Color.parseColor("#F3E2B3") : Color.parseColor("#2A1A04"));
+        q.setHintTextColor(th.night ? Color.parseColor("#B0B0B0") : Color.parseColor("#4A3A22"));
+        q.setBackground(rounded(th.night ? Color.parseColor("#CC0A0F24") : Color.parseColor("#FFFFFDF8"), Color.parseColor("#D4AF37"), 24));
+        q.setPadding(dpI(18), dpI(12), dpI(18), dpI(12));
+        q.setContentDescription("Search settings");
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(dpI(4), dpI(4), dpI(4), dpI(6));
+        body.addView(q, 0, lp);
+        q.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+            public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            public void afterTextChanged(android.text.Editable e) { filter(e.toString()); }
+        });
+        return q;
+    }
+
+    private static String textOf(View v) {
+        StringBuilder sb = new StringBuilder();
+        if (v instanceof TextView) sb.append(((TextView) v).getText()).append(' ');
+        if (v.getContentDescription() != null) sb.append(v.getContentDescription()).append(' ');
+        if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) sb.append(textOf(g.getChildAt(i))); }
+        return sb.toString().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    void filter(String query) {
+        String q = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        TextView heading = null;
+        for (int i = 1; i < body.getChildCount(); i++) {
+            View v = body.getChildAt(i);
+            if (v instanceof TextView && !(v instanceof android.widget.EditText)) { heading = (TextView) v; continue; }
+            if (!(v instanceof LinearLayout)) continue;
+            LinearLayout card = (LinearLayout) v;
+            boolean headHit = q.isEmpty() || (heading != null && heading.getText().toString().toLowerCase(java.util.Locale.ROOT).contains(q));
+            boolean any = false;
+            for (int r = 0; r < card.getChildCount(); r++) {
+                View row = card.getChildAt(r);
+                boolean hit = headHit || textOf(row).contains(q);
+                row.setVisibility(hit ? View.VISIBLE : View.GONE);
+                any |= hit;
+            }
+            card.setVisibility(any ? View.VISIBLE : View.GONE);
+            if (heading != null) heading.setVisibility(any ? View.VISIBLE : View.GONE);
+            heading = null;
+        }
+    }
 }

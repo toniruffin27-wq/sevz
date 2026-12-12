@@ -60,6 +60,12 @@ public class SiriYundaFigure extends FrameLayout {
     private static final int NSP = 90;
     private final float[] spx = new float[NSP], spy = new float[NSP], spp = new float[NSP], sps = new float[NSP];
     private boolean spInit;
+    // v0.1.21 living-alien motion: blinking eyes with gaze, speaking jaw, attentive lean, thinking neural scan
+    private static final float EYE_LX = 630f, EYE_LY = 305f, EYE_RX = 705f, EYE_RY = 288f, MOUTH_X = 622f, MOUTH_Y = 402f;
+    private float jaw, lean, gazeX, gazeY, blink = 1f;
+    private long nextBlink = 2600, blinkStart = -1;
+    private final Paint eye = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private final java.util.Random rnd = new java.util.Random(35);
 
     public SiriYundaFigure(Context c, Typeface ignored, boolean nightIgnored) {
         super(c);
@@ -82,7 +88,7 @@ public class SiriYundaFigure extends FrameLayout {
     static synchronized Bitmap ensureMecha(Context c) {
         if (mecha != null && !mecha.isRecycled()) return mecha;
         try (InputStream in = c.getAssets().open("space/r11_mecha.webp")) {
-            mecha = BitmapFactory.decodeStream(in);
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.ARGB_8888; o.inScaled = false; mecha = BitmapFactory.decodeStream(in, null, o);
         } catch (Exception ignored) {}
         return mecha;
     }
@@ -144,6 +150,10 @@ public class SiriYundaFigure extends FrameLayout {
         float ry = NECK_Y + dx * sn + dy * cs;
         float wSh = smooth(380f, 560f, y) * (1f - smooth(760f, 1000f, y));
         ry -= shoulderRise * 26f * wSh;
+        // v0.1.21: lower face/jaw opens while speaking or reacting to her voice
+        float wJaw = smooth(372f, 412f, y) * (1f - smooth(455f, 480f, y)) * smooth(520f, 575f, x);
+        ry += jaw * 16f * wJaw;
+        rx -= jaw * 4f * wJaw;
         out[0] = rx; out[1] = ry;
     }
 
@@ -200,6 +210,28 @@ public class SiriYundaFigure extends FrameLayout {
             case YantraView.THINKING:   tiltT = -0.03f + 0.02f * (float) Math.sin(t * 0.8); riseT = 0.1f; break;
             default:                    tiltT = 0.03f * (float) Math.sin(t * 0.45 + 0.4); riseT = 0.35f * breath; break;
         }
+        // v0.1.21: blink scheduler (natural 2.5-6 s, sometimes a double blink), gaze and jaw per state
+        if (still) blink = 1f;
+        else {
+            if (blinkStart < 0 && now >= nextBlink) blinkStart = now;
+            if (blinkStart >= 0) {
+                float bp = (now - blinkStart) / 170f;
+                blink = bp < 0.5f ? 1f - bp * 2f : Math.min(1f, (bp - 0.5f) * 2f);
+                if (bp >= 1f) { blinkStart = -1; blink = 1f; nextBlink = now + (rnd.nextFloat() < 0.18f ? 220 : 2500 + rnd.nextInt(3500)); }
+            }
+        }
+        float gxT, gyT, jawT, leanT;
+        switch (state) {
+            case YantraView.LISTENING:  gxT = 0.6f; gyT = 0.1f; jawT = 0.18f * level; leanT = 1f; break;
+            case YantraView.THINKING:   gxT = (float) Math.sin(t * 2.1); gyT = -0.55f + 0.2f * (float) Math.sin(t * 1.3); jawT = 0f; leanT = 0.2f; break;
+            case YantraView.RESPONDING: gxT = 0.3f * (float) Math.sin(t * 0.7); gyT = 0.15f; jawT = Math.max(0f, 0.35f + 0.45f * (float) Math.sin(t * 13.0) * (float) Math.sin(t * 5.3) + 0.6f * pulse) * respondMix; leanT = 0.5f; break;
+            default:                    gxT = 0.5f * (float) Math.sin(t * 0.23) * (float) Math.sin(t * 0.61); gyT = 0.2f * (float) Math.sin(t * 0.37); jawT = 0f; leanT = 0f; break;
+        }
+        if (state == YantraView.THINKING) tiltT += 0.06f;   // thoughtful head tilt
+        float kk = Math.min(1f, dt * 9f);
+        gazeX += (gxT - gazeX) * kk; gazeY += (gyT - gazeY) * kk;
+        jaw += (Math.min(1f, jawT) - jaw) * Math.min(1f, dt * 18f);
+        lean += (leanT - lean) * Math.min(1f, dt * 3f);
         float k = Math.min(1f, dt * 6f);
         headTilt += (tiltT - headTilt) * k;
         shoulderRise += (riseT - shoulderRise) * k;
@@ -223,6 +255,7 @@ public class SiriYundaFigure extends FrameLayout {
         float px = ox + BW * scale * 0.4f, py = h; // pivot at the shoulders / screen bottom
         c.rotate((float) Math.toDegrees(sway), px, py);
         c.scale(1f + 0.006f * breath, 1f + 0.012f * breath, px, py);
+        c.translate(lean * BW * scale * 0.018f, lean * BH * scale * 0.006f);   // v0.1.21: attentive lean toward her
         c.translate(ox, oy);
         c.scale(scale * BW / mecha.getWidth(), scale * BH / mecha.getHeight());
         c.drawBitmapMesh(mecha, MW, MH, verts, 0, null, 0, bmp);
@@ -278,6 +311,50 @@ public class SiriYundaFigure extends FrameLayout {
             c.drawRect(pt[0] - r * 3, pt[1] - 0.6f, pt[0] + r * 3, pt[1] + 0.6f, atop);
             c.drawRect(pt[0] - 0.6f, pt[1] - r * 3, pt[0] + 0.6f, pt[1] + r * 3, atop);
         }
+        // v0.1.21: thinking = neural shimmer sweeping across the cranium
+        if (state == YantraView.THINKING || respondMix > 0.05f) {
+            float sweep = (t * 0.8f) % 1f;
+            int na = state == YantraView.THINKING ? 120 : (int) (60 * respondMix);
+            for (int ring = 0; ring < 3; ring++) {
+                float rr = 40f + ((sweep + ring / 3f) % 1f) * 210f;
+                deform(600f, 190f, pt);
+                atop.setShader(new RadialGradient(pt[0], pt[1], rr + 24f, new int[]{Color.TRANSPARENT, Color.argb(na, 243, 210, 122), Color.argb(na / 2, 184, 240, 255), Color.TRANSPARENT}, new float[]{0f, rr / (rr + 24f) - 0.06f, rr / (rr + 24f), 1f}, Shader.TileMode.CLAMP));
+                c.drawCircle(pt[0], pt[1], rr + 24f, atop);
+            }
+            atop.setShader(null);
+        }
+        // v0.1.21: two luminous almond eyes that blink and look around (gaze follows the state)
+        for (int e = 0; e < 2; e++) {
+            deform(e == 0 ? EYE_LX : EYE_RX, e == 0 ? EYE_LY : EYE_RY, pt);
+            float ex = pt[0], ey = pt[1], rw = e == 0 ? 22f : 18f, rh = Math.max(0.6f, 9f * blink);
+            c.save();
+            c.rotate(-28f, ex, ey);
+            eye.setShader(new RadialGradient(ex, ey, rw * 2.4f, new int[]{Color.argb((int) (90 * blink), 184, 240, 255), Color.TRANSPARENT}, null, Shader.TileMode.CLAMP));
+            c.drawCircle(ex, ey, rw * 2.4f, eye);
+            eye.setShader(new LinearGradient(ex, ey - rh, ex, ey + rh, Color.argb(235, 20, 30, 48), Color.argb(235, 8, 12, 24), Shader.TileMode.CLAMP));
+            c.drawOval(ex - rw, ey - rh, ex + rw, ey + rh, eye);
+            eye.setShader(null);
+            if (blink > 0.25f) {
+                float pxE = ex + gazeX * rw * 0.45f, pyE = ey + gazeY * rh * 0.35f;
+                eye.setShader(new RadialGradient(pxE, pyE, 7f, new int[]{Color.argb(255, 236, 250, 255), Color.argb(200, 126, 200, 240), Color.TRANSPARENT}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                c.drawCircle(pxE, pyE, 7f, eye);
+                eye.setShader(null);
+                eye.setColor(Color.argb(230, 255, 255, 255));
+                c.drawCircle(pxE - 2f, pyE - 2.2f, 1.6f, eye);
+            }
+            eye.setStyle(Paint.Style.STROKE); eye.setStrokeWidth(1.4f); eye.setColor(Color.argb(150, 212, 175, 55));
+            c.drawOval(ex - rw, ey - rh, ex + rw, ey + rh, eye);
+            eye.setStyle(Paint.Style.FILL);
+            c.restore();
+        }
+        // v0.1.21: soft mouth line that opens with the jaw (speech / reacting to her voice)
+        deform(MOUTH_X, MOUTH_Y, pt);
+        float mo = 1.2f + jaw * 9f;
+        eye.setColor(Color.argb((int) (110 + 120 * jaw), 10, 14, 26));
+        c.save(); c.rotate(-30f, pt[0], pt[1]);
+        c.drawOval(pt[0] - 15f, pt[1] - mo / 2f, pt[0] + 15f, pt[1] + mo / 2f, eye);
+        if (jaw > 0.05f) { eye.setColor(Color.argb((int) (140 * jaw), 243, 210, 122)); c.drawOval(pt[0] - 8f, pt[1] - mo / 4f, pt[0] + 8f, pt[1] + mo / 4f, eye); }
+        c.restore();
         // Faint warm bloom in the glass under the third eye
         deform(BROW_X, BROW_Y, pt);
         int ba = (int) (state == YantraView.RESPONDING ? 40 + 50 * pulse : 26 + 14 * breath);

@@ -17,13 +17,13 @@ import java.io.InputStream;
 /** r11 backdrop: composite built from Kate's own pictures (assets/space/r11_room.webp), cover-cropped. */
 public class R11RoomBackdrop extends Drawable {
     private static Bitmap bg;
-    private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     private final RectF dst = new RectF();
 
     public R11RoomBackdrop(Context c) {
         synchronized (R11RoomBackdrop.class) {
             if (bg == null || bg.isRecycled()) {
-                try (InputStream in = c.getAssets().open("space/r11_room.webp")) { bg = BitmapFactory.decodeStream(in); } catch (Exception ignored) {}
+                try (InputStream in = c.getAssets().open("space/r11_room.webp")) { BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888; o.inScaled = false; bg = BitmapFactory.decodeStream(in, null, o); } catch (Exception ignored) {}
             }
         }
     }

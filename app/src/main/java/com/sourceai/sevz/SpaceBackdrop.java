@@ -23,7 +23,7 @@ import java.io.InputStream;
  */
 public class SpaceBackdrop extends Drawable {
     private static Bitmap tex;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     private final Paint veil = new Paint();
     private final Paint vig = new Paint();
     private final Matrix matrix = new Matrix();
@@ -50,7 +50,7 @@ public class SpaceBackdrop extends Drawable {
         if (tex != null && !tex.isRecycled()) return tex;
         try (InputStream in = c.getAssets().open("space/carina_cliffs.webp")) {
             BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inPreferredConfig = Bitmap.Config.RGB_565;
+            o.inPreferredConfig = Bitmap.Config.ARGB_8888;   // v0.1.21: no 16-bit banding
             tex = BitmapFactory.decodeStream(in, null, o);
         } catch (Exception ignored) {}
         return tex;

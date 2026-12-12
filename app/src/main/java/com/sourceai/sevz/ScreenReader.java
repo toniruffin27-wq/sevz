@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
 final class ScreenReader {
     private ScreenReader() {}
 
-    static final int OCR_EDGE = 3000, THUMB_EDGE = 640;
+    static final int OCR_EDGE = 3000, THUMB_EDGE = 1280;
     private static volatile TextRecognizer rec;
 
     static final class Shot { Bitmap thumb; String text = ""; String name = ""; String error; }
@@ -39,7 +39,7 @@ final class ScreenReader {
         int sample = 1;
         while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= maxEdge) sample *= 2;
         BitmapFactory.Options d = new BitmapFactory.Options();
-        d.inSampleSize = sample;
+        d.inSampleSize = sample; d.inPreferredConfig = Bitmap.Config.ARGB_8888;
         Bitmap bm;
         try (InputStream in = cr.openInputStream(uri)) { bm = BitmapFactory.decodeStream(in, null, d); }
         if (bm == null) throw new Exception("That isn't a picture I can open.");

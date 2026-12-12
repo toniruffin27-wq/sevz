@@ -39,7 +39,7 @@ public class LibraryActivity extends Activity {
     private int tab = RECENT;
     private final Button[] tabBtn = new Button[4];
     private LinearLayout content;
-    private static final LruCache<String, Bitmap> thumbs = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
+    private static final LruCache<String, Bitmap> thumbs = new LruCache<String, Bitmap>(64 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
     private int load;   // bumps on every reload so late thumbnails from an old list are dropped
@@ -270,7 +270,7 @@ public class LibraryActivity extends Activity {
             boolean ok = MediaSaver.delete(this, s.uri);
             runOnUiThread(() -> { Ui.toast(this, ok ? "Deleted from Gallery." : "Android didn't let me delete it."); if (ok) { thumbs.remove("s:" + s.uri); show(); } });
         })));
-        loadThumb("s:" + s.uri, iv[0], () -> { Bitmap bm = MediaSaver.thumb(this, s.uri, 360); return bm != null ? bm : PhotoViewer.decodeUri(this, s.uri, 360); });
+        loadThumb("s:" + s.uri, iv[0], () -> { Bitmap bm = MediaSaver.thumb(this, s.uri, 720); return bm != null ? bm : PhotoViewer.decodeUri(this, s.uri, 720); });
         return t;
     }
 

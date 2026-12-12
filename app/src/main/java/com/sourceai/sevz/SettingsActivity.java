@@ -158,6 +158,7 @@ public class SettingsActivity extends Activity {
     private void build() {
         if (kit != null) keepScroll = kit.scroll.getScrollY();
         kit = new Kit(this, "Settings", this::finish);
+        kit.addSearch();   // v0.1.21
         final MainActivity m = MainActivity.inst;
 
         // ---------------- Voice ----------------

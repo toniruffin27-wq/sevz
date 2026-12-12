@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Plasma chrome (static). Dark fills + luminous cyan/violet borders. Text stays cream/gold for contrast. -->
-    <color name="plasma_fill">#E60A1220</color>
+    <color name="plasma_fill">#E60A0F24</color>
     <color name="plasma_fill_deep">#F004060C</color>
     <color name="plasma_stroke">#D4AF37</color>
-    <color name="plasma_stroke_soft">#C9B8FF</color>
-    <color name="plasma_glow">#665EC8FF</color>
-    <color name="plasma_glow_outer">#3328A0FF</color>
+    <color name="plasma_stroke_soft">#F3D27A</color>
+    <color name="plasma_glow">#66D4AF37</color>
+    <color name="plasma_glow_outer">#33F3D27A</color>
     <color name="plasma_ok_stroke">#8BE0A4</color>
-    <color name="plasma_text">#F4E4C1</color>
+    <color name="plasma_text">#F3E2B3</color>
     <color name="plasma_text_dim">#D9C48A</color>
     <color name="plasma_transparent">#00000000</color>
     <color name="plasma_fill_header">#CC050810</color>
