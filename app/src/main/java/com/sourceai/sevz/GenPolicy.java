@@ -53,6 +53,11 @@ public final class GenPolicy {
             + "youtuber|streamer|tiktoker|athlete)\\b",
             Pattern.CASE_INSENSITIVE);
 
+    private static final Pattern LIKENESS_OR_REAL = Pattern.compile(
+            "\\b(deepfake|lookalike|looks\\s+like|my\\s+ex|coworker|cheerleader|babysitter|photo\\s+of|named)\\b",
+            Pattern.CASE_INSENSITIVE
+    );
+
     private static final java.util.Set<String> OK_CAPS = new java.util.HashSet<>(java.util.Arrays.asList(
             "i", "sev", "sevz", "draw", "paint", "please", "make", "create", "show", "a", "an", "the", "in", "on", "at", "of", "and", "with"));
 
@@ -64,6 +69,13 @@ public final class GenPolicy {
     /** Why this picture request is refused before anything is sent, or null when it may go. */
     public static String refusal(String s) {
         if (s == null || s.trim().isEmpty()) return "There's nothing to draw yet.";
+        String trimmed = s.trim();
+        if (MINOR.matcher(trimmed).find()) {
+            return "Requests involving minors or age-restricted subjects are not allowed.";
+        }
+        if (REAL_PERSON_WORD.matcher(trimmed).find() || LIKENESS_OR_REAL.matcher(trimmed).find()) {
+            return "Requests involving real people, likenesses, or deepfakes are not allowed.";
+        }
         return null;
     }
 
