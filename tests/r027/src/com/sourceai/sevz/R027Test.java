@@ -78,10 +78,11 @@ public class R027Test {
         ProcessSession.onActivityPaused(); ProcessSession.onActivityStopped(); ProcessSession.onScreenOff(); ProcessSession.onActivityRecreated(); ProcessSession.onActivityResumed();
         ok(ProcessSession.isUnlocked(), "Home / app switch / screen off / DeX recreation never re-lock");
         ok(ProcessSession.LOCK_CODE.equals(LuxuryTokens.LOCK_CODE) && LuxuryTokens.LOCK_CODE.equals("0110") && LuxuryTokens.LOCK_DIGITS == 4, "suite lock code 0110");
-        byte[] cert = "suite-cert".getBytes("UTF-8");
+        // 0.1.29: exact cert pinning -> real public certificates (tests/r029/fixtures)
+        byte[] cert = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(root, "tests/r029/fixtures/sevz-gsai-cert.der")), sbCert = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(root, "tests/r029/fixtures/sourcebots-cert.der"));
         EcosystemAuthBroker br = EcosystemAuthBroker.shared(Collections.singleton(EcosystemAuthBroker.sha256Hex(cert)));
         ok(br == EcosystemAuthBroker.shared(Collections.<String>emptySet()) && br == EcosystemAuthBroker.sharedOrNull(), "one broker per process");
-        EcosystemAuthBroker.Token t1 = br.issue("com.unfiltered.chat", cert, Arrays.asList("bots:read")), t2 = br.issue("com.sourcebots.app", cert, Arrays.asList("bots:delete"));
+        EcosystemAuthBroker.Token t1 = br.issue("com.unfiltered.chat", cert, Arrays.asList("bots:read")), t2 = br.issue("com.sourcebots.app", sbCert, Arrays.asList("bots:delete"));
         ok(t1 != null && t2 != null, "Great Source AI (com.unfiltered.chat) and SourceBots (com.sourcebots.app) are trusted packages");
         ok(br.issue("com.evil.app", cert, Arrays.asList("bots:read")) == null, "other packages refused");
         ok(br.check(t2.value, "bots:delete", "del-b2") == EcosystemAuthBroker.Decision.NEEDS_ONE_CONFIRMATION, "bot delete needs one confirmation");
@@ -133,7 +134,7 @@ public class R027Test {
 
         // ---------------- wiring into live screens ----------------
         String man = src("app/src/main/AndroidManifest.xml");
-        ok(man.matches("(?s).*<service android:name=\".AuthBrokerService\" android:exported=\"true\" android:permission=\"com.sourceai.permission.ECOSYSTEM_AUTH\">.*"), "bound broker service behind the signature permission");
+        ok(man.contains("<service android:name=\".AuthBrokerService\" android:exported=\"true\""), "bound broker service (0.1.29: per-call pinned-cert check in code replaces the OS signature gate; see r029)");
         ok(man.contains("android:protectionLevel=\"signature\""), "permission is signature-level");
         for (String act : new String[]{"BotsHubActivity", "ConnectorsActivity", "DeviceAccessActivity", "LiveVoiceActivity"}) {
             ok(man.contains("android:name=\"." + act + "\""), act + " registered");
@@ -154,7 +155,7 @@ public class R027Test {
         ok(lv.contains("AudioRecord") && lv.contains("AcousticEchoCanceler") && lv.contains("VOICE_COMMUNICATION") && lv.contains("RATE = 16000"), "AudioRecord 16 kHz + hardware AEC");
         ok(lv.contains("vtc.onFrame(") && lv.contains("vtc.vadOnly(") && lv.contains("tts.stop()"), "VAD, live partials and barge-in wired");
         String con = app("ConnectorsActivity.java");
-        ok(con.contains("SmartHomeConnector.NOT_LINKED") && con.contains("public boolean linked() { return false; }"), "smart home honest not-linked (no fake devices)");
+        ok(con.contains("SmartHomeConnector.NOT_LINKED") && con.contains("GoogleOAuth.status("), "smart home honest not-linked until real sign-in (0.1.29; see r029)");
         String lock = app("LockOverlay.java");
         ok(lock.contains("ProcessSession.unlockWithCode(") && lock.contains("LuxuryUi.sky(") && lock.contains("R.drawable.ic_sevz_emblem"), "lock screen: 0110 + peach sky + vector emblem");
         for (String ic : new String[]{"ic_lock", "ic_bots", "ic_wave", "ic_home", "ic_shield", "ic_alert", "ic_sparkle", "ic_link", "ic_sevz_emblem"})
@@ -170,7 +171,7 @@ public class R027Test {
         StringBuilder hx = new StringBuilder(); for (byte x : MessageDigest.getInstance("SHA-256").digest(gp)) hx.append(String.format("%02x", x));
         ok(hx.toString().equals("74f93a607a7ece4676a040b3bd8d3b1993cbf312d45cf8183d917e92c5bdb3b8"), "GenPolicy (minor-safety / explicit-content filters) byte-identical to 0.1.26");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 42") && gr.contains("versionName '0.1.28'"), "version 0.1.28 / 42 (bumped; r028 owns the exact check)");
+        ok(gr.contains("versionCode 43") && gr.contains("versionName '0.1.29'"), "version 0.1.28 / 42 (bumped; r028 owns the exact check)");
 
         System.out.println("R027: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

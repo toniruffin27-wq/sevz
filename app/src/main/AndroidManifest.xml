@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
     <!-- 0.1.27 Part 7: granted only once over ADB (pm grant); Sevz checks it live and reads values back -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- 0.1.29 Part 7/8: ask Android to stop pausing Sevz; hand a verified Sevz update to Android's installer (Android still asks Kate to confirm) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -41,6 +44,8 @@
         <!-- v0.1.12: to check the signing certificate of the two apps allowed to start Sev -->
         <package android:name="com.unfiltered.chat" />
         <package android:name="com.sourcebots.app" />
+        <!-- 0.1.29: open Google's sign-in page in the browser -->
+        <intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent>
     </queries>
     <application android:label="Source AI Sevz" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher" android:theme="@style/SevzTheme"
@@ -81,10 +86,24 @@
         <activity android:name=".ConnectorsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <activity android:name=".DeviceAccessActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <activity android:name=".LiveVoiceActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
-        <!-- 0.1.27 Streamline auth broker: bound only by apps signed with the suite key (signature permission) -->
-        <service android:name=".AuthBrokerService" android:exported="true" android:permission="com.sourceai.permission.ECOSYSTEM_AUTH">
+        <!-- 0.1.29 Streamline auth broker / control plane: exported without android:permission so SourceBots (its own signing key)
+             can bind; AuthBrokerService verifies EVERY Binder call in code: calling UID -> package -> exact SHA-256 signing-cert pin
+             (com.sourceai.sevz + com.unfiltered.chat = 74e8ddb4...0683, com.sourcebots.app = f449f737...cc18). All else is denied. -->
+        <service android:name=".AuthBrokerService" android:exported="true" tools:ignore="ExportedService">
             <intent-filter><action android:name="com.sourceai.action.ECOSYSTEM_AUTH" /></intent-filter>
         </service>
+        <!-- 0.1.29 Google OAuth 2.0 (Authorization Code + PKCE) redirect: com.sourceai.sevz:/oauth2redirect -->
+        <activity android:name=".OAuthRedirectActivity" android:exported="true" android:launchMode="singleTask" android:noHistory="true"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.sourceai.sevz" android:path="/oauth2redirect" />
+            </intent-filter>
+        </activity>
+        <!-- 0.1.29 self-update: read-only single verified APK for Android's installer (not exported) -->
+        <provider android:name=".UpdateProvider" android:authorities="com.sourceai.sevz.update" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".VaultActivity" android:exported="false" android:enabled="@bool/test_hooks" />
         <activity android:name=".SampleShopActivity" android:exported="true" android:enabled="@bool/test_hooks"
             android:label="Demo Shop" android:launchMode="singleTask" android:taskAffinity="com.sourceai.sevz.demoshop">

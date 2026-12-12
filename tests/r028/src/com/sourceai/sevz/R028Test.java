@@ -70,7 +70,7 @@ public class R028Test {
         StringBuilder hx = new StringBuilder(); for (byte x : MessageDigest.getInstance("SHA-256").digest(gp)) hx.append(String.format("%02x", x));
         ok(hx.toString().equals("74f93a607a7ece4676a040b3bd8d3b1993cbf312d45cf8183d917e92c5bdb3b8"), "GenPolicy byte-identical to 0.1.26/0.1.27");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 42") && gr.contains("versionName '0.1.28'"), "version 0.1.28 / 42");
+        ok(gr.contains("versionCode 43") && gr.contains("versionName '0.1.29'"), "version 0.1.28 / 42");
 
         System.out.println("R028: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

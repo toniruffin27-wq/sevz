@@ -83,7 +83,7 @@ public final class PlasmaStarOrb {
                 new float[]{0f, 0.30f, 0.42f, 0.54f, 0.66f, 0.77f, 0.87f, 0.94f, 1f}, Shader.TileMode.CLAMP);
         spikeMain = spike(); spikeDiag = spike();
         sheenPink = new LinearGradient(-1f, 0, 1f, 0, new int[]{0x00FFD0E8, 0x34FFD0E8, 0x00FFD0E8}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
-        sheenCyan = new LinearGradient(-1f, 0, 1f, 0, new int[]{0x00C8F0FF, 0x2AC8F0FF, 0x00C8F0FF}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+        sheenCyan = new LinearGradient(-1f, 0, 1f, 0, new int[]{0x00FFE5D4, 0x2AFFE5D4, 0x00FFE5D4}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
         initStars();
     }

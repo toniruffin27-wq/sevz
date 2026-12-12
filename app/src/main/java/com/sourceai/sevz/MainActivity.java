@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     static volatile String pendingSay;
     private static final Handler ui = new Handler(Looper.getMainLooper());
 
-    static final int GOLD = 0xFFD4AF37, CYAN = 0xFF3FE0FF, PINK = 0xFFFF8AC8, PURPLE = 0xFFA66BFF, CREAM = 0xFFF5EBD0;
+    static final int GOLD = 0xFFD4AF37, CYAN = 0xFFF5C6AA /* 0.1.29: warm peach (name kept; zero blue) */, PINK = 0xFFFF8AC8, PURPLE = 0xFFA66BFF, CREAM = 0xFFF5EBD0;
 
     YantraView orb;
     SiriYundaFigure figure;
@@ -112,6 +112,7 @@ public class MainActivity extends Activity {
     /** v0.1.27 Part 7 startup check: once per process, after unlock, say if the one-time ADB grant is missing. */
     private boolean adbChecked;
     private void afterUnlock() {
+        HydrationRunner.start(this, null);   // 0.1.29 Part 8: first-run hydration (broker, control plane, offline speech model check)
         if (adbChecked || notice == null) return;
         adbChecked = true;
         if (!DeviceAccessActivity.granted(this)) notice.setText("Device control needs a one-time ADB grant (WRITE_SECURE_SETTINGS). Settings > Device control shows the exact lines.");
@@ -1054,7 +1055,7 @@ public class MainActivity extends Activity {
         brainPill.setText(!known ? "● Checking Sev's brain…" : up ? "● Sev's brain: connected" : "○ Sev's brain: not running · tap to open Termux");
         brainPill.setTextColor(!known ? th.meta : up ? 0xFF8BE0A4 : 0xFFFFB36B);
         brainPill.setContentDescription(!known ? "Checking Sev's brain" : up ? "Sev's brain is connected. Tap to check again." : "Sev's brain is not running. Tap to open Termux and copy the start command.");
-        brainPill.setBackground(AppleStyle.trim(getResources().getDisplayMetrics().density, AppleTokens.R_PILL, th.night ? 0xCC0A0F24 : 0xE60A1220, true));
+        brainPill.setBackground(AppleStyle.trim(getResources().getDisplayMetrics().density, AppleTokens.R_PILL, th.night ? 0xCC151112 : 0xE6151112, true)   /* 0.1.29 warm obsidian, zero navy */);
     }
 
     // ---------------- v0.1.11: screenshots and pictures for Sev to read (words only, read on this tablet) ----------------

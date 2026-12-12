@@ -365,7 +365,7 @@ public class LibraryActivity extends Activity {
             TextView t = new TextView(this);
             long tm = 0; try { tm = Long.parseLong(m[2]); } catch (Exception ignored) {}
             t.setText((me ? "You" : "Sevz") + (tm > 0 ? "  ·  " + f.format(new Date(tm)) : "") + "\n" + m[1]);
-            t.setTextSize(15); t.setTextColor(me ? Color.parseColor("#B8F0FF") : Color.parseColor("#F4E4C1"));
+            t.setTextSize(15); t.setTextColor(me ? Color.parseColor("#F3D27A") : Color.parseColor("#F4E4C1"));
             t.setPadding(0, kit.dpI(8), 0, kit.dpI(8));
             l.addView(t);
         }

@@ -41,6 +41,10 @@ jobs:
         run: sh tests/r027/run.sh
       - name: Unit tests (0.1.28 lock card width + keypad math, zero-blue lock fills, night soft-light-peach bottom)
         run: sh tests/r028/run.sh
+      - name: Unit tests (0.1.29 offline ASR spoken delete, OAuth PKCE, cert pinning, universal memory, hydration, self-update, ADB one-shot, zero blue)
+        run: sh tests/r029/run.sh
+      - name: Offline speech model (Vosk small en-us 0.15, pinned SHA-256, per-file manifest)
+        run: sh scripts/fetch-asr-model.sh
       - name: Signing key from secrets
         env:
           KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
@@ -61,6 +65,11 @@ jobs:
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           VN=$($AAPT dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
           $AAPT dump badging "$APK" | grep -E "^package|native-code" || true
+          # 0.1.29: the offline speech engine + model must really be inside the APK
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libvosk|libjnidispatch)\.so|assets/asr/" || true
+          for f in lib/arm64-v8a/libvosk.so lib/arm64-v8a/libjnidispatch.so assets/asr/MANIFEST.sha256 assets/asr/vosk-model-small-en-us-0.15/am/final.mdl assets/asr/vosk-model-small-en-us-0.15/graph/HCLr.fst; do
+            unzip -l "$APK" "$f" > /dev/null || { echo "::error::$f missing from APK"; exit 1; }
+          done
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           $SIGNER verify --print-certs "$APK" | grep -i sha-256 || true
           OUT="${APP_LABEL}-v${VN}-${GITHUB_RUN_NUMBER}.apk"

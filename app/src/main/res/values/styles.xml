@@ -3,7 +3,7 @@
     <style name="SevzTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorPrimary">#D4AF37</item>
         <item name="android:colorPrimaryDark">#040608</item>
-        <item name="android:colorAccent">#B8F0FF</item>
+        <item name="android:colorAccent">#F3D27A</item>
         <item name="android:windowBackground">#040608</item>
         <item name="android:statusBarColor">#040608</item>
         <item name="android:navigationBarColor">#020305</item>

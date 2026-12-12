@@ -330,8 +330,10 @@ public class SettingsActivity extends Activity {
         LinearLayout suite = kit.section("Suite & device", "◆");
         kit.action(suite, "Command Center (live)", "SourceBots on 127.0.0.1:" + CommandCenterClient.SOURCEBOTS_PORT + ", Great Source AI and worker bots: status, transcripts, prompts, confirmed delete.", null, () -> Fx.start(this, new Intent(this, BotsHubActivity.class)));
         kit.action(suite, "Live voice", "Word-by-word transcript, 700 / 1200 ms turn timing, 200 ms barge-in. Offline speech only.", null, () -> Fx.start(this, new Intent(this, LiveVoiceActivity.class)));
-        kit.action(suite, "Smart home & connectors", "Google Home and Google Drive link status. Nothing is faked when they aren't linked.", null, () -> Fx.start(this, new Intent(this, ConnectorsActivity.class)));
+        kit.action(suite, "Smart home & connectors", "Google Home (Device Access) and Google Drive with real Google sign-in. Shows Not linked until you sign in.", null, () -> Fx.start(this, new Intent(this, ConnectorsActivity.class)));
         kit.action(suite, "Device control", (DeviceAccessActivity.granted(this) ? "Secure settings granted. " : "Needs the one-time ADB grant. ") + "Live readback of system settings.", null, () -> Fx.start(this, new Intent(this, DeviceAccessActivity.class)));
+        kit.action(suite, "Offline voice & first-run setup", "State: " + HydrationRunner.state() + ". Unpacks and SHA-256-checks the bundled offline speech model (" + AsrPhrases.MODEL_ID + ").", null, () -> HydrationRunner.start(this, (st, d) -> Ui.toast(this, d)));
+        kit.action(suite, "Check for Sevz update", "This is " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + "). Checks GitHub, verifies SHA-256 and the Sevz signing key, then Android asks you to confirm the install.", null, () -> SelfUpdateRunner.checkAndInstall(this));
         kit.action(suite, "Lock now", "Ends this session. 0110 is asked again before anything else, and every suite token is revoked.", null, () -> { EcosystemAuthBroker.lockAndRevoke(); finish(); });
 
         // ---------------- Command Center ----------------

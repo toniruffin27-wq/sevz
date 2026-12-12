@@ -5,19 +5,37 @@ import java.security.SecureRandom;
 import java.util.*;
 
 /**
- * Streamline auth broker (0.1.26). One process-lifetime unlock mints scoped trust tokens for
- * SEVZ, Great Source AI and SourceBots. Callers are accepted only when their signing-certificate
- * SHA-256 matches the shared release key (the manifest also declares a signature-level permission,
- * com.sourceai.permission.ECOSYSTEM_AUTH). Tokens die with the session (manual lock / process death).
- * Routine scopes never re-prompt; destructive or external-send scopes need exactly one confirmation.
+ * Streamline auth broker (0.1.26; 0.1.29 cryptographic pinning). One process-lifetime unlock mints scoped
+ * trust tokens for SEVZ, Great Source AI and SourceBots. 0.1.29: every caller is checked against an exact
+ * package -> signing-certificate SHA-256 pin list (no other package or certificate is ever accepted):
+ *   com.sourceai.sevz / com.unfiltered.chat (Sevz, Great Source AI) -> 74e8ddb4...0683 (shared suite key)
+ *   com.sourcebots.app (SourceBots)                                  -> f449f737...cc18 (its own key)
+ * That ends the SourceBots signing-key mismatch without re-signing or uninstalling SourceBots.
+ * Tokens die with the session (manual lock / process death). Routine scopes never re-prompt;
+ * destructive or external-send scopes need exactly one confirmation.
  */
 public final class EcosystemAuthBroker {
-    public static final Set<String> PACKAGES = new HashSet<>(Arrays.asList(
-            "com.sourceai.sevz", "com.sourceai.greatsource", "com.sourceai.sourcebots",
-            // 0.1.27: the installed package names of Great Source AI and SourceBots on the Tab S11
-            "com.unfiltered.chat", "com.sourcebots.app"));
+    /** 0.1.29 exact signing-certificate pins (SHA-256 of the DER certificate). */
+    public static final String CERT_SEVZ_GSAI = "74e8ddb446ff9d8b98a80f271e848c950239ab4e4ff109f4c514355d0ea60683";
+    public static final String CERT_SOURCEBOTS = "f449f737e0f64ec420e78c5b722640538e6855b3f8656b5958669f987cefcc18";
+    public static final Map<String, String> PINNED;
+    static {
+        Map<String, String> m = new HashMap<>();
+        m.put("com.sourceai.sevz", CERT_SEVZ_GSAI);       // Sevz itself
+        m.put("com.unfiltered.chat", CERT_SEVZ_GSAI);     // Great Source AI (installed package on the Tab S11)
+        m.put("com.sourcebots.app", CERT_SOURCEBOTS);     // SourceBots v0.8.x (separate key)
+        PINNED = Collections.unmodifiableMap(m);
+    }
+    /** Packages that may call the broker at all (exactly the pinned ones). */
+    public static final Set<String> PACKAGES = Collections.unmodifiableSet(new HashSet<>(PINNED.keySet()));
+    /** True only for an exact pinned package + certificate pair. */
+    public static boolean pinned(String pkg, String certSha256Hex) {
+        if (pkg == null || certSha256Hex == null) return false;
+        String want = PINNED.get(pkg);
+        return want != null && want.equals(certSha256Hex.toLowerCase(Locale.ROOT));
+    }
     public static final Set<String> ROUTINE = new HashSet<>(Arrays.asList(
-            "bots:read", "bots:invoke", "chat:stream", "memory:read", "files:read", "smart_home:read", "status:read", "transcripts:read"));
+            "bots:read", "bots:invoke", "chat:stream", "memory:read", "memory:append", "files:read", "smart_home:read", "status:read", "transcripts:read"));
     public static final Set<String> CONFIRM_ONCE = new HashSet<>(Arrays.asList(
             "bots:create", "bots:delete", "memory:write", "files:write", "smart_home:act", "send:external", "data:delete", "money:act"));
 
@@ -25,19 +43,20 @@ public final class EcosystemAuthBroker {
         public final String value, pkg; public final Set<String> scopes; final long gen;
         Token(String v, String p, Set<String> s, long g) { value = v; pkg = p; scopes = Collections.unmodifiableSet(s); gen = g; }
     }
-    private final Set<String> trustedCertSha256;
+
     private final Map<String, Token> tokens = new HashMap<>();
     private final Set<String> confirmed = new HashSet<>();
     private final SecureRandom rnd = new SecureRandom();
 
-    public EcosystemAuthBroker(Set<String> trustedCertSha256Hex) { this.trustedCertSha256 = new HashSet<>(); for (String h : trustedCertSha256Hex) this.trustedCertSha256.add(h.toLowerCase(Locale.ROOT)); }
+    /** 0.1.29: the argument is ignored for trust decisions (kept for source compatibility); only {@link #PINNED} counts. */
+    public EcosystemAuthBroker(Set<String> ignoredOwnCerts) {}
 
     public static String sha256Hex(byte[] b) {
         try { byte[] d = MessageDigest.getInstance("SHA-256").digest(b); StringBuilder s = new StringBuilder(); for (byte x : d) s.append(String.format("%02x", x)); return s.toString(); }
         catch (Exception e) { throw new IllegalStateException(e); }
     }
     public boolean callerTrusted(String pkg, byte[] signingCert) {
-        return pkg != null && signingCert != null && PACKAGES.contains(pkg) && trustedCertSha256.contains(sha256Hex(signingCert));
+        return signingCert != null && pinned(pkg, sha256Hex(signingCert));
     }
     /** Returns null when locked, untrusted, or a scope is unknown. */
     public synchronized Token issue(String pkg, byte[] signingCert, Collection<String> scopes) {
@@ -64,6 +83,7 @@ public final class EcosystemAuthBroker {
     // 0.1.27: one broker per process, shared by the bound AuthBrokerService and the Lock button.
     private static EcosystemAuthBroker shared;
     public static synchronized EcosystemAuthBroker shared(Set<String> trustedCertSha256Hex) { if (shared == null) shared = new EcosystemAuthBroker(trustedCertSha256Hex); return shared; }
+    public static EcosystemAuthBroker shared() { return shared(Collections.<String>emptySet()); }
     public static synchronized EcosystemAuthBroker sharedOrNull() { return shared; }
     /** Manual Lock: ends the session and kills every token at once. */
     public static synchronized void lockAndRevoke() { ProcessSession.lockManual(); if (shared != null) shared.revokeAll(); }

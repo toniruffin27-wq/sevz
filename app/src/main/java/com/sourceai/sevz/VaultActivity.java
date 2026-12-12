@@ -83,7 +83,7 @@ public class VaultActivity extends Activity {
         boolean bio = "biometric".equals(S.p().getString("vaultUnlock", "code"));
         Ui.btn(this, l, (bio ? "○" : "●") + " Approval code (default: one code for everything)", MainActivity.GOLD, v -> { S.p().edit().putString("vaultUnlock", "code").apply(); build(); });
         if (Build.VERSION.SDK_INT >= 28) Ui.btn(this, l, (bio ? "●" : "○") + " Fingerprint / screen lock", MainActivity.GOLD, v -> { S.p().edit().putString("vaultUnlock", "biometric").apply(); build(); });
-        Ui.btn(this, l, "Lock now", 0xFF3FE0FF, v -> { Vault.lock(); finish(); });
+        Ui.btn(this, l, "Lock now", 0xFFF5C6AA, v -> { Vault.lock(); finish(); });
     }
 
     private void add() {

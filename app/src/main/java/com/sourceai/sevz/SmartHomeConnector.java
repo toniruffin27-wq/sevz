@@ -29,7 +29,7 @@ public final class SmartHomeConnector {
     private final Platform p;
     public SmartHomeConnector(Platform p) { this.p = p; }
 
-    public static final String NOT_LINKED = "Google Home isn't linked yet, so I haven't touched any device. To link it: open SEVZ > Command Center > Smart home > Link Google Home, sign in with the Google account that owns your home, and allow device control.";
+    public static final String NOT_LINKED = "Google Home isn't linked yet, so I haven't touched any device. To link it: open Sevz > Smart Home & Connectors, paste your Google Cloud OAuth Client ID and Device Access (SDM) Project ID once, then tap Sign in with Google.";
 
     public List<String> searchTools(String query) {
         List<String> out = new ArrayList<>();

@@ -52,7 +52,7 @@ public class Backdrop extends Drawable {
             float size = (rnd.nextFloat() < 0.9f ? 0.5f + rnd.nextFloat() * 0.7f : 1.2f + rnd.nextFloat()) * density;
             if (t.night && rnd.nextFloat() < 0.04f) {   // a few brighter stars with a soft glow
                 Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
-                g.setShader(new RadialGradient(x, y, size * 5f, 0x55FFFFFF & 0x55FFFFFF | 0x00DDE6FF, 0x00000000, Shader.TileMode.CLAMP));
+                g.setShader(new RadialGradient(x, y, size * 5f, 0x55FFFFFF & 0x55FFFFFF | 0x00FFF2E6, 0x00000000, Shader.TileMode.CLAMP));
                 c.drawCircle(x, y, size * 5f, g);
             }
             int alpha = t.night ? 60 + rnd.nextInt(196) : 50 + rnd.nextInt(150);

@@ -325,7 +325,7 @@ final class Kit {
         q.setHint("Search settings"); q.setSingleLine(true); q.setTextSize(16);
         q.setTextColor(th.night ? Color.parseColor("#F3E2B3") : Color.parseColor("#2A1A04"));
         q.setHintTextColor(th.night ? Color.parseColor("#B0B0B0") : Color.parseColor("#4A3A22"));
-        q.setBackground(rounded(th.night ? Color.parseColor("#CC0A0F24") : Color.parseColor("#FFFFFDF8"), Color.parseColor("#D4AF37"), 24));
+        q.setBackground(rounded(th.night ? Color.parseColor("#CC151112") : Color.parseColor("#FFFFFDF8"), Color.parseColor("#D4AF37"), 24));
         q.setPadding(dpI(18), dpI(12), dpI(18), dpI(12));
         q.setContentDescription("Search settings");
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(dpI(4), dpI(4), dpI(4), dpI(6));

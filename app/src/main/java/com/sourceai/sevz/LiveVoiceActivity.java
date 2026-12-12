@@ -26,6 +26,9 @@ import android.widget.TextView;
  * hardware AcousticEchoCanceler / NoiseSuppressor when the tablet has them), the VoiceTurnController VAD
  * (700 ms pause keeps the turn open, 1200 ms silence ends it), 200 ms barge-in that stops speech at once,
  * and word-by-word partials from the offline (non-Google) ASR hook when its model is installed.
+ * 0.1.29: the offline engine is real (Vosk, libvosk.so arm64-v8a + bundled SHA-256-verified English model), so
+ * live partial and final words appear with no network. Voice-first: saying "status" / "check again" speaks
+ * the device-control readback; every committed turn is saved to the shared universal memory (source: Sevz).
  */
 public class LiveVoiceActivity extends Activity {
     @Override public void finish() { super.finish(); Fx.closed(this); }
@@ -59,16 +62,24 @@ public class LiveVoiceActivity extends Activity {
         });
         vtc = new VoiceTurnController(asr, new VoiceTurnController.Sink() {
             public void livePartial(String t) { runOnUiThread(() -> transcript.setText(t)); }
-            public void turnCommitted(String t) { runOnUiThread(() -> { transcript.setText(t); add("Turn: " + t); }); }
+            public void turnCommitted(String t) { runOnUiThread(() -> { transcript.setText(t); add("Turn: " + t); onTurn(t); }); }
             public void stopSpeakingNow() { tts.stop(); long ms = SystemClock.elapsedRealtime() - speakStart; runOnUiThread(() -> add("Barge-in: speech stopped (you spoke over it for " + vtc.bargeInMs + " ms; " + ms + " ms after it began).")); }
             public void cancelReplyStream() { runOnUiThread(() -> add("Reply stream cancelled.")); }
             public void status(String s) { runOnUiThread(() -> vad.setText(s)); }
         });
         build();
+        new Thread(() -> { boolean ok = OfflineAsr.load(getApplicationContext()); runOnUiThread(() -> { if (engine != null) engine.setText(asr.status()); if (ok && !running && transcript != null) transcript.setText("Start the mic and speak…"); if (ok && running) { stopMic(); startMic(); } }); }, "sevz-asr-load").start();
+    }
+    /** Voice-first commands + shared memory. */
+    private void onTurn(String t) {
+        new Thread(() -> UniversalMemoryStore.get(getApplicationContext()).append(AdbBootstrap.PKG, "kate", t), "sevz-mem").start();
+        String cmd = AsrPhrases.command(t);
+        if ("STATUS".equals(cmd) || "RECHECK".equals(cmd)) { String s = DeviceAccessActivity.spokenStatus(this); add("Status: " + s); tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, "status"); }
+        else if ("CONFIRM_DELETE".equals(cmd)) { String s = "Open Command Center and tap Delete on the bot first; I only accept yes, delete it while a deletion is waiting for your answer."; add(s); tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, "nodelete"); }
     }
     @Override protected void onResume() { super.onResume(); LockOverlay.guard(this, null); }
     @Override protected void onPause() { super.onPause(); stopMic(); }
-    @Override protected void onDestroy() { stopMic(); if (tts != null) tts.shutdown(); super.onDestroy(); }
+    @Override protected void onDestroy() { stopMic(); if (asr != null) asr.close(); if (tts != null) tts.shutdown(); super.onDestroy(); }
 
     private void add(String s) { String cur = log.getText().toString(); log.setText(s + (cur.isEmpty() ? "" : "\n" + cur)); }
 
@@ -79,7 +90,7 @@ public class LiveVoiceActivity extends Activity {
         LuxuryUi.small(this, st, "Google speech recognition is never used. Echo cancelling: " + (AcousticEchoCanceler.isAvailable() ? "hardware AEC available" : "no hardware AEC on this device") + ".");
 
         LinearLayout live = LuxuryUi.card(this, body, "Live transcript");
-        transcript = LuxuryUi.text(this, live, vtc.setupCheck() == null ? "Start the mic and speak…" : "Words appear here once the offline model is installed.", 24, 0xFFFFF2B2);
+        transcript = LuxuryUi.text(this, live, vtc.setupCheck() == null ? "Start the mic and speak…" : "Loading the offline speech model…", 24, 0xFFFFF2B2);
         transcript.setTypeface(AppleStyle.light()); transcript.setTag(R.id.sevz_apple, Boolean.TRUE);
         level = new Level(this);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, LuxuryUi.px(this, 10)); lp.topMargin = LuxuryUi.px(this, 12); live.addView(level, lp);
@@ -93,6 +104,7 @@ public class LiveVoiceActivity extends Activity {
             tts.speak("This is a long test sentence so you can talk over me. As soon as you speak for a fifth of a second I stop talking and cancel the reply, exactly like a real conversation.", TextToSpeech.QUEUE_FLUSH, null, "bargein");
             add("Speaking now - talk over it to test barge-in.");
         });
+        LuxuryUi.small(this, live, "Say \"status\" for a spoken device-control readback. Bot deletion is confirmed by saying \"yes, delete it\" in Command Center.");
         LinearLayout tl = LuxuryUi.card(this, body, "Turn log");
         LuxuryUi.small(this, tl, "Pauses up to " + vtc.pauseToleranceMs + " ms keep your turn open; " + vtc.endOfTurnMs + " ms of silence ends it; " + vtc.bargeInMs + " ms of speech over Sevz stops her.");
         log = LuxuryUi.body(this, tl, "");

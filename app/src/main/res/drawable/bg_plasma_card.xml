@@ -10,7 +10,7 @@
     <item android:left="1.5dp" android:top="1.5dp" android:right="1.5dp" android:bottom="1.5dp">
         <shape android:shape="rectangle">
             <corners android:radius="18.5dp" />
-            <solid android:color="#FF0A0F24" />
+            <solid android:color="#FF151112" />
         </shape>
     </item>
 </layer-list>

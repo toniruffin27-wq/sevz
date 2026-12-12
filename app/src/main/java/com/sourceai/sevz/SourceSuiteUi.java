@@ -33,10 +33,10 @@ public final class SourceSuiteUi {
     public static final float[] DAY_POS = {0f, 0.35f, 0.72f, 1f};
     public static final int[] NIGHT_SKY = {0xFF000000, 0xFF050507, 0xFF000000};
     public static final float[] NIGHT_POS = {0f, 0.55f, 1f};
-    public static final int GOLD = 0xFFD4AF37, GOLD_LIGHT = 0xFFF3D27A, GOLD_DEEP = 0xFF9A741E, CREAM = 0xFFFFFDF8, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF0A0F24, CHARCOAL = 0xFF1C1C20;
+    public static final int GOLD = 0xFFD4AF37, GOLD_LIGHT = 0xFFF3D27A, GOLD_DEEP = 0xFF9A741E, CREAM = 0xFFFFFDF8, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF151112 /* 0.1.29: warm obsidian (name kept for callers; zero navy) */, CHARCOAL = 0xFF1C1C20;
 
     /** Orb colour cycle: pink, purple, then the exact suite background colours. */
-    public static final int[] ORB_CYCLE = {0xFFFF6EC7, 0xFF9B4DFF, 0xFF7EC8F0, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4, 0xFFC86BFF};
+    public static final int[] ORB_CYCLE = {0xFFFF6EC7, 0xFF9B4DFF, 0xFFF9D5E5, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4, 0xFFC86BFF};
 
     private static LinearGradient wp; private static int wpW, wpH; private static boolean wpNight;
     public static void drawWallpaper(Canvas c, int w, int h, boolean night, Paint p) {

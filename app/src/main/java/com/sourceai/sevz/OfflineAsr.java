@@ -5,30 +5,67 @@ import android.content.Context;
 import java.io.File;
 
 /**
- * 0.1.27 offline (non-Google) ASR hook for {@link VoiceTurnController}. Looks for a sherpa-onnx streaming
- * Zipformer model in files/asr/ and for the sherpa-onnx engine classes. This build does not bundle the
- * engine, so modelInstalled() stays false and the live screen says exactly that; no words are invented and
- * Google speech recognition is never used as a fallback.
+ * 0.1.29 real offline speech recognition for {@link VoiceTurnController}: Vosk (Kaldi) with libvosk.so for
+ * arm64-v8a and the bundled vosk-model-small-en-us-0.15, extracted from the APK and SHA-256 verified by
+ * {@link HydrationManager}. 16 kHz mono PCM in, live partial + final words out. Works with no network;
+ * Google speech recognition is never used and never a fallback.
  */
 final class OfflineAsr implements VoiceTurnController.Asr {
-    static final String ID = "sherpa-onnx-streaming-zipformer-en";
-    static final String[] FILES = {"encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"};
+    static final String ID = "vosk-offline-en-us";
+    private static volatile org.vosk.Model model;
+    private static volatile String loadError;
+    private org.vosk.Recognizer rec;
+    private final StringBuilder committed = new StringBuilder();
     private final File dir;
-    OfflineAsr(Context c) { dir = new File(c.getFilesDir(), "asr/" + ID); }
 
-    static boolean engineBundled() { try { Class.forName("com.k2fsa.sherpa.onnx.OnlineRecognizer"); return true; } catch (Throwable t) { return false; } }
-    boolean modelFilesPresent() { for (String f : FILES) if (!new File(dir, f).isFile()) return false; return true; }
+    OfflineAsr(Context c) { dir = HydrationManager.modelDir(c.getFilesDir()); }
+
+    static boolean engineBundled() { try { Class.forName("org.vosk.Recognizer"); return true; } catch (Throwable t) { return false; } }
     File modelDir() { return dir; }
+    boolean modelFilesPresent() { for (String f : AsrPhrases.REQUIRED) if (!new File(dir, f).isFile()) return false; return true; }
+
+    /** Loads the shared model once per process (a few seconds; call off the UI thread). Hydrates first if needed. */
+    static synchronized boolean load(Context c) {
+        if (model != null) return true;
+        try {
+            File d = HydrationManager.modelDir(c.getFilesDir());
+            if (!HydrationManager.stamp(c.getFilesDir()).isFile()) HydrationRunner.runBlocking(c.getApplicationContext());
+            if (!HydrationManager.stamp(c.getFilesDir()).isFile()) { loadError = "The offline speech model hasn't been unpacked and verified yet."; return false; }
+            org.vosk.LibVosk.setLogLevel(org.vosk.LogLevel.WARNINGS);
+            model = new org.vosk.Model(d.getAbsolutePath());
+            loadError = null; return true;
+        } catch (Throwable t) { loadError = "Offline speech engine couldn't start: " + t.getMessage(); return false; }
+    }
+    static boolean loaded() { return model != null; }
+
+    private synchronized org.vosk.Recognizer rec() throws java.io.IOException { if (rec == null && model != null) rec = new org.vosk.Recognizer(model, AsrPhrases.SAMPLE_RATE); return rec; }
 
     @Override public String id() { return ID; }
-    @Override public boolean modelInstalled() { return engineBundled() && modelFilesPresent(); }
-    @Override public String partial(short[] pcm) { return null; }
-    @Override public String finish() { return null; }
-    @Override public void reset() {}
+    @Override public boolean modelInstalled() { return engineBundled() && model != null; }
+    /** Feeds one PCM frame; returns all words of the current turn so far (finished segments + live partial). */
+    @Override public synchronized String partial(short[] pcm) {
+        try {
+            org.vosk.Recognizer r = rec(); if (r == null) return null;
+            if (r.acceptWaveForm(pcm, pcm.length)) { String t = AsrPhrases.field(r.getResult(), "text"); if (t != null && !t.isEmpty()) { if (committed.length() > 0) committed.append(' '); committed.append(t); } return committed.toString(); }
+            String p = AsrPhrases.field(r.getPartialResult(), "partial");
+            return (committed.toString() + (p == null || p.isEmpty() ? "" : (committed.length() > 0 ? " " : "") + p)).trim();
+        } catch (Throwable t) { return null; }
+    }
+    @Override public synchronized String finish() {
+        try {
+            org.vosk.Recognizer r = rec(); if (r == null) return committed.toString();
+            String t = AsrPhrases.field(r.getFinalResult(), "text");
+            if (t != null && !t.isEmpty()) { if (committed.length() > 0) committed.append(' '); committed.append(t); }
+            return committed.toString().trim();
+        } catch (Throwable t) { return committed.toString().trim(); }
+    }
+    @Override public synchronized void reset() { committed.setLength(0); try { if (rec != null) rec.reset(); } catch (Throwable ignored) {} }
+    synchronized void close() { try { if (rec != null) rec.close(); } catch (Throwable ignored) {} rec = null; }
 
     String status() {
-        if (!engineBundled()) return "Offline speech engine (sherpa-onnx) isn't bundled in this build yet, so words can't be transcribed on the tablet. Listening, pause / end-of-turn detection and barge-in below are live.";
-        if (!modelFilesPresent()) return "Offline speech model isn't downloaded yet. Put " + String.join(", ", FILES) + " in " + dir.getAbsolutePath() + ".";
-        return "Offline speech model ready (" + ID + ").";
+        if (!engineBundled()) return "Offline speech engine is missing from this build.";
+        if (model != null) return "Offline speech ready: " + AsrPhrases.ENGINE + ", model " + AsrPhrases.MODEL_ID + " (SHA-256 verified, works with no internet).";
+        if (loadError != null) return loadError;
+        return "Loading the offline speech model (" + AsrPhrases.MODEL_ID + ")…";
     }
 }

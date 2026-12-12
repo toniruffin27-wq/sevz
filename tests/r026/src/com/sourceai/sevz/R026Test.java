@@ -24,14 +24,15 @@ public class R026Test {
         ProcessSession.clock = System::currentTimeMillis;
 
         // ---- auth broker
-        byte[] cert = "shared-release-cert".getBytes("UTF-8"), evil = "other".getBytes("UTF-8");
+        // 0.1.29: exact cert pinning -> use the real public certificates (tests/r029/fixtures) instead of made-up bytes
+        byte[] cert = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(root, "tests/r029/fixtures/sourcebots-cert.der")), gsaiCert = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(root, "tests/r029/fixtures/sevz-gsai-cert.der")), evil = "other".getBytes("UTF-8");
         EcosystemAuthBroker b = new EcosystemAuthBroker(Collections.singleton(EcosystemAuthBroker.sha256Hex(cert)));
-        ok(b.issue("com.sourceai.sourcebots", cert, Arrays.asList("bots:read")) == null, "locked session issues no token");
+        ok(b.issue("com.sourcebots.app", cert, Arrays.asList("bots:read")) == null, "locked session issues no token");
         ProcessSession.unlock(true);
         ok(b.issue("com.evil.app", cert, Arrays.asList("bots:read")) == null, "unknown package refused");
-        ok(b.issue("com.sourceai.sourcebots", evil, Arrays.asList("bots:read")) == null, "wrong signing cert refused");
-        ok(b.issue("com.sourceai.sourcebots", cert, Arrays.asList("root:all")) == null, "unknown scope refused");
-        EcosystemAuthBroker.Token t = b.issue("com.sourceai.sourcebots", cert, Arrays.asList("bots:read", "bots:invoke", "send:external"));
+        ok(b.issue("com.sourcebots.app", evil, Arrays.asList("bots:read")) == null, "wrong signing cert refused");
+        ok(b.issue("com.sourcebots.app", cert, Arrays.asList("root:all")) == null, "unknown scope refused");
+        EcosystemAuthBroker.Token t = b.issue("com.sourcebots.app", cert, Arrays.asList("bots:read", "bots:invoke", "send:external"));
         ok(t != null && t.value.length() == 64, "trusted caller gets token");
         for (int i = 0; i < 10; i++) ok(b.check(t.value, "bots:read", "x") == EcosystemAuthBroker.Decision.ALLOW, "routine call #" + i + " no prompt");
         ok(b.check(t.value, "memory:write", "m") == EcosystemAuthBroker.Decision.DENY, "scope not granted denied");
@@ -43,7 +44,7 @@ public class R026Test {
         ProcessSession.lockManual();
         ok(b.check(t.value, "bots:read", "x") == EcosystemAuthBroker.Decision.DENY, "manual lock kills tokens");
         ProcessSession.unlock(true);
-        EcosystemAuthBroker.Token t2 = b.issue("com.sourceai.greatsource", cert, Arrays.asList("chat:stream"));
+        EcosystemAuthBroker.Token t2 = b.issue("com.unfiltered.chat", gsaiCert, Arrays.asList("chat:stream"));
         ok(t2 != null && b.check(t2.value, "chat:stream", "s") == EcosystemAuthBroker.Decision.ALLOW, "Great Source AI token works");
         b.revokeAll(); ok(b.liveTokens() == 0, "revokeAll clears");
 
@@ -156,7 +157,7 @@ public class R026Test {
         String man = new String(Files.readAllBytes(Paths.get(root, "app/src/main/AndroidManifest.xml")), "UTF-8");
         ok(man.contains("com.sourceai.permission.ECOSYSTEM_AUTH") && man.contains("android:protectionLevel=\"signature\""), "signature-level permission declared");
         String gr = new String(Files.readAllBytes(Paths.get(root, "app/build.gradle")), "UTF-8");
-        ok(gr.contains("versionCode 42") && gr.contains("versionName '0.1.28'"), "version bumped");
+        ok(gr.contains("versionCode 43") && gr.contains("versionName '0.1.29'"), "version bumped");
 
         System.out.println("R026: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

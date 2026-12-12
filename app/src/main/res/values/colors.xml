@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Plasma chrome (static). Dark fills + luminous cyan/violet borders. Text stays cream/gold for contrast. -->
-    <color name="plasma_fill">#E60A0F24</color>
+    <color name="plasma_fill">#E6151112</color>
     <color name="plasma_fill_deep">#F004060C</color>
     <color name="plasma_stroke">#D4AF37</color>
     <color name="plasma_stroke_soft">#F3D27A</color>

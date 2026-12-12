@@ -5,3 +5,10 @@
 -keepclassmembers class * implements com.sourceai.sevz.LocalLlm$Piece { public void onPiece(byte[]); }
 # readable stack traces in Sevz's own logs
 -keepattributes SourceFile,LineNumberTable
+
+# 0.1.29 offline speech: Vosk binds libvosk.so through JNA (looked up by name at runtime)
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class org.vosk.** { *; }
+-dontwarn java.awt.**
+-dontwarn com.sun.jna.**

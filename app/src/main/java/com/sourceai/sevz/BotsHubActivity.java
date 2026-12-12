@@ -123,14 +123,31 @@ public class BotsHubActivity extends Activity {
         LuxuryUi.inRow(this, r, "Delete", false, v -> confirmDelete(b));
     }
 
-    /** Kate's deletion override: one explicit confirmation, never automatic. */
+    /** Kate's deletion override: one explicit confirmation, never automatic. 0.1.29: tap "Yes, delete it" OR say it
+     *  (offline Vosk listens only while this dialog is open; the spoken phrase presses that same button). */
+    private final SpokenConfirm spoken = new SpokenConfirm();
+    private android.speech.tts.TextToSpeech tts;
+    private void say(String s) { if (tts == null) tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> { if (st == android.speech.tts.TextToSpeech.SUCCESS) tts.speak(s, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "sevz-hub"); }); else tts.speak(s, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "sevz-hub"); }
     private void confirmDelete(CommandCenterClient.Bot b) {
-        new AlertDialog.Builder(this, R.style.SevzDialog)
+        boolean voice = SpokenConfirm.canListen(this);
+        AlertDialog dlg = new AlertDialog.Builder(this, R.style.SevzDialog)
                 .setTitle("Delete " + b.name + "?")
-                .setMessage("This removes " + b.name + " from SourceBots for good: registry entry, transcript, memory, attached files, scheduled wakes and live turns. SourceBots writes it to its deletion audit log.")
-                .setPositiveButton("Yes, delete it", (d, w) -> bg(() -> { String out = client().deleteBot(b, true); runOnUiThread(() -> { Ui.toast(this, out); loadBots(); }); }))
-                .setNegativeButton("Keep " + b.name, null).show();
+                .setMessage("This removes " + b.name + " from SourceBots for good: registry entry, transcript, memory, attached files, scheduled wakes and live turns. SourceBots writes it to its deletion audit log."
+                        + (voice ? "\n\nTap Yes, delete it - or say \"yes, delete it\" (listening offline for 20 seconds)." : "\n\nTap Yes, delete it. (Allow the microphone in Live voice to confirm by voice.)"))
+                .setPositiveButton("Yes, delete it", (d, w) -> { spoken.stop(); bg(() -> { String out = client().deleteBot(b, true); runOnUiThread(() -> { Ui.toast(this, out); say(out); loadBots(); }); }); })
+                .setNegativeButton("Keep " + b.name, (d, w) -> spoken.stop()).create();
+        dlg.setOnDismissListener(d -> spoken.stop());
+        dlg.show();
+        if (!voice) return;
+        say("Delete " + b.name + " for good? Say yes, delete it, or tap the button.");
+        spoken.start(this, 20000, new SpokenConfirm.Callback() {
+            public void confirmed() { if (dlg.isShowing()) dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); }
+            public void heard(String words) { if (dlg.isShowing()) dlg.setTitle("Delete " + b.name + "? · heard: " + words); }
+            public void stopped(String why) { if (dlg.isShowing()) dlg.setTitle("Delete " + b.name + "?"); }
+        });
     }
+    @Override protected void onPause() { super.onPause(); spoken.stop(); }
+    @Override protected void onDestroy() { spoken.stop(); if (tts != null) tts.shutdown(); super.onDestroy(); }
 
     private void showTranscript(CommandCenterClient.Bot b) {
         bg(() -> {

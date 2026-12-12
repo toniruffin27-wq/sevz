@@ -61,7 +61,7 @@ public class CommandCenterActivity extends Activity {
             JSONObject j = jobs.optJSONObject(i);
             Ui.note(this, l, "• " + j.optString("name") + "  —  trigger: \"" + j.optString("trigger") + "\"\n   " + j.optString("steps"));
             LinearLayout row = new LinearLayout(this);
-            row.addView(Ui.btn(this, null, "Run", 0xFF3FE0FF, v -> runJob(j)), new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(Ui.btn(this, null, "Run", 0xFFF5C6AA, v -> runJob(j)), new LinearLayout.LayoutParams(0, -2, 1));
             row.addView(Ui.btn(this, null, "Edit", MainActivity.GOLD, v -> editJob(idx)), new LinearLayout.LayoutParams(0, -2, 1));
             row.addView(Ui.btn(this, null, "Remove", MainActivity.PINK, v -> dlg().setTitle("Remove job '" + j.optString("name") + "'?")
                     .setPositiveButton("Remove", (d, w) -> { JSONArray a = CC.jobs(); a.remove(idx); CC.saveJobs(a); build(); }).setNegativeButton("Cancel", null).show()), new LinearLayout.LayoutParams(0, -2, 1));
@@ -118,8 +118,8 @@ public class CommandCenterActivity extends Activity {
         MainActivity m = MainActivity.inst;
         if (m != null) {
             Ui.note(this, l, "Google voice in use now: " + m.speaker().chosenVoiceName());
-            Ui.btn(this, l, "All voices on this phone…", 0xFF3FE0FF, v -> pickVoice(m));
-            Ui.btn(this, l, "Preview", 0xFF3FE0FF, v -> m.speaker().speak("Good evening, Kate. Everything is in order, and I'm right here when you need me."));
+            Ui.btn(this, l, "All voices on this phone…", 0xFFF5C6AA, v -> pickVoice(m));
+            Ui.btn(this, l, "Preview", 0xFFF5C6AA, v -> m.speaker().speak("Good evening, Kate. Everything is in order, and I'm right here when you need me."));
         }
 
     }
