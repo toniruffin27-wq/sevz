@@ -162,12 +162,12 @@ public class R024Test {
         String ui = src(root, app + "SourceSuiteUi.java");
         int[] day = hexes(ui, "DAY_SKY"), night = hexes(ui, "NIGHT_SKY");
         ok(Arrays.equals(day, new int[]{0xFDFBFF, 0xF9D5E5, 0xDFC5F5, 0xF7ECFA}), "day = pearl-white, blush rose-pink, orchid lavender, warm pearl");
-        ok(Arrays.equals(night, new int[]{0x0D0A14, 0x211233, 0x2E1428, 0x120C1A}), "night = obsidian, amethyst, plum-rose, obsidian");
+        ok(Arrays.equals(night, new int[]{0x000000, 0x050507, 0x000000}), "night = pure black");
         for (int c : concat(day, night)) ok(!blue(c), "not blue: " + Integer.toHexString(c));
         String cel = src(root, app + "CelestialView.java");
         ok(!cel.contains("Color.rgb(30, 92, 178)") && cel.contains("} else if (false) {"), "old blue sky gradient no longer painted over the wallpaper");
         for (int c : new int[]{0xFF0000FF, 0xFF1E5CB2, 0xFF0A1220, 0xFF7EC8F0}) ok(blue(c), "blue detector sanity " + Integer.toHexString(c));
-        for (int c : new int[]{0xFFFDFBFF, 0xFFF9D5E5, 0xFFDFC5F5, 0xFFF7ECFA, 0xFF0D0A14, 0xFF211233, 0xFF2E1428, 0xFF120C1A}) ok(!blue(c), "palette colour is not blue " + Integer.toHexString(c));
+        for (int c : new int[]{0xFFFDFBFF, 0xFFF9D5E5, 0xFFDFC5F5, 0xFFF7ECFA, 0xFF000000, 0xFF050507}) ok(!blue(c), "palette colour is not blue " + Integer.toHexString(c));
         ok(!src(root, app + "Kit.java").contains("#7EC8F0") && !ui.contains("DAY_SKY = {0xFF7EC8F0"), "no sky blue status bar / wallpaper");
         String th = src(root, app + "Theme.java");
         ok(!th.contains("baseTop = c(\"#0A1220\")") && !th.contains("baseTop = c(\"#0B1A40\")"), "no navy base colours");
@@ -281,7 +281,7 @@ public class R024Test {
     static boolean blue(int c) {
         float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
         float mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b)), d = mx - mn;
-        if (mx == 0 || d / mx < 0.15f) return false;
+        if (mx < 0.08f || d / mx < 0.15f) return false;   // near-black (#050507) and greys are not a hue
         float h = mx == r ? 60f * (((g - b) / d) % 6f) : mx == g ? 60f * ((b - r) / d + 2f) : 60f * ((r - g) / d + 4f);
         if (h < 0) h += 360f;
         return h >= 185f && h <= 255f;

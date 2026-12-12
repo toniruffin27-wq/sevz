@@ -34,6 +34,9 @@ public class CelestialView extends View {
     private boolean animating = true, attachedVisible = true;
     private final long t0 = SystemClock.uptimeMillis();
 
+    /** v0.1.25 metallic gold inks for the sacred geometry (RGB): bright #FFD87A, mid #E6BE68, deep #C89B3C. */
+    static final int GOLD_BRIGHT = 0xFFD87A, GOLD_MID = 0xE6BE68, GOLD_DEEP = 0xC89B3C;
+    static final float SHAPE_ALPHA_NIGHT = 0.62f, SHAPE_ALPHA_DAY = 0.78f, SHAPE_STROKE_DP = 1.0f;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -65,16 +68,16 @@ public class CelestialView extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         geo = S.p().getBoolean("geoShapes", true);
         room = S.p().getBoolean("roomBg", false);
-        int ink = night ? 0xE6CC7A : 0xFFFFFF;
-        float a = night ? 0.20f : 0.30f, sw = 0.6f;
-        flower = new Sacred.Art(Sacred.Kind.FLOWER_OF_LIFE, a, Sacred.Place.CENTER, 1f, dens, sw, ink);
-        metatron = new Sacred.Art(Sacred.Kind.METATRON, a, Sacred.Place.CENTER, 1f, dens, sw, ink);
-        hexagram = new Sacred.Art(Sacred.Kind.HEXAGRAM, a, Sacred.Place.CENTER, 1f, dens, sw, ink);
-        seed = new Sacred.Art(Sacred.Kind.SEED_OF_LIFE, a, Sacred.Place.CENTER, 1f, dens, sw, ink);
-        hexSmall = new Sacred.Art(Sacred.Kind.HEXAGRAM, a, Sacred.Place.CENTER, 1f, dens, sw, ink);
+        // v0.1.25 (Kate): every sacred-geometry shape in luminous metallic gold, in Day and Night; they keep rotating (see drawGeometry).
+        float a = night ? SHAPE_ALPHA_NIGHT : SHAPE_ALPHA_DAY, sw = SHAPE_STROKE_DP;
+        flower = new Sacred.Art(Sacred.Kind.FLOWER_OF_LIFE, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
+        metatron = new Sacred.Art(Sacred.Kind.METATRON, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_MID);
+        hexagram = new Sacred.Art(Sacred.Kind.HEXAGRAM, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
+        seed = new Sacred.Art(Sacred.Kind.SEED_OF_LIFE, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
+        hexSmall = new Sacred.Art(Sacred.Kind.HEXAGRAM, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
         line.setStyle(Paint.Style.STROKE);
         Random r = new Random(1618);
-        int n = night ? 90 : 0;   // extra twinkling stars over the starfield picture
+        int n = night ? 150 : 0;   // extra twinkling stars over the starfield picture
         sx = new float[n]; sy = new float[n]; sr = new float[n]; sph = new float[n]; ssp = new float[n];
         for (int i = 0; i < n; i++) {
             sx[i] = r.nextFloat(); sy[i] = (float) Math.pow(r.nextFloat(), 1.3); sr[i] = 0.5f + r.nextFloat() * (i % 11 == 0 ? 1.8f : 1.0f);
@@ -112,7 +115,7 @@ public class CelestialView extends View {
             if (sky == null || skyW != w || skyH != h) {
                 skyW = w; skyH = h;
                 sky = night
-                        ? new LinearGradient(0, 0, 0, h, new int[]{0xFF0D0A14, 0xFF211233}, null, Shader.TileMode.CLAMP)
+                        ? new LinearGradient(0, 0, 0, h, new int[]{0xFF000000, 0xFF050507}, null, Shader.TileMode.CLAMP)
                         : new LinearGradient(0, 0, 0, h, new int[]{0xFFFDFBFF, 0xFFF9D5E5}, null, Shader.TileMode.CLAMP);
             }
             fill.setShader(sky); fill.setAlpha(255);
@@ -131,6 +134,7 @@ public class CelestialView extends View {
         float m = Math.min(w, h);
         float ox = w * orbX, oy = h * orbY;   // sun / moon position
         // v0.1.22: sun/moon art removed so the suite wallpaper shows as-is
+        if (night) drawStars(c, w, h, t);   // v0.1.25: twinkling stars on the pure black night sky
         if (geo) drawGeometry(c, w, h, m, ox, oy, t);
 
         if (moving) postInvalidateDelayed(33);
@@ -170,38 +174,18 @@ public class CelestialView extends View {
         glow.setShader(null);
     }
 
-    private void drawNight(Canvas c, int w, int h, float m, float ox, float oy, float t) {
-        // twinkling stars on top of the starfield picture (kept out of the moon's halo)
-        float R = orbR(m), clear = R * 2.2f;
+    /** Crisp twinkling stars (white and warm gold, never blue) over the black night sky. */
+    private void drawStars(Canvas c, int w, int h, float t) {
         for (int i = 0; i < sx.length; i++) {
             float x = sx[i] * w, y = sy[i] * h;
-            if (Math.hypot(x - ox, y - oy) < clear) continue;
-            float a = 0.5f + 0.5f * (float) Math.sin(t * ssp[i] + sph[i]);
-            star.setColor(i % 7 == 0 ? Color.argb((int) (230 * a), 255, 238, 205) : Color.argb((int) (230 * a), 225, 233, 255));
+            float a = 0.35f + 0.65f * (0.5f + 0.5f * (float) Math.sin(t * ssp[i] + sph[i]));
+            star.setColor(i % 5 == 0 ? Color.argb((int) (240 * a), 255, 226, 150) : Color.argb((int) (240 * a), 255, 255, 255));
             c.drawCircle(x, y, sr[i] * dens * 0.8f, star);
             if (i % 11 == 0 && a > 0.85f) {
                 line.setShader(null); line.setStrokeWidth(0.5f * dens); line.setColor(Color.argb((int) (180 * (a - 0.85f) / 0.15f), 255, 255, 255));
                 float s = sr[i] * dens * 4f;
                 c.drawLine(x - s, y, x + s, y, line); c.drawLine(x, y - s, x, y + s, line);
             }
-        }
-        float ph = (float) Math.sin(t * 2 * Math.PI / 4.5);
-        float r = R * (1f + 0.035f * ph);
-        float g = R * (3.2f + 0.5f * ph);
-        glow.setShader(new RadialGradient(ox, oy, g, new int[]{Color.argb((int) (110 + 50 * ph), 205, 218, 255), Color.argb(36, 160, 180, 255), Color.argb(0, 160, 180, 255)},
-                new float[]{0.25f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(ox, oy, g, glow);
-        glow.setShader(null);
-        drawOrb(c, ox, oy, r);
-        float sweep = ((t / 6f) % 1f) * 3f - 1f;   // a soft sheen crosses the disc every 6 s
-        if (sweep > -1f && sweep < 1f) {
-            c.save();
-            android.graphics.Path clip = new android.graphics.Path(); clip.addCircle(ox, oy, r, android.graphics.Path.Direction.CW); c.clipPath(clip);
-            float sx0 = ox + sweep * r * 1.6f;
-            glow.setShader(new LinearGradient(sx0 - r * 0.5f, oy - r, sx0 + r * 0.5f, oy + r, new int[]{Color.argb(0, 255, 255, 255), Color.argb(70, 255, 255, 255), Color.argb(0, 255, 255, 255)}, null, Shader.TileMode.CLAMP));
-            c.drawRect(ox - r, oy - r, ox + r, oy + r, glow);
-            glow.setShader(null);
-            c.restore();
         }
     }
 
@@ -277,8 +261,8 @@ public class CelestialView extends View {
         hexSmall.setBounds((int) (hx - Hs / 2), (int) (hy - Hs / 2), (int) (hx + Hs / 2), (int) (hy + Hs / 2)); hexSmall.draw(c);
         c.restore();
         // thin concentric circles + cross lines through the centre (a compass-and-ruler frame)
-        line.setShader(null); line.setStrokeWidth(0.5f * dens);
-        line.setColor(night ? Color.argb(44, 230, 204, 122) : Color.argb(66, 255, 255, 255));
+        line.setShader(null); line.setStrokeWidth(0.8f * dens);
+        line.setColor(night ? Color.argb(120, 255, 216, 122) : Color.argb(150, 200, 155, 60));
         float cx = w / 2f, cy = h * 0.52f;
         c.drawCircle(cx, cy, F * 0.62f, line);
         c.drawCircle(cx, cy, F * 0.66f, line);

@@ -55,9 +55,9 @@ public final class Theme {
             pageText = c("#2A1A04"); pageSub = c("#4A3A22"); cardBg = c("#E6FFFDF8"); cardStroke = c("#D4AF37"); cardDivider = c("#33A8842A");
             accent = c("#5C4108"); accentText = Color.WHITE; navBg = c("#F2FFFDF8"); navSel = c("#FFF3E2B3"); chipBg = c("#FFFBF0D4"); dangerText = c("#B3261E");
         } else {
-            baseTop = c("#0D0A14"); baseBottom = c("#211233");   // v0.1.25: obsidian into amethyst, no blue, no tan wash
-            hazeA = Color.argb(70, 33, 18, 51); hazeB = Color.argb(60, 46, 20, 40);
-            starA = Color.WHITE; starB = Color.rgb(223, 197, 245);
+            baseTop = c("#000000"); baseBottom = c("#050507");   // v0.1.25: pure black night, no purple, no blue, no tan wash
+            hazeA = Color.argb(0, 0, 0, 0); hazeB = Color.argb(0, 0, 0, 0);
+            starA = Color.WHITE; starB = Color.rgb(255, 238, 190);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;
             headerBg = Color.argb(170, 0, 0, 0); inputBarBg = Color.argb(190, 0, 0, 0); fieldBg = c("#CC0A0F24"); fieldStroke = c("#D4AF37");
             fieldText = Color.WHITE; hint = c("#B0B0B0"); icon = c("#D4AF37"); divider = 0xD4AF37; statusBar = c("#1C1C20");

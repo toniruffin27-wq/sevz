@@ -27,11 +27,11 @@ public final class SourceSuiteUi {
 
     // v0.1.25 (Kate: "more of the colors from all the other apps", "too gold", still zero blue): the gold now lives only in the trim.
     // Day: luminous pearl-white #FDFBFF into blush rose-pink #F9D5E5, orchid lavender-purple #DFC5F5 and a delicate warm pearl #F7ECFA.
-    // Night: deep obsidian #0D0A14 into rich dark amethyst #211233, velvet plum-rose #2E1428 and obsidian #120C1A.
+    // Night (Kate: "black night with stars and same shapes"): pure black #000000 with a hair of #050507, no purple, no blue, no tan.
     public static final int[] DAY_SKY = {0xFFFDFBFF, 0xFFF9D5E5, 0xFFDFC5F5, 0xFFF7ECFA};
     public static final float[] DAY_POS = {0f, 0.38f, 0.74f, 1f};
-    public static final int[] NIGHT_SKY = {0xFF0D0A14, 0xFF211233, 0xFF2E1428, 0xFF120C1A};
-    public static final float[] NIGHT_POS = {0f, 0.34f, 0.7f, 1f};
+    public static final int[] NIGHT_SKY = {0xFF000000, 0xFF050507, 0xFF000000};
+    public static final float[] NIGHT_POS = {0f, 0.55f, 1f};
     public static final int GOLD = 0xFFD4AF37, GOLD_LIGHT = 0xFFF3D27A, GOLD_DEEP = 0xFF9A741E, CREAM = 0xFFFFFDF8, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF0A0F24, CHARCOAL = 0xFF1C1C20;
 
     /** Orb colour cycle: pink, purple, then the exact suite background colours. */
