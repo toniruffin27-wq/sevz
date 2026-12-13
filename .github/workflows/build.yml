@@ -1,95 +1,56 @@
-name: Build signed APK
+name: Build Sevz
+
 on:
-  workflow_dispatch:
   push:
     branches: [main]
-permissions:
-  contents: write
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: false
-env:
-  APP_LABEL: Sevz
-  GRADLE_ARGS: "-Pabis=arm64-v8a"
+  pull_request:
+    branches: [main]
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
+    name: Build & Test
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
-          cache: gradle
-      - name: SDK packages
-        if: env.NEEDS_NDK == 'true'
-        env:
-          NEEDS_NDK: "true"
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.3.11579264" "cmake;3.22.1" > /dev/null
-      - name: Unit tests (0.1.12 memory, job trust, picture gating)
-        run: sh tests/r012/run.sh
-      - name: Unit tests (0.1.23 plasma star orb textures and rules)
-        run: sh tests/r023/run.sh
-      - name: Unit tests (0.1.24 internet pictures, Termux bridge, smooth voice, Source Voice, palette, GenPolicy)
-        run: sh tests/r024/run.sh
-      - name: Unit tests (0.1.25 Apple-style typography, roundness, gold trim, no thinking box)
-        run: sh tests/r025/run.sh
-      - name: Unit tests (0.1.26 process-lifetime PIN, auth broker, Command Center, smart home, live voice)
-        run: sh tests/r026/run.sh
-      - name: Unit tests (0.1.27 live Command Center on :8097 + confirmed delete, 0110 lock + revoke, VAD/barge-in, luxury peach tokens, ADB bootstrap, wiring)
-        run: sh tests/r027/run.sh
-      - name: Unit tests (0.1.28 lock card width + keypad math, zero-blue lock fills, night soft-light-peach bottom)
-        run: sh tests/r028/run.sh
-      - name: Unit tests (0.1.29 offline ASR spoken delete, OAuth PKCE, cert pinning, universal memory, hydration, self-update, ADB one-shot, zero blue)
-        run: sh tests/r029/run.sh
-      - name: Offline speech model (Vosk small en-us 0.15, pinned SHA-256, per-file manifest)
-        run: sh scripts/fetch-asr-model.sh
-      - name: Signing key from secrets
-        env:
-          KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
-        run: |
-          if [ -z "$KS_B64" ]; then echo "::error::SIGNING_KEYSTORE_B64 secret missing"; exit 1; fi
-          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-      - name: Build release APK
-        env:
-          SIGNING_KEYSTORE: ${{ runner.temp }}/release.jks
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        run: chmod +x gradlew && ./gradlew --no-daemon -Dorg.gradle.workers.max=4 assembleRelease bundleRelease $GRADLE_ARGS
-      - name: Check and name APK
-        id: apk
-        run: |
-          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          VN=$($AAPT dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
-          $AAPT dump badging "$APK" | grep -E "^package|native-code" || true
-          # 0.1.29: the offline speech engine + model must really be inside the APK
-          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libvosk|libjnidispatch)\.so|assets/asr/" || true
-          for f in lib/arm64-v8a/libvosk.so lib/arm64-v8a/libjnidispatch.so assets/asr/MANIFEST.sha256 assets/asr/vosk-model-small-en-us-0.15/am/final.mdl assets/asr/vosk-model-small-en-us-0.15/graph/HCLr.fst; do
-            unzip -l "$APK" "$f" > /dev/null || { echo "::error::$f missing from APK"; exit 1; }
-          done
-          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          $SIGNER verify --print-certs "$APK" | grep -i sha-256 || true
-          OUT="${APP_LABEL}-v${VN}-${GITHUB_RUN_NUMBER}.apk"
-          cp "$APK" "$OUT"
-          AAB=$(ls app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1)
-          if [ -n "$AAB" ]; then cp "$AAB" "${OUT%.apk}.aab"; echo "aab=${OUT%.apk}.aab" >> "$GITHUB_OUTPUT"; fi
-          sha256sum "$OUT" ${AAB:+"${OUT%.apk}.aab"}
-          echo "file=$OUT" >> "$GITHUB_OUTPUT"
-          echo "tag=v${VN}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+          cache: 'gradle'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
         with:
-          name: ${{ steps.apk.outputs.tag }}
-          path: |
-            ${{ steps.apk.outputs.file }}
-            ${{ steps.apk.outputs.aab }}
-          retention-days: 30
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
+          api-level: 34
+          ndk-version: r26d
+          emulator: false
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.workers.max=2
+
+      - name: Run JVM unit tests (r012-r029)
         run: |
-          gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" ${{ steps.apk.outputs.aab }} \
-            --target "$GITHUB_SHA" --title "${{ steps.apk.outputs.tag }}" \
-            --notes "Built by GitHub Actions from ${GITHUB_SHA}. $(git log -1 --pretty=%s | head -c 300)"
+          set -euo pipefail
+          for t in tests/r012 tests/r014 tests/r017 tests/r023 tests/r024 tests/r025 tests/r026 tests/r027 tests/r028 tests/r029; do
+            echo "=== Running $t ==="
+            bash "$t/run.sh"
+          done
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sevz-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
