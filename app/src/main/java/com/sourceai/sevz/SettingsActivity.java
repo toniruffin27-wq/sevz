@@ -432,11 +432,11 @@ public class SettingsActivity extends Activity {
                                 catch (Exception ex) { info("Couldn't save", ex.getMessage()); }
                             }).setNegativeButton("Cancel", null).show();
                 });
-                kit.action(adp, "Clear credentials", "Removes the saved Account ID and API token.", "Clear", () -> {
-                    GenRouter.clearCreds();
-                    Ui.toast(this, "Cleared");
-                    build();
-                });
+                kit.action(adp, "Clear credentials", "Removes the saved Account ID and API token.", "Clear", () -> new AlertDialog.Builder(this, R.style.SevzDialog)
+                        .setTitle("Clear Cloudflare credentials?")
+                        .setMessage("This will remove the saved Cloudflare Account ID and API token. Online picture, edit and video features will stop working until you set them again.")
+                        .setPositiveButton("Clear", (d, w) -> { GenRouter.clearCreds(); Ui.toast(this, "Cleared"); build(); })
+                        .setNegativeButton("Cancel", null).show());
                 kit.action(adp, "Hugging Face token", MediaProviders.maskedKey(GenRouter.ST, GenRouter.CR, MediaProviders.HF) + " · model " + MediaProviders.find(GenRouter.ST, MediaProviders.HF).model, "Set", () -> {
                     final LinearLayout box = formBox();
                     final EditText tok = field(box, "hf_… token (free at huggingface.co → Settings → Access Tokens)", "", true);

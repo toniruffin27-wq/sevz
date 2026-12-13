@@ -69,7 +69,11 @@ public class ConnectorsActivity extends Activity {
         else {
             LuxuryUi.inRow(this, drow, "List files", false, v -> { dout.setText("Loading…"); bg(() -> { String s; try { List<String> f = GoogleApis.driveList(this); s = f.isEmpty() ? "No Drive files visible to Sevz yet." : String.join("\n", f); } catch (Exception e) { s = "Drive refused: " + e.getMessage(); } final String fs = s; runOnUiThread(() -> dout.setText(fs)); }); });
             LuxuryUi.inRow(this, drow, "Sync memory", true, v -> { dout.setText("Syncing…"); bg(() -> { String s; try { s = GoogleApis.driveSyncMemory(this); } catch (Exception e) { s = "Drive refused: " + e.getMessage(); } final String fs = s; runOnUiThread(() -> { dout.setText(fs); say(fs); }); }); });
-            LuxuryUi.inRow(this, drow, "Disconnect", false, v -> bg(() -> { String s = GoogleOAuth.disconnect(this, OAuthPkce.DRIVE); runOnUiThread(() -> { Ui.toast(this, s); say(s); build(); }); }));
+            LuxuryUi.inRow(this, drow, "Disconnect", false, v -> new AlertDialog.Builder(this, R.style.SevzDialog)
+                    .setTitle("Disconnect Google Drive?")
+                    .setMessage("This will unlink Google Drive from Sevz. You'll need to sign in again to use Drive features.")
+                    .setPositiveButton("Disconnect", (d, w) -> bg(() -> { String s = GoogleOAuth.disconnect(this, OAuthPkce.DRIVE); runOnUiThread(() -> { Ui.toast(this, s); say(s); build(); }); }))
+                    .setNegativeButton("Cancel", null).show());
         }
 
         // ---------- Google Home (SDM) ----------
@@ -87,7 +91,11 @@ public class ConnectorsActivity extends Activity {
             LuxuryUi.state(this, dev, LuxuryUi.State.EMPTY, "No devices discovered", hs + ". Devices appear here after Google Home sign-in.", null, null);
         } else {
             LuxuryUi.inRow(this, hrow, "Refresh devices", true, v -> loadDevices(dev));
-            LuxuryUi.inRow(this, hrow, "Disconnect", false, v -> bg(() -> { String s = GoogleOAuth.disconnect(this, OAuthPkce.SDM); runOnUiThread(() -> { Ui.toast(this, s); say(s); build(); }); }));
+            LuxuryUi.inRow(this, hrow, "Disconnect", false, v -> new AlertDialog.Builder(this, R.style.SevzDialog)
+                    .setTitle("Disconnect Google Home?")
+                    .setMessage("This will unlink Google Home (Device Access) from Sevz. You'll need to sign in again to control smart home devices.")
+                    .setPositiveButton("Disconnect", (d, w) -> bg(() -> { String s = GoogleOAuth.disconnect(this, OAuthPkce.SDM); runOnUiThread(() -> { Ui.toast(this, s); say(s); build(); }); }))
+                    .setNegativeButton("Cancel", null).show());
             loadDevices(dev);
         }
 
