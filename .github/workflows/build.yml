@@ -1,4 +1,4 @@
-name: Build Sevz
+name: Build and Test
 
 on:
   push:
@@ -12,9 +12,8 @@ defaults:
 
 jobs:
   build:
-    name: Build & Test
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,36 +21,42 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'gradle'
+          distribution: temurin
+          java-version: 17
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-        name: Build release APK
-uses: android-actions/setup-android@v4
-with:
-accept-android-sdk-licenses: true
-packages: ''
-- name: Build with Gradle uses: actions/setup-java@v4
-with:
-distribution: temurin
-java-version: '17'
-cache: gradle
-- name: Setup Android SDK
-uses: android-actions/setup-android@v4
-with:
-accept-android-sdk-licenses: true
-packages: ''
-- name: Build release APK
-run: bash ./gradlew assembleRelease --stacktrace
-- name: Build debug APK
-run: bash ./gradlew assembleDebug --stacktrace
-- name: Upload APK
-uses: actions/upload-artifact@v4
-with:
-name: sevz-release
-path: app/build/outputs/apk/release/*.apk
-          
+          api-level: 34
+          ndk-version: 26.3.11579264
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.workers.max=2
+
+      - name: Run JVM unit tests (r012-r029)
+        run: |
+          set -euo pipefail
+          for t in tests/r012 tests/r014 tests/r017 tests/r023 tests/r024 tests/r025 tests/r026 tests/r027 tests/r028 tests/r029; do
+            echo "=== Running $t ==="
+            bash "$t/run.sh"
+          done
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sevz-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
 
