@@ -12,20 +12,17 @@ android {
         buildConfigField 'boolean', 'TEST_HOOKS', th ? 'true' : 'false'
         resValue 'bool', 'test_hooks', th ? 'true' : 'false'
         // on-device model engine (llama.cpp via libgsllm.so): arm64-v8a for phones/tablets, x86_64 for the emulator
-        if (!project.hasProperty('noNative')) ndk { abiFilters.addAll((project.findProperty('abis') ?: 'arm64-v8a,x86_64').toString().split(',')) }
+        if (!project.hasProperty('noNative')) ndk { abiFilters.addAll((project.findProperty('abis') ?: 'arm64-v8a,x86_64').toString().split('.')) }
         if (!project.hasProperty('noNative')) externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DCMAKE_BUILD_TYPE=Release'; cppFlags '-O3' } }
     }
     ndkVersion '26.3.11579264'
     if (!project.hasProperty('noNative')) externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
     signingConfigs {
         sevz {
-            // CI: keystore + passwords come from GitHub secrets (env). Local: optional gitignored signing.properties. Nothing secret is in git.
-            def sp = new Properties(); def spf = rootProject.file('signing.properties'); if (spf.exists()) spf.withInputStream { sp.load(it) }
-            def ksPath = System.getenv('SIGNING_KEYSTORE') ?: sp['storeFile'] ?: "${System.getProperty('user.home')}/.android/debug.keystore"
-            storeFile file(ksPath)
-            storePassword System.getenv('SIGNING_STORE_PASSWORD') ?: sp['storePassword']
-            keyAlias System.getenv('SIGNING_KEY_ALIAS') ?: sp['keyAlias'] ?: 'androiddebugkey'
-            keyPassword System.getenv('SIGNING_KEY_PASSWORD') ?: sp['keyPassword'] ?: System.getenv('SIGNING_STORE_PASSWORD') ?: sp['storePassword']
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: "${System.getProperty('user.home')}/.android/debug.keystore")
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'androiddebugkey'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
         }
     }
     buildFeatures { buildConfig true }
