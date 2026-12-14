@@ -53,13 +53,25 @@ jobs:
         run: ./gradlew testDebugUnitTest --stacktrace
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        env:
+          ORG_GRADLE_PROJECT_storePassword: android
+          ORG_GRADLE_PROJECT_keyPassword: android
+          ORG_GRADLE_PROJECT_keyAlias: androiddebugkey
+          ORG_GRADLE_PROJECT_storeFile: /home/runner/.android/debug.keystore
+        run: |
+          ./gradlew assembleDebug \
+            -PstorePassword=android \
+            -PkeyPassword=android \
+            -PkeyAlias=androiddebugkey \
+            -PstoreFile="$HOME/.android/debug.keystore" \
+            --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: sevz-debug
           path: app/build/outputs/apk/debug/*.apk
+
 
 
 
