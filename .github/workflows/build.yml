@@ -1,3 +1,4 @@
+
 name: Build SEVZ
 
 on:
@@ -6,9 +7,6 @@ on:
   pull_request:
     branches: [ main ]
 
-permissions:
-  contents: read
-
 jobs:
   build:
     name: Build and test
@@ -16,62 +14,55 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+    - name: Checkout
+      uses: actions/checkout@v4
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
+    - name: Setup JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+        cache: gradle
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
-          packages: 'platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0 platform-tools'
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        accept-android-sdk-licenses: true
+        packages: 'platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0 platform-tools'
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+    - name: Make gradlew executable
+      run: chmod +x ./gradlew
 
-      - name: Create debug keystore
-        run: |
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -v \
-            -keystore "$HOME/.android/debug.keystore" \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-          ls -la "$HOME/.android/debug.keystore"
+    - name: Create debug keystore
+      run: |
+        mkdir -p \~/.android
+        keytool -genkeypair -v \
+          -keystore \~/.android/debug.keystore \
+          -storepass android \
+          -alias androiddebugkey \
+          -keypass android \
+          -keyalg RSA \
+          -keysize 2048 \
+          -validity 10000 \
+          -dname "CN=Android Debug,O=Android,C=US"
+        ls -la \~/.android/debug.keystore
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+    - name: Run unit tests
+      run: ./gradlew testDebugUnitTest --stacktrace
 
-      - name: Build debug APK
-        env:
-          ORG_GRADLE_PROJECT_storePassword: android
-          ORG_GRADLE_PROJECT_keyPassword: android
-          ORG_GRADLE_PROJECT_keyAlias: androiddebugkey
-          ORG_GRADLE_PROJECT_storeFile: /home/runner/.android/debug.keystore
-        run: |
-          ./gradlew assembleDebug \
-            -PstorePassword=android \
-            -PkeyPassword=android \
-            -PkeyAlias=androiddebugkey \
-            -PstoreFile="$HOME/.android/debug.keystore" \
-            --stacktrace
+    - name: Build debug APK
+      env:
+        KEYSTORE_PATH: ${{ github.workspace }}/../.android/debug.keystore
+        KEYSTORE_PASSWORD: android
+        KEY_ALIAS: androiddebugkey
+        KEY_PASSWORD: android
+      run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sevz-debug
-          path: app/build/outputs/apk/debug/*.apk
-
+    - name: Upload APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: sevz-debug
+        path: app/build/outputs/apk/debug/*.apk
 
 
 
