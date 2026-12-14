@@ -1,4 +1,3 @@
-
 name: Build SEVZ
 
 on:
@@ -35,9 +34,9 @@ jobs:
 
     - name: Create debug keystore
       run: |
-        mkdir -p \~/.android
+        mkdir -p /home/runner/.android
         keytool -genkeypair -v \
-          -keystore \~/.android/debug.keystore \
+          -keystore /home/runner/.android/debug.keystore \
           -storepass android \
           -alias androiddebugkey \
           -keypass android \
@@ -45,14 +44,14 @@ jobs:
           -keysize 2048 \
           -validity 10000 \
           -dname "CN=Android Debug,O=Android,C=US"
-        ls -la \~/.android/debug.keystore
+        ls -la /home/runner/.android/debug.keystore
 
     - name: Run unit tests
       run: ./gradlew testDebugUnitTest --stacktrace
 
     - name: Build debug APK
       env:
-        KEYSTORE_PATH: ${{ github.workspace }}/../.android/debug.keystore
+        KEYSTORE_PATH: /home/runner/.android/debug.keystore
         KEYSTORE_PASSWORD: android
         KEY_ALIAS: androiddebugkey
         KEY_PASSWORD: android
