@@ -2,20 +2,19 @@ plugins {
     id 'com.android.application'
 }
 
-boolean enableNative = !project.hasProperty('noNative')
+boolean enableNative = project.hasProperty('enableNative')
 boolean enableTestHooks = project.hasProperty('testHooks')
 
 android {
     namespace 'com.sourceai.sevz'
     compileSdk 34
-    ndkVersion '26.3.11579264'
 
     defaultConfig {
         applicationId 'com.sourceai.sevz'
         minSdk 26
         targetSdk 34
-        versionCode 47
-        versionName '0.1.33'
+        versionCode 48
+        versionName '0.1.34'
 
         buildConfigField 'boolean', 'TEST_HOOKS', enableTestHooks ? 'true' : 'false'
         resValue 'bool', 'test_hooks', enableTestHooks ? 'true' : 'false'
@@ -51,6 +50,11 @@ android {
                 version '3.22.1'
             }
         }
+    }
+
+    // NDK version only when native is enabled
+    if (enableNative) {
+        ndkVersion '26.3.11579264'
     }
 
     signingConfigs {
