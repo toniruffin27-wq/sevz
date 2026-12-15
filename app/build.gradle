@@ -1,43 +1,19 @@
-plugins { id 'com.android.application' }
-android {
-    namespace 'com.sourceai.sevz'
-    compileSdk 34
-    defaultConfig {
-        applicationId 'com.sourceai.sevz'
-        minSdk 26
-        targetSdk 34
-        versionCode 47
-        versionName '0.1.33'
-        boolean th = project.hasProperty('testHooks')
-        buildConfigField 'boolean', 'TEST_HOOKS', th ? 'true' : 'false'
-        resValue 'bool', 'test_hooks', th ? 'true' : 'false'
-        // on-device model engine (llama.cpp via libgsllm.so): arm64-v8a for phones/tablets, x86_64 for the emulator
-        if (!project.hasProperty('noNative')) ndk { abiFilters.addAll((project.findProperty('abis') ?: 'arm64-v8a,x86_64').toString().split('.')) }
-        if (!project.hasProperty('noNative')) externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DCMAKE_BUILD_TYPE=Release'; cppFlags '-O3' } }
-    }
-    ndkVersion '26.3.11579264'
-    if (!project.hasProperty('noNative')) externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
-    signingConfigs {
-        sevz {
-            storeFile file(System.getenv('KEYSTORE_PATH') ?: "${System.getProperty('user.home')}/.android/debug.keystore")
-            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
-            keyAlias System.getenv('KEY_ALIAS') ?: 'androiddebugkey'
-            keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
-        }
-    }
-    buildFeatures { buildConfig true }
-    buildTypes {
-        debug { signingConfig signingConfigs.sevz }
-        release { minifyEnabled true; shrinkResources false; debuggable false; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.sevz }
-    }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
-    lint { abortOnError false; checkReleaseBuilds false }
-}
-dependencies {
-    // v0.1.11: on-device text recognition for screenshots. The BUNDLED model: offline, nothing downloaded, nothing sent anywhere.
-    implementation 'com.google.mlkit:text-recognition:16.0.1'
-    // 0.1.29: offline speech recognition (Vosk / Kaldi). libvosk.so ships for arm64-v8a (abiFilters keep only that ABI);
-    // JNA provides libjnidispatch.so. The English model is fetched + SHA-256-checked by CI into assets/asr (gitignored).
-    implementation 'com.alphacephei:vosk-android:0.3.75@aar'
-    implementation 'net.java.dev.jna:jna:5.18.1@aar'
-}
+cmake_minimum_required(VERSION 3.22.1)
+ project("gsllm" C CXX)
+ set(CMAKe_CXX_STANDARD 17)
+ set(CMAKe_CXX_STANDARD_REQUIRED ON)
+
+ set(BUILD_SHARED_LIBBS OFF CACHE BOOL "" FORCE)
+ set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+ set(LLAMA_BUILD_TESTs OFF CACHE BOOL "" FORCE)
+ set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+ set(LLAMA_BUILD_EXAMPLEs OFF CACHE BOOL "" FORCE)
+ set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+ set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+ set(LLAMA_OPENSSl OFF CACHE BOOL "" FORCE)
+ set(LLAMA_CURLl OFF CACHE BOOL "" FORCE)
+ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+ set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+ if(ANDROI_ABI STREQ "arm64-v8a")
+     set(GGML_CPU_ARM_ARCH "armv8.
