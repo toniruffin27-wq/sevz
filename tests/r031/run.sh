@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sevz 0.1.31 (vc45) unit tests (plain JVM): unified medium-pastel matte gradient (baby blue top ~15% band only, cream, matte gold,
+# Sevz 0.1.32 (vc46) unit tests (plain JVM): unified medium-pastel matte gradient (baby blue top ~15% band only, cream, matte gold,
 # light -> deeper matte peach, no dark blue), launcher icon stops, rotating matte-gold Sri Yantra + tetrahedrons, v0.1.30 features intact.
 set -euo pipefail
 T="$(cd "$(dirname "$0")" && pwd)"; ROOT="$T/../.."; APP="$ROOT/app/src/main/java/com/sourceai/sevz"

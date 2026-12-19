@@ -1,29 +1,35 @@
 package com.sourceai.sevz;
 
 /**
- * 0.1.31 unified medium-pastel matte Source look (Kate, Dec 19 2026): medium-pastel matte baby blue only in the top ~15% band,
- * then cream, soft matte gold, and matte peach from very light to deeper warm peach. No dark blue, not washed out. Pure Java, unit-tested.
+ * 0.1.32 final approved v7 Source look (Kate, Dec 19 2026): ZERO blue. Velvety matte gold at the top, through champagne gold and
+ * light / medium / deep matte peach, to rich dark matte peach at the bottom. Engraved fine-line gold symbols are static.
+ * Identical across SEVZ, SourceBots, Great Source AI and SourceHub. Pure Java, unit-tested.
  */
 final class LuxuryTokens {
     private LuxuryTokens() {}
 
-    /** 0.1.31 unified medium-pastel matte palette (Kate, Dec 19 2026) — identical on SEVZ, SourceBots, Great Source AI, SourceHub. */
-    static final int BABY_BLUE = 0xFFB8D9F2, BABY_BLUE_SOFT = 0xFFD3E7F7;
-    static final int OFF_WHITE = 0xFFF7F3EA, CREAM = 0xFFF7F3EA, GOLD_SHIMMER = 0xFFEFE1BD;
-    static final int PEACH_VERY_LIGHT = 0xFFF8DFC9, PEACH_LIGHT = 0xFFF3C4A2, PEACH_MID = 0xFFF3C4A2, PEACH_RICH = 0xFFE8A882;
-    static final int MATTE_GOLD = 0xFFD4AF5A, MATTE_GOLD_DEEP = 0xFFC69D45;
-    static final int GOLD_RICH = MATTE_GOLD, GOLD_DEEP = MATTE_GOLD_DEEP;
-    /** Top baby-blue band: ~15% of the screen height (1.5-2 in on the Tab S11). */
-    static final float BABY_BLUE_BAND = 0.15f;
+    /** v7 velvety matte gold-to-dark-peach stops. */
+    static final int V7_GOLD = 0xFFD6B874, V7_CHAMPAGNE = 0xFFDFC68E, V7_PEACH_LIGHT = 0xFFE7BF9C,
+            V7_PEACH_MED = 0xFFDC9E74, V7_PEACH_DEEP = 0xFFC97B50, V7_PEACH_DARK = 0xFFAE5B35;
+    /** Engraved fine-line metallic gold: deep, main, bright highlight. */
+    static final int ENGRAVE_DEEP = 0xFF7D5512, ENGRAVE_MAIN = 0xFFA47620, ENGRAVE_BRIGHT = 0xFFE2BE62;
 
-    /** Exact unified stops: baby blue (top band) -> soft baby blue -> cream -> matte pastel gold -> light / medium / deeper matte peach. */
-    static final int[] PEACH_SKY = {BABY_BLUE, BABY_BLUE_SOFT, OFF_WHITE, GOLD_SHIMMER, PEACH_VERY_LIGHT, PEACH_LIGHT, PEACH_RICH};
-    static final float[] PEACH_POS = {0f, 0.15f, 0.30f, 0.48f, 0.66f, 0.83f, 1f};
-    /** Same unified gradient on the lock screen in both modes (no dark blue). */
+    // Legacy names kept so existing call sites compile; each now holds a v7 zero-blue stop.
+    static final int BABY_BLUE = V7_GOLD, BABY_BLUE_SOFT = V7_CHAMPAGNE;
+    static final int OFF_WHITE = V7_CHAMPAGNE, CREAM = V7_CHAMPAGNE, GOLD_SHIMMER = V7_PEACH_LIGHT;
+    static final int PEACH_VERY_LIGHT = V7_PEACH_LIGHT, PEACH_LIGHT = V7_PEACH_MED, PEACH_MID = V7_PEACH_DEEP, PEACH_RICH = V7_PEACH_DARK;
+    static final int MATTE_GOLD = ENGRAVE_MAIN, MATTE_GOLD_DEEP = ENGRAVE_DEEP;
+    static final int GOLD_RICH = ENGRAVE_MAIN, GOLD_DEEP = ENGRAVE_DEEP;
+    static final float BABY_BLUE_BAND = 0f;   // 0.1.32: no blue band at all
+
+    /** Exact v7 stops and positions. */
+    static final int[] PEACH_SKY = {V7_GOLD, V7_CHAMPAGNE, V7_PEACH_LIGHT, V7_PEACH_MED, V7_PEACH_DEEP, V7_PEACH_DARK};
+    static final float[] PEACH_POS = {0f, 0.22f, 0.42f, 0.62f, 0.82f, 1f};
+    /** Same v7 gradient on the lock screen in both modes. */
     static final int[] NIGHT_LOCK = PEACH_SKY;
     static final float[] NIGHT_LOCK_POS = PEACH_POS;
-    static final int SOFT_PEACH = PEACH_VERY_LIGHT, LIGHT_PEACH = PEACH_LIGHT, WARM_PEACH = PEACH_LIGHT, BOLD_PEACH = PEACH_RICH;
-    static final int SKY_LIGHT = BABY_BLUE_SOFT;
+    static final int SOFT_PEACH = V7_PEACH_LIGHT, LIGHT_PEACH = V7_PEACH_MED, WARM_PEACH = V7_PEACH_DEEP, BOLD_PEACH = V7_PEACH_DARK;
+    static final int SKY_LIGHT = V7_CHAMPAGNE;
 
     /** Lock code shared by the suite (process-lifetime, cold start only). */
     static final String LOCK_CODE = "0110";

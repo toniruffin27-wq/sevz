@@ -35,7 +35,7 @@ public class CelestialView extends View {
     private final long t0 = SystemClock.uptimeMillis();
 
     /** v0.1.25 metallic gold inks for the sacred geometry (RGB): bright #FFD87A, mid #E6BE68, deep #C89B3C. */
-    static final int GOLD_BRIGHT = 0xD4AF5A, GOLD_MID = 0xD4AF5A, GOLD_DEEP = 0xC69D45;   // 0.1.31 matte gold
+    static final int GOLD_BRIGHT = 0xE2BE62, GOLD_MID = 0xA47620, GOLD_DEEP = 0x7D5512;   // 0.1.32 v7 engraved gold
     static final float SHAPE_ALPHA_NIGHT = 0.62f, SHAPE_ALPHA_DAY = 0.78f, SHAPE_STROKE_DP = 1.0f;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -45,7 +45,10 @@ public class CelestialView extends View {
     private Shader sky;
     private int skyW = -1, skyH = -1;
 
-    private final Sacred.Art flower, metatron, hexagram, seed, hexSmall;
+    // 0.1.32 v7 static engraved symbols: main ink, bright highlight, deep shadow.
+    private final Sacred.Art flower, metatron, yantra, merkaba, icosa, seedTop, seedBottom;
+    private final Sacred.Art flowerHi, metatronHi, yantraHi, merkabaHi, icosaHi, seedTopHi, seedBottomHi;
+    private final Sacred.Art flowerLo, metatronLo, yantraLo, merkabaLo, icosaLo, seedTopLo, seedBottomLo;
     // shared, screen-sized images (only the current theme is kept)
     private static Bitmap bgBmp, orbBmp; private static boolean bgNight; private static int bgLong = -1;
     private static final java.util.concurrent.ExecutorService LOADER = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -69,12 +72,30 @@ public class CelestialView extends View {
         geo = S.p().getBoolean("geoShapes", true);
         room = S.p().getBoolean("roomBg", false);
         // v0.1.25 (Kate): every sacred-geometry shape in luminous metallic gold, in Day and Night; they keep rotating (see drawGeometry).
-        float a = night ? SHAPE_ALPHA_NIGHT : SHAPE_ALPHA_DAY, sw = SHAPE_STROKE_DP;
-        flower = new Sacred.Art(Sacred.Kind.SRI_YANTRA, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
-        metatron = new Sacred.Art(Sacred.Kind.STAR_TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_MID);
-        hexagram = new Sacred.Art(Sacred.Kind.SRI_YANTRA, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
-        seed = new Sacred.Art(Sacred.Kind.TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
-        hexSmall = new Sacred.Art(Sacred.Kind.TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
+        // 0.1.32 (Kate, v7 final): crisp static fine-line engraved gold symbols; rotation removed.
+        float a = SacredGeometryView.ALPHA, sw = SacredGeometryView.STROKE_DP;
+        int MAIN = SacredGeometryView.ENGRAVE_MAIN, HI = SacredGeometryView.ENGRAVE_BRIGHT, LO = SacredGeometryView.ENGRAVE_DEEP;
+        flower = mk(Sacred.Kind.FLOWER_OF_LIFE, a, sw, MAIN);
+        seedTop = mk(Sacred.Kind.SEED_OF_LIFE, a, sw, MAIN);
+        metatron = mk(Sacred.Kind.METATRON, a * 0.9f, sw * 0.85f, MAIN);
+        yantra = mk(Sacred.Kind.SRI_YANTRA, a, sw, MAIN);
+        merkaba = mk(Sacred.Kind.STAR_TETRAHEDRON, a, sw, MAIN);
+        icosa = mk(Sacred.Kind.ICOSAHEDRON, a, sw, MAIN);
+        seedBottom = mk(Sacred.Kind.SEED_OF_LIFE, a, sw, MAIN);
+        flowerHi = mk(Sacred.Kind.FLOWER_OF_LIFE, a * 0.55f, sw * 0.7f, HI);
+        seedTopHi = mk(Sacred.Kind.SEED_OF_LIFE, a * 0.55f, sw * 0.7f, HI);
+        metatronHi = mk(Sacred.Kind.METATRON, a * 0.5f, sw * 0.6f, HI);
+        yantraHi = mk(Sacred.Kind.SRI_YANTRA, a * 0.55f, sw * 0.7f, HI);
+        merkabaHi = mk(Sacred.Kind.STAR_TETRAHEDRON, a * 0.55f, sw * 0.7f, HI);
+        icosaHi = mk(Sacred.Kind.ICOSAHEDRON, a * 0.55f, sw * 0.7f, HI);
+        seedBottomHi = mk(Sacred.Kind.SEED_OF_LIFE, a * 0.55f, sw * 0.7f, HI);
+        flowerLo = mk(Sacred.Kind.FLOWER_OF_LIFE, a * 0.6f, sw, LO);
+        seedTopLo = mk(Sacred.Kind.SEED_OF_LIFE, a * 0.6f, sw, LO);
+        metatronLo = mk(Sacred.Kind.METATRON, a * 0.55f, sw * 0.85f, LO);
+        yantraLo = mk(Sacred.Kind.SRI_YANTRA, a * 0.6f, sw, LO);
+        merkabaLo = mk(Sacred.Kind.STAR_TETRAHEDRON, a * 0.6f, sw, LO);
+        icosaLo = mk(Sacred.Kind.ICOSAHEDRON, a * 0.6f, sw, LO);
+        seedBottomLo = mk(Sacred.Kind.SEED_OF_LIFE, a * 0.6f, sw, LO);
         line.setStyle(Paint.Style.STROKE);
         Random r = new Random(1618);
         int n = night ? 150 : 0;   // extra twinkling stars over the starfield picture
@@ -88,8 +109,10 @@ public class CelestialView extends View {
         }
     }
 
+    private Sacred.Art mk(Sacred.Kind k, float a, float sw, int rgb) { return new Sacred.Art(k, a, Sacred.Place.CENTER, 1f, dens, sw, rgb); }
+
     /** Called from the activity's onResume/onPause so nothing animates in the background. */
-    public void setAnimating(boolean on) { animating = on; if (on) postInvalidateOnAnimation(); }
+    public void setAnimating(boolean on) { animating = on; if (on) invalidate(); }   // 0.1.32 static v7 background
 
     static boolean motionAllowed() {
         boolean sys = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled();
@@ -137,7 +160,7 @@ public class CelestialView extends View {
         // 0.1.31: classic pastel sky in both modes; the old white night stars are not drawn over it
         if (geo) drawGeometry(c, w, h, m, ox, oy, t);
 
-        if (moving) postInvalidateOnAnimation();   // 0.1.31: one redraw per display frame (60/120 Hz)
+        // 0.1.32 v7: background is static (no rotation), so no per-frame redraw loop
     }
 
     /** Sun / moon radius in px (shared with the geometry clear zone). */
@@ -230,44 +253,13 @@ public class CelestialView extends View {
     }
 
     private void drawGeometry(Canvas c, int w, int h, float m, float ox, float oy, float t) {
-        // clear zone: nothing is drawn over or around the sun / moon
-        c.save();
-        android.graphics.Path zone = new android.graphics.Path();
-        zone.addCircle(ox, oy, orbR(m) * 2.6f, android.graphics.Path.Direction.CW);
-        c.clipOutPath(zone);
-        // 0.1.31 Sri Yantra, large and centred, turning clockwise
-        float F = m * 0.86f;
-        c.save(); c.rotate(t * 1.5f, w / 2f, h * 0.52f);
-        flower.setBounds((int) (w / 2f - F / 2), (int) (h * 0.52f - F / 2), (int) (w / 2f + F / 2), (int) (h * 0.52f + F / 2)); flower.draw(c);
-        c.restore();
-        // 0.1.31 star tetrahedron (Merkaba), lower left, counter-clockwise
-        float M = m * 0.42f, mx = w * 0.16f, my = h * 0.82f;
-        c.save(); c.rotate(-t * 2.4f, mx, my);
-        metatron.setBounds((int) (mx - M / 2), (int) (my - M / 2), (int) (mx + M / 2), (int) (my + M / 2)); metatron.draw(c);
-        c.restore();
-        // 0.1.31 tetrahedron, upper left, clockwise
-        float Sd = m * 0.22f, sx0 = w * 0.14f, sy0 = h * 0.14f;
-        c.save(); c.rotate(t * 3f, sx0, sy0);
-        seed.setBounds((int) (sx0 - Sd / 2), (int) (sy0 - Sd / 2), (int) (sx0 + Sd / 2), (int) (sy0 + Sd / 2)); seed.draw(c);
-        c.restore();
-        // 0.1.31 small Sri Yantra, upper right, counter-clockwise
-        float Hx = m * 0.20f, gx = w * 0.88f, gy = h * 0.18f;
-        c.save(); c.rotate(-t * 4f, gx, gy);
-        hexagram.setBounds((int) (gx - Hx / 2), (int) (gy - Hx / 2), (int) (gx + Hx / 2), (int) (gy + Hx / 2)); hexagram.draw(c);
-        c.restore();
-        // 0.1.31 tetrahedron, lower right, clockwise
-        float Hs = m * 0.16f, hx = w * 0.86f, hy = h * 0.86f;
-        c.save(); c.rotate(t * 5f, hx, hy);
-        hexSmall.setBounds((int) (hx - Hs / 2), (int) (hy - Hs / 2), (int) (hx + Hs / 2), (int) (hy + Hs / 2)); hexSmall.draw(c);
-        c.restore();
-        // thin concentric circles + cross lines through the centre (a compass-and-ruler frame)
-        line.setShader(null); line.setStrokeWidth(0.8f * dens);
-        line.setColor(night ? Color.argb(120, 255, 216, 122) : Color.argb(150, 200, 155, 60));
-        float cx = w / 2f, cy = h * 0.52f;
-        c.drawCircle(cx, cy, F * 0.62f, line);
-        c.drawCircle(cx, cy, F * 0.66f, line);
-        c.drawLine(cx - F * 0.66f, cy, cx + F * 0.66f, cy, line);
-        c.drawLine(cx, cy - F * 0.66f, cx, cy + F * 0.66f, line);
-        c.restore();
+        // 0.1.32 v7: crisp STATIC engraved gold symbols, no rotation, no clear-zone cut-outs. Same layout as the v7 reference.
+        SacredGeometryView.place(c, flowerLo, flowerHi, flower, w * 0.21f, h * 0.20f, m * 0.34f, dens);
+        SacredGeometryView.place(c, seedTopLo, seedTopHi, seedTop, w * 0.50f, h * 0.125f, m * 0.17f, dens);
+        SacredGeometryView.place(c, metatronLo, metatronHi, metatron, w * 0.79f, h * 0.21f, m * 0.32f, dens);
+        SacredGeometryView.place(c, yantraLo, yantraHi, yantra, w * 0.50f, h * 0.475f, m * 0.80f, dens);
+        SacredGeometryView.place(c, merkabaLo, merkabaHi, merkaba, w * 0.22f, h * 0.775f, m * 0.34f, dens);
+        SacredGeometryView.place(c, icosaLo, icosaHi, icosa, w * 0.77f, h * 0.775f, m * 0.32f, dens);
+        SacredGeometryView.place(c, seedBottomLo, seedBottomHi, seedBottom, w * 0.50f, h * 0.905f, m * 0.13f, dens);
     }
 }

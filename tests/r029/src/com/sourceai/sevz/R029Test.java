@@ -281,7 +281,7 @@ public class R029Test {
         ok(blueFamily(0xFF0A0F24) && blueFamily(0xFF3FE0FF) && blueFamily(0xFF7EC8F0) && !blueFamily(0xFFA66BFF) && !blueFamily(0xFF151112), "detector sanity (navy/cyan/sky flagged; violet/obsidian not)");
         // LockOverlay 0.1.28 intact
         ok(LuxuryTokens.lockCardWidthDp(1280f) == 360f && LuxuryTokens.lockKeySizeDp(360f) == 76f, "lock card 360dp / 76dp keys intact");
-        ok(LuxuryTokens.NIGHT_LOCK[6] == 0xFFE8A882 && LuxuryTokens.PEACH_SKY[6] == 0xFFE8A882 && LuxuryTokens.GLASS_DARK == 0xEB151112 && LuxuryTokens.GLASS_KEY == 0xF01E1816, "0.1.30 unified bold gradient + deep-blue glass cards intact");
+        ok(LuxuryTokens.NIGHT_LOCK[5] == 0xFFAE5B35 && LuxuryTokens.PEACH_SKY[5] == 0xFFAE5B35 && LuxuryTokens.GLASS_DARK == 0xEB151112 && LuxuryTokens.GLASS_KEY == 0xF01E1816, "0.1.30 unified bold gradient + deep-blue glass cards intact");
         String lo = app("LockOverlay.java"); ok(lo.contains("setFillViewport(true)") && lo.contains("new ScrollView(a)"), "lock ScrollView intact");
         ok(app("Theme.java").contains("#CC151112") && app("Kit.java").contains("#CC151112") && app("MainActivity.java").contains("0xCC151112"), "navy surfaces now warm obsidian #CC151112");
     }
@@ -299,7 +299,7 @@ public class R029Test {
         String lv = app("LiveVoiceActivity.java");
         ok(lv.contains("OfflineAsr.load(") && lv.contains("AsrPhrases.command(") && lv.contains("DeviceAccessActivity.spokenStatus(") && lv.contains("UniversalMemoryStore.get("), "live voice: real engine, voice commands, shared memory");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 45") && gr.contains("versionName '0.1.31'"), "version 0.1.29 / 43");
+        ok(gr.contains("versionCode 46") && gr.contains("versionName '0.1.32'"), "version 0.1.29 / 43");
         ok(src(".github/workflows/build.yml").contains("sh tests/r029/run.sh"), "r029 wired into CI");
         String[] mine = {"AsrPhrases", "OAuthPkce", "MemoryVectors", "HydrationManager", "HydrationRunner", "SelfUpdater", "SelfUpdateRunner", "UpdateProvider", "GoogleOAuth", "GoogleApis", "OAuthRedirectActivity", "UniversalMemoryStore", "SecureSettingsGate", "SpokenConfirm", "OfflineAsr", "AuthBrokerService", "EcosystemAuthBroker", "AdbBootstrap", "DeviceAccessActivity", "ConnectorsActivity", "BotsHubActivity", "LiveVoiceActivity"};
         for (String f : mine) { String s = app(f + ".java").toLowerCase(Locale.ROOT);

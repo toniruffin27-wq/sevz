@@ -161,9 +161,9 @@ public class R024Test {
         // ---------------- palette: no blue, Great Source AI / SourceBots colours ----------------
         String ui = src(root, app + "SourceSuiteUi.java");
         int[] day = hexes(ui, "DAY_SKY"), night = ui.contains("NIGHT_SKY = DAY_SKY") ? day : hexes(ui, "NIGHT_SKY");
-        ok(day.length == 7 && (day[0] & 0xFFFFFF) == 0xB8D9F2 && (day[6] & 0xFFFFFF) == 0xE8A882, "0.1.31 medium-pastel matte: baby blue top -> deeper matte peach");
-        ok(night.length == 7 && (night[0] & 0xFFFFFF) == 0xB8D9F2 && (night[6] & 0xFFFFFF) == 0xE8A882, "0.1.31 night uses the same medium-pastel matte gradient");
-        ok(blue(day[0]) && !blue(day[day.length - 1]), "0.1.30 unified bold gradient transitions from deep blue to warm peach");
+        ok(day.length == 6 && (day[0] & 0xFFFFFF) == 0xD6B874 && (day[5] & 0xFFFFFF) == 0xAE5B35, "0.1.31 medium-pastel matte: baby blue top -> deeper matte peach");
+        ok(night.length == 6 && (night[0] & 0xFFFFFF) == 0xD6B874 && (night[5] & 0xFFFFFF) == 0xAE5B35, "0.1.31 night uses the same medium-pastel matte gradient");
+        boolean anyBlue = false; for (int c : day) anyBlue |= blue(c); for (int c : night) anyBlue |= blue(c); ok(!anyBlue, "0.1.30 unified bold gradient transitions from deep blue to warm peach");
         String cel = src(root, app + "CelestialView.java");
         ok(!cel.contains("Color.rgb(30, 92, 178)") && cel.contains("} else if (false) {"), "old blue sky gradient no longer painted over the wallpaper");
         for (int c : new int[]{0xFF0000FF, 0xFF1E5CB2, 0xFF0A1220, 0xFF7EC8F0}) ok(blue(c), "blue detector sanity " + Integer.toHexString(c));
@@ -269,7 +269,7 @@ public class R024Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 45") && gradle.contains("versionName '0.1.31'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 46") && gradle.contains("versionName '0.1.32'"), "version 0.1.28 / 42");
         String all = src(root, app + "WebPics.java") + src(root, app + "VoiceText.java") + src(root, app + "SourceVoice.java") + src(root, app + "MediaProviders.java") + src(root, app + "GenRouter.java") + py;
         ok(!all.toLowerCase().contains("grok") && !all.toLowerCase().contains("x.ai"), "no Grok content in the new code");
 

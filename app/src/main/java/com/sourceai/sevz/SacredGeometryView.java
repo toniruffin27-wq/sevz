@@ -2,77 +2,82 @@ package com.sourceai.sevz;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Paint;
-import android.graphics.Shader;
-import android.os.SystemClock;
 import android.view.View;
 
 /**
- * 0.1.31 classic Source background layer for the luxury pages (Command Center, Connectors, Device access, Live voice)
- * and the 0110 lock screen: crisp metallic-gold Sri Yantra and tetrahedrons / star tetrahedron (Merkaba), continuously
- * rotating clockwise and counter-clockwise, redrawn on every display frame (60/120 Hz via postInvalidateOnAnimation).
- * Decorative only: never clickable, never focusable, and it does not consume touches, so everything above stays usable.
+ * 0.1.32 final approved v7 background layer for the luxury pages (Command Center, Connectors, Device access, Live voice)
+ * and the 0110 lock screen: crisp STATIC fine-line engraved gold sacred geometry, no rotation (Kate: leave rotation out).
+ * Layout follows the v7 reference: Flower of Life (upper left), Seed of Life (top centre), Metatron's Cube (upper right),
+ * Sri Yantra centrepiece, 3D Star Tetrahedron (lower left), 3D Icosahedron (lower right), small Seed of Life (bottom centre).
+ * Decorative only: never clickable, never focusable, and it does not consume touches.
  */
 final class SacredGeometryView extends View {
     private final float dens;
-    private final long t0 = SystemClock.uptimeMillis();
-    private final Sacred.Art yantraBig, yantraSmall, tetraA, tetraB, merkaba;
-    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private boolean running = true;
+    private final Sacred.Art flower, seedTop, metatron, yantra, merkaba, icosa, seedBottom;
+    private final Sacred.Art flowerHi, seedTopHi, metatronHi, yantraHi, merkabaHi, icosaHi, seedBottomHi;
+    private final Sacred.Art flowerLo, seedTopLo, metatronLo, yantraLo, merkabaLo, icosaLo, seedBottomLo;
+
+    /** Engraved fine-line metallic gold inks (RGB). */
+    static final int ENGRAVE_DEEP = 0x7D5512, ENGRAVE_MAIN = 0xA47620, ENGRAVE_BRIGHT = 0xE2BE62;
+    static final float ALPHA = 0.86f, STROKE_DP = 0.9f;
 
     SacredGeometryView(Context c) {
         super(c);
         dens = c.getResources().getDisplayMetrics().density;
         setClickable(false); setFocusable(false); setEnabled(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        float a = 0.62f, sw = 1.1f;
-        yantraBig = new Sacred.Art(Sacred.Kind.SRI_YANTRA, a, Sacred.Place.CENTER, 1f, dens, sw, 0xD4AF5A);
-        yantraSmall = new Sacred.Art(Sacred.Kind.SRI_YANTRA, a * 0.85f, Sacred.Place.CENTER, 1f, dens, sw, 0xC69D45);
-        tetraA = new Sacred.Art(Sacred.Kind.TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, 0xD4AF5A);
-        tetraB = new Sacred.Art(Sacred.Kind.TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, 0xC69D45);
-        merkaba = new Sacred.Art(Sacred.Kind.STAR_TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, 0xD4AF5A);
-        ring.setStyle(Paint.Style.STROKE);
+        float a = ALPHA, sw = STROKE_DP;
+        flower = art(Sacred.Kind.FLOWER_OF_LIFE, a, sw, ENGRAVE_MAIN);
+        seedTop = art(Sacred.Kind.SEED_OF_LIFE, a, sw, ENGRAVE_MAIN);
+        metatron = art(Sacred.Kind.METATRON, a * 0.9f, sw * 0.85f, ENGRAVE_MAIN);
+        yantra = art(Sacred.Kind.SRI_YANTRA, a, sw, ENGRAVE_MAIN);
+        merkaba = art(Sacred.Kind.STAR_TETRAHEDRON, a, sw, ENGRAVE_MAIN);
+        icosa = art(Sacred.Kind.ICOSAHEDRON, a, sw, ENGRAVE_MAIN);
+        seedBottom = art(Sacred.Kind.SEED_OF_LIFE, a, sw, ENGRAVE_MAIN);
+        flowerHi = art(Sacred.Kind.FLOWER_OF_LIFE, a * 0.55f, sw * 0.7f, ENGRAVE_BRIGHT);
+        seedTopHi = art(Sacred.Kind.SEED_OF_LIFE, a * 0.55f, sw * 0.7f, ENGRAVE_BRIGHT);
+        metatronHi = art(Sacred.Kind.METATRON, a * 0.5f, sw * 0.6f, ENGRAVE_BRIGHT);
+        yantraHi = art(Sacred.Kind.SRI_YANTRA, a * 0.55f, sw * 0.7f, ENGRAVE_BRIGHT);
+        merkabaHi = art(Sacred.Kind.STAR_TETRAHEDRON, a * 0.55f, sw * 0.7f, ENGRAVE_BRIGHT);
+        icosaHi = art(Sacred.Kind.ICOSAHEDRON, a * 0.55f, sw * 0.7f, ENGRAVE_BRIGHT);
+        seedBottomHi = art(Sacred.Kind.SEED_OF_LIFE, a * 0.55f, sw * 0.7f, ENGRAVE_BRIGHT);
+        flowerLo = art(Sacred.Kind.FLOWER_OF_LIFE, a * 0.6f, sw, ENGRAVE_DEEP);
+        seedTopLo = art(Sacred.Kind.SEED_OF_LIFE, a * 0.6f, sw, ENGRAVE_DEEP);
+        metatronLo = art(Sacred.Kind.METATRON, a * 0.55f, sw * 0.85f, ENGRAVE_DEEP);
+        yantraLo = art(Sacred.Kind.SRI_YANTRA, a * 0.6f, sw, ENGRAVE_DEEP);
+        merkabaLo = art(Sacred.Kind.STAR_TETRAHEDRON, a * 0.6f, sw, ENGRAVE_DEEP);
+        icosaLo = art(Sacred.Kind.ICOSAHEDRON, a * 0.6f, sw, ENGRAVE_DEEP);
+        seedBottomLo = art(Sacred.Kind.SEED_OF_LIFE, a * 0.6f, sw, ENGRAVE_DEEP);
     }
 
-    /** Clockwise degrees per second (negative = counter-clockwise). Alternating directions across the shapes. */
-    static final float SPIN_YANTRA_BIG = 1.5f, SPIN_MERKABA = -2.2f, SPIN_TETRA_A = 3.0f, SPIN_YANTRA_SMALL = -3.6f, SPIN_TETRA_B = 4.5f;
+    private Sacred.Art art(Sacred.Kind k, float a, float sw, int rgb) {
+        return new Sacred.Art(k, a, Sacred.Place.CENTER, 1f, dens, sw, rgb);
+    }
 
-    void setRunning(boolean on) { running = on; if (on) postInvalidateOnAnimation(); }
+    /** Static engraved placement: deep shadow down-right, bright highlight up-left, main line on top. No rotation. */
+    static void place(Canvas c, Sacred.Art lo, Sacred.Art hi, Sacred.Art main, float cx, float cy, float size, float dens) {
+        float e = Math.max(0.6f, 0.7f * dens);
+        draw(c, lo, cx + e, cy + e, size);
+        draw(c, hi, cx - e * 0.7f, cy - e * 0.7f, size);
+        draw(c, main, cx, cy, size);
+    }
 
-    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); running = true; postInvalidateOnAnimation(); }
-    @Override protected void onDetachedFromWindow() { running = false; super.onDetachedFromWindow(); }
-    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(v); if (v == VISIBLE) postInvalidateOnAnimation(); }
-
-    private static void place(Canvas c, Sacred.Art art, float cx, float cy, float size, float deg) {
-        c.save();
-        c.rotate(deg, cx, cy);
-        art.setBounds((int) (cx - size / 2), (int) (cy - size / 2), (int) (cx + size / 2), (int) (cy + size / 2));
+    private static void draw(Canvas c, Sacred.Art art, float cx, float cy, float size) {
+        art.setBounds(Math.round(cx - size / 2), Math.round(cy - size / 2), Math.round(cx + size / 2), Math.round(cy + size / 2));
         art.draw(c);
-        c.restore();
     }
 
     @Override protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
-        boolean moving = running && CelestialView.motionAllowed();
-        float t = moving ? (SystemClock.uptimeMillis() - t0) / 1000f : 2f;
         float m = Math.min(w, h);
-        float cx = w / 2f, cy = h * 0.52f, F = m * 0.86f;
-        place(c, yantraBig, cx, cy, F, t * SPIN_YANTRA_BIG);                                   // clockwise
-        place(c, merkaba, w * 0.16f, h * 0.82f, m * 0.40f, t * SPIN_MERKABA);                 // counter-clockwise
-        place(c, tetraA, w * 0.14f, h * 0.16f, m * 0.22f, t * SPIN_TETRA_A);                  // clockwise
-        place(c, yantraSmall, w * 0.87f, h * 0.18f, m * 0.24f, t * SPIN_YANTRA_SMALL);        // counter-clockwise
-        place(c, tetraB, w * 0.86f, h * 0.86f, m * 0.18f, t * SPIN_TETRA_B);                  // clockwise
-        // thin metallic-gold ring frame with a soft gleam sweeping around it
-        float gleam = (float) (0.5 + 0.5 * Math.sin(t * 0.6));
-        ring.setStrokeWidth(0.9f * dens);
-        ring.setShader(new LinearGradient(cx - F / 2, cy - F / 2, cx + F / 2, cy + F / 2,
-                new int[]{Color.argb(90, 198, 157, 69), Color.argb((int) (110 + 70 * gleam), 212, 175, 90), Color.argb(90, 198, 157, 69)}, null, Shader.TileMode.CLAMP));
-        c.drawCircle(cx, cy, F * 0.60f, ring);
-        c.drawCircle(cx, cy, F * 0.63f, ring);
-        ring.setShader(null);
-        if (moving && getWindowVisibility() == VISIBLE) postInvalidateOnAnimation();
+        place(c, flowerLo, flowerHi, flower, w * 0.21f, h * 0.20f, m * 0.34f, dens);
+        place(c, seedTopLo, seedTopHi, seedTop, w * 0.50f, h * 0.125f, m * 0.17f, dens);
+        place(c, metatronLo, metatronHi, metatron, w * 0.79f, h * 0.21f, m * 0.32f, dens);
+        place(c, yantraLo, yantraHi, yantra, w * 0.50f, h * 0.475f, m * 0.80f, dens);
+        place(c, merkabaLo, merkabaHi, merkaba, w * 0.22f, h * 0.775f, m * 0.34f, dens);
+        place(c, icosaLo, icosaHi, icosa, w * 0.77f, h * 0.775f, m * 0.32f, dens);
+        place(c, seedBottomLo, seedBottomHi, seedBottom, w * 0.50f, h * 0.905f, m * 0.13f, dens);
+        // static: no invalidate loop, no rotation
     }
 }

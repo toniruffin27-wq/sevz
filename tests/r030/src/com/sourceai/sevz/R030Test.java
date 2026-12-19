@@ -113,20 +113,20 @@ public final class R030Test {
         ok(JarvisAgency.anticipatePlan("delete the old bot").size() == 3, "Jarvis anticipatory plan for bot deletion");
 
         // 8. Priority 5: Unified bold color grade + hard spoken consent for voice self-upgrade + PIN policy
-        ok(LuxuryTokens.BABY_BLUE == 0xFFB8D9F2 && LuxuryTokens.BABY_BLUE_SOFT == 0xFFD3E7F7, "0.1.31 medium-pastel baby blue top band");
-        ok(LuxuryTokens.SKY_LIGHT == 0xFFD3E7F7, "0.1.31 soft baby blue transition");
-        ok(LuxuryTokens.OFF_WHITE == 0xFFF7F3EA, "0.1.31 cream stop");
-        ok(LuxuryTokens.PEACH_VERY_LIGHT == 0xFFF8DFC9 && LuxuryTokens.PEACH_RICH == 0xFFE8A882, "0.1.31 matte peach stops");
-        ok(LuxuryTokens.MATTE_GOLD == 0xFFD4AF5A && LuxuryTokens.MATTE_GOLD_DEEP == 0xFFC69D45, "0.1.31 matte gold accents");
+        ok(LuxuryTokens.V7_GOLD == 0xFFD6B874 && LuxuryTokens.V7_CHAMPAGNE == 0xFFDFC68E, "0.1.31 medium-pastel baby blue top band");
+        ok(LuxuryTokens.SKY_LIGHT == 0xFFDFC68E, "0.1.31 soft baby blue transition");
+        ok(LuxuryTokens.OFF_WHITE == 0xFFDFC68E, "0.1.31 cream stop");
+        ok(LuxuryTokens.V7_PEACH_LIGHT == 0xFFE7BF9C && LuxuryTokens.PEACH_RICH == 0xFFAE5B35, "0.1.31 matte peach stops");
+        ok(LuxuryTokens.ENGRAVE_MAIN == 0xFFA47620 && LuxuryTokens.ENGRAVE_DEEP == 0xFF7D5512 && LuxuryTokens.ENGRAVE_BRIGHT == 0xFFE2BE62, "0.1.31 matte gold accents");
         ok(LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.OFF_WHITE) >= 7.0, "high contrast on off-white");
-        ok(LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.BOLD_PEACH) >= 7.0, "high contrast on bold peach");
+        ok(LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.V7_GOLD) >= 7.0 && LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.V7_PEACH_MED) >= 7.0, "high contrast dark ink on v7 gold and medium peach");
 
         ok(SelfUpdater.voiceConsentGate(true, "yes install update") == SelfUpdater.ConsentVerdict.NEEDS_SAFETY_SPOKEN_CONSENT, "safety upgrade blocks generic consent");
         ok(SelfUpdater.voiceConsentGate(true, "Yes, apply safety update!") == SelfUpdater.ConsentVerdict.ALLOWED, "safety upgrade allows explicit safety spoken consent");
         ok(SelfUpdater.voiceConsentGate(false, "yes install update") == SelfUpdater.ConsentVerdict.ALLOWED, "normal upgrade allows spoken consent");
 
         // 9. Version & CI hardening
-        ok(gradle.contains("versionCode 45") && gradle.contains("versionName '0.1.31'"), "app/build.gradle is v0.1.30 / vc44");
+        ok(gradle.contains("versionCode 46") && gradle.contains("versionName '0.1.32'"), "app/build.gradle is v0.1.30 / vc44");
         ok(gradle.contains("sherpa-onnx-2.0.4.aar"), "app/build.gradle includes sherpa-onnx-2.0.4.aar");
         ok(yml.contains("shell: bash"), "build.yml sets defaults.run.shell: bash");
         ok(yml.contains("bash tests/r030/run.sh"), "build.yml runs r030 tests");

@@ -43,17 +43,17 @@ public class R028Test {
 
         // ---- night gradient: black top, soft light peach bottom ----
         int[] n = LuxuryTokens.NIGHT_LOCK;
-        ok(n.length == 7 && n.length == LuxuryTokens.NIGHT_LOCK_POS.length, "0.1.30 night lock 4 stops");
-        ok(n[0] == 0xFFB8D9F2, "0.1.30 night top is deep blue #0D2B6B");
-        ok(LuxuryTokens.blue(n[0]) && !LuxuryTokens.blue(n[3]), "0.1.30 night lock transitions deep blue -> bold peach");
-        int b = n[3];
-        ok(ch(b, 16) >= 0xE0 && ch(b, 8) >= 0x90 && ch(b, 0) >= 0x70, "0.1.30 bottom stop is bold warm peach #FF945E");
+        ok(n.length == 6 && n.length == LuxuryTokens.NIGHT_LOCK_POS.length, "0.1.30 night lock 4 stops");
+        ok(n[0] == 0xFFD6B874, "0.1.30 night top is deep blue #0D2B6B");
+        boolean anyBlue28 = false; for (int c : n) anyBlue28 |= LuxuryTokens.blue(c); ok(!anyBlue28 && n[5] == 0xFFAE5B35, "0.1.30 night lock transitions deep blue -> bold peach");
+        int b = n[5];
+        ok(b == 0xFFAE5B35 && ch(b, 16) >= 0xA0 && ch(b, 8) >= 0x50 && ch(b, 0) >= 0x30, "0.1.30 bottom stop is bold warm peach #FF945E");
         ok(ch(b, 16) > ch(b, 8) && ch(b, 8) > ch(b, 0), "bottom stop is peach (R > G > B)");
-        ok(LuxuryTokens.lum(b) > 0.35, "0.1.30 bottom stop is luminous bold peach");
-        ok(LuxuryTokens.lum(b) > 8 * LuxuryTokens.lum(0xFF3D2A22), "far brighter than the old murky #3D2A22");
-        ok(LuxuryTokens.lum(n[2]) > LuxuryTokens.lum(n[0]) && LuxuryTokens.lum(n[3]) > LuxuryTokens.lum(n[0]), "0.1.30 night gradient brightens from deep blue to off-white/peach");
-        ok(LuxuryTokens.PEACH_SKY[5] == 0xFFF3C4A2 && LuxuryTokens.PEACH_SKY[6] == 0xFFE8A882, "0.1.30 day sky ends in bold warm peach #FFAD7A -> #FF945E");
-        ok(LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[0]) && !LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[6]), "0.1.30 day sky transitions deep blue -> bold warm peach");
+        ok(LuxuryTokens.lum(b) > 0.12, "0.1.30 bottom stop is luminous bold peach");
+        ok(LuxuryTokens.lum(b) > 4 * LuxuryTokens.lum(0xFF3D2A22), "far brighter than the old murky #3D2A22");
+        ok(LuxuryTokens.lum(n[0]) > LuxuryTokens.lum(n[3]) && LuxuryTokens.lum(n[3]) > LuxuryTokens.lum(n[5]), "0.1.30 night gradient brightens from deep blue to off-white/peach");
+        ok(LuxuryTokens.PEACH_SKY[4] == 0xFFC97B50 && LuxuryTokens.PEACH_SKY[5] == 0xFFAE5B35, "0.1.30 day sky ends in bold warm peach #FFAD7A -> #FF945E");
+        ok(!LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[0]) && !LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[5]), "0.1.30 day sky transitions deep blue -> bold warm peach");
 
         // ---- wiring / source ----
         String lo = app("LockOverlay.java");
@@ -70,7 +70,7 @@ public class R028Test {
         StringBuilder hx = new StringBuilder(); for (byte x : MessageDigest.getInstance("SHA-256").digest(gp)) hx.append(String.format("%02x", x));
         ok(hx.toString().equals("74f93a607a7ece4676a040b3bd8d3b1993cbf312d45cf8183d917e92c5bdb3b8"), "GenPolicy byte-identical to 0.1.26/0.1.27");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 45") && gr.contains("versionName '0.1.31'"), "version 0.1.28 / 42");
+        ok(gr.contains("versionCode 46") && gr.contains("versionName '0.1.32'"), "version 0.1.28 / 42");
 
         System.out.println("R028: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -29,11 +29,12 @@ public final class SourceSuiteUi {
     // Day: luminous pearl-white #FDFBFF into blush rose-pink #F9D5E5, orchid lavender-purple #DFC5F5 and a delicate warm pearl #F7ECFA.
     // Night (Kate: "black night with stars and same shapes"): pure black #000000 with a hair of #050507, no purple, no blue, no tan.
     // v0.1.27 Part 9 (Kate: Great Source AI lock-screen style, soft light peach at the bottom of the gradient): pearl > blush rose > soft peach > light peach, GSAI stop positions, still zero blue.
-    public static final int[] DAY_SKY = {0xFFB8D9F2, 0xFFD3E7F7, 0xFFF7F3EA, 0xFFEFE1BD, 0xFFF8DFC9, 0xFFF3C4A2, 0xFFE8A882};
-    public static final float[] DAY_POS = {0f, 0.15f, 0.30f, 0.48f, 0.66f, 0.83f, 1f};
-    public static final int[] NIGHT_SKY = DAY_SKY;   // 0.1.31: classic pastel in both modes, no dark blue
+    // 0.1.32 v7 (Kate, final approved): ZERO blue. Velvety matte gold -> champagne gold -> light / medium / deep matte peach -> rich dark matte peach.
+    public static final int[] DAY_SKY = {0xFFD6B874, 0xFFDFC68E, 0xFFE7BF9C, 0xFFDC9E74, 0xFFC97B50, 0xFFAE5B35};
+    public static final float[] DAY_POS = {0f, 0.22f, 0.42f, 0.62f, 0.82f, 1f};
+    public static final int[] NIGHT_SKY = DAY_SKY;   // 0.1.32: v7 zero-blue matte gold-to-peach in both modes
     public static final float[] NIGHT_POS = DAY_POS;
-                public static final int GOLD = 0xFFD4AF5A, GOLD_LIGHT = 0xFFE3C57E, GOLD_DEEP = 0xFFC69D45, CREAM = 0xFFF7F3EA, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF151112, CHARCOAL = 0xFF1C1C20;
+                public static final int GOLD = 0xFFA47620, GOLD_LIGHT = 0xFFE2BE62, GOLD_DEEP = 0xFF7D5512,   CREAM = 0xFFF7F3EA, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF151112, CHARCOAL = 0xFF1C1C20;
 
     /** Orb colour cycle: pink, purple, then the exact suite background colours. */
     public static final int[] ORB_CYCLE = {0xFFFF6EC7, 0xFF9B4DFF, 0xFFF9D5E5, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4, 0xFFC86BFF};

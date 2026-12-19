@@ -13,7 +13,7 @@ public final class Sacred {
     private Sacred() {}
     static final int GOLD_RGB = 0xD4AF37;
 
-    public enum Kind { FLOWER_OF_LIFE, METATRON, SEED_OF_LIFE, SRI_YANTRA, HEXAGRAM, DIVIDER, TETRAHEDRON, STAR_TETRAHEDRON }
+    public enum Kind { FLOWER_OF_LIFE, METATRON, SEED_OF_LIFE, SRI_YANTRA, HEXAGRAM, DIVIDER, TETRAHEDRON, STAR_TETRAHEDRON, ICOSAHEDRON }
 
     /** Where the figure sits inside its bounds. */
     public enum Place { CENTER, TOP_RIGHT }
@@ -53,6 +53,7 @@ public final class Sacred {
                 case HEXAGRAM: hexagram(c, cx, cy, R); break;
                 case TETRAHEDRON: tetrahedron(c, cx, cy, R, false); break;
                 case STAR_TETRAHEDRON: tetrahedron(c, cx, cy, R, true); break;
+                case ICOSAHEDRON: icosahedron(c, cx, cy, R); break;
                 default: break;
             }
         }
@@ -202,6 +203,39 @@ public final class Sacred {
             }
             t.close();
         }
+
+
+        /** 0.1.32 3D icosahedron wireframe (orthographic projection): outer hexagon, inner triangle, vertex spokes. */
+        private void icosahedron(Canvas c, float cx, float cy, float R) {
+            float[][] v = new float[12][];
+            double phi = (1 + Math.sqrt(5)) / 2;
+            int n = 0;
+            for (int s1 = -1; s1 <= 1; s1 += 2) for (int s2 = -1; s2 <= 1; s2 += 2) {
+                v[n++] = new float[]{0, (float) s1, (float) (s2 * phi)};
+                v[n++] = new float[]{(float) s1, (float) (s2 * phi), 0};
+                v[n++] = new float[]{(float) (s1 * phi), 0, (float) s2};
+            }
+            // slight tilt so the projection reads as a solid, matching the reference
+            double ax = Math.toRadians(12), ay = Math.toRadians(18);
+            float[] px = new float[12], py = new float[12];
+            float maxr = 0;
+            for (int i = 0; i < 12; i++) {
+                double x = v[i][0], y = v[i][1], z = v[i][2];
+                double y1 = y * Math.cos(ax) - z * Math.sin(ax), z1 = y * Math.sin(ax) + z * Math.cos(ax);
+                double x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+                px[i] = (float) x2; py[i] = (float) -y1;
+                maxr = Math.max(maxr, (float) Math.hypot(px[i], py[i]));
+            }
+            float k = R * 0.92f / maxr;
+            double edge = 2.0; // adjacent vertices are 2 apart in these coordinates
+            for (int i = 0; i < 12; i++) for (int j = i + 1; j < 12; j++) {
+                double dx = v[i][0] - v[j][0], dy = v[i][1] - v[j][1], dz = v[i][2] - v[j][2];
+                if (Math.abs(Math.sqrt(dx * dx + dy * dy + dz * dz) - edge) < 0.01)
+                    c.drawLine(cx + px[i] * k, cy + py[i] * k, cx + px[j] * k, cy + py[j] * k, p);
+            }
+            c.drawCircle(cx, cy, R * 0.98f, faintCircle());
+        }
+        private Paint faintCircle() { Paint q = new Paint(p); q.setAlpha(Math.max(40, p.getAlpha() / 2)); return q; }
 
         /** Thin gold line with small circle nodes. */
         private void divider(Canvas c, Rect b) {

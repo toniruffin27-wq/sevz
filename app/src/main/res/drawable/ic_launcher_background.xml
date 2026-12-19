@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 0.1.31 unified medium-pastel matte launcher background, identical across SEVZ, SourceBots, Great Source AI, SourceHub:
-     baby blue #B8D9F2 (top band) -> #D3E7F7 -> cream #F7F3EA -> matte gold #EFE1BD -> #F8DFC9 -> #F3C4A2 -> deeper matte peach #E8A882. -->
+<!-- 0.1.32 v7 launcher background, identical across SEVZ, SourceBots, Great Source AI, SourceHub. ZERO blue:
+     velvety matte gold #D6B874 -> #DFC68E -> #E7BF9C -> #DC9E74 -> #C97B50 -> rich dark matte peach #AE5B35. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="54" android:startY="0" android:endX="54" android:endY="108">
-                <item android:offset="0.00" android:color="#FFB8D9F2" />
-                <item android:offset="0.15" android:color="#FFD3E7F7" />
-                <item android:offset="0.30" android:color="#FFF7F3EA" />
-                <item android:offset="0.48" android:color="#FFEFE1BD" />
-                <item android:offset="0.66" android:color="#FFF8DFC9" />
-                <item android:offset="0.83" android:color="#FFF3C4A2" />
-                <item android:offset="1.00" android:color="#FFE8A882" />
+                <item android:offset="0.00" android:color="#FFD6B874" />
+                <item android:offset="0.22" android:color="#FFDFC68E" />
+                <item android:offset="0.42" android:color="#FFE7BF9C" />
+                <item android:offset="0.62" android:color="#FFDC9E74" />
+                <item android:offset="0.82" android:color="#FFC97B50" />
+                <item android:offset="1.00" android:color="#FFAE5B35" />
             </gradient>
         </aapt:attr>
     </path>
