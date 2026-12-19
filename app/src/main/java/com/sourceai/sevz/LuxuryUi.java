@@ -63,7 +63,7 @@ final class LuxuryUi {
     static final class Sky extends Drawable {
         private final int[] colors; private final Paint p = new Paint(Paint.DITHER_FLAG);
         Sky(int[] colors) { this.colors = colors; }
-        @Override protected void onBoundsChange(Rect b) { p.setShader(new LinearGradient(0, b.top, 0, b.bottom, colors, LuxuryTokens.PEACH_POS, Shader.TileMode.CLAMP)); }
+        @Override protected void onBoundsChange(Rect b) { p.setShader(new LinearGradient(0, b.top, 0, b.bottom, colors, colors.length == LuxuryTokens.PEACH_POS.length ? LuxuryTokens.PEACH_POS : null, Shader.TileMode.CLAMP)); }
         @Override public void draw(Canvas c) { c.drawRect(getBounds(), p); }
         @Override public void setAlpha(int a) { p.setAlpha(a); }
         @Override public void setColorFilter(ColorFilter cf) { p.setColorFilter(cf); }
@@ -99,6 +99,7 @@ final class LuxuryUi {
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
         FrameLayout root = new FrameLayout(a);
         root.setBackground(sky(n));
+        root.addView(new SacredGeometryView(a), new FrameLayout.LayoutParams(-1, -1));   // 0.1.31 rotating metallic gold Sri Yantra + tetrahedrons
         root.setForeground(SourceSuiteUi.appBorder(a.getResources().getDisplayMetrics().density));
         LinearLayout col = new LinearLayout(a); col.setOrientation(LinearLayout.VERTICAL);
         int g = px(a, LuxuryTokens.GAP_M);

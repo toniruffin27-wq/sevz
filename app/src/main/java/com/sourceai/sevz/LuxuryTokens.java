@@ -1,40 +1,38 @@
 package com.sourceai.sevz;
 
 /**
- * 0.1.30 Unified Bold Color Grade shared across SEVZ, SourceBots, and Great Source AI (pure Java, unit-tested).
- * One shared color language — deep blue (#0D2B6B -> #1B4FBF) fading into luminous sky (#4B8DF0 -> #8EC0FA),
- * off-white (#FAF7F2), and bold warm peach (#FFAD7A -> #FF945E) with rich metallic gold (#E8B949 / #D49B2A) —
- * while SEVZ stays visually distinct through its centered serif voice sanctuary layout and celestial gold-line glyphs.
+ * 0.1.31 unified medium-pastel matte Source look (Kate, Dec 19 2026): medium-pastel matte baby blue only in the top ~15% band,
+ * then cream, soft matte gold, and matte peach from very light to deeper warm peach. No dark blue, not washed out. Pure Java, unit-tested.
  */
 final class LuxuryTokens {
     private LuxuryTokens() {}
 
-    static final int DEEP_BLUE  = 0xFF0D2B6B;
-    static final int ROYAL_BLUE = 0xFF1B4FBF;
-    static final int SKY_BLUE   = 0xFF4B8DF0;
-    static final int SKY_LIGHT  = 0xFF8EC0FA;
-    static final int OFF_WHITE  = 0xFFFAF7F2;
-    static final int WARM_PEACH = 0xFFFFAD7A;
-    static final int BOLD_PEACH = 0xFFFF945E;
-    static final int GOLD_RICH  = 0xFFE8B949;
-    static final int GOLD_DEEP  = 0xFFD49B2A;
+    /** 0.1.31 unified medium-pastel matte palette (Kate, Dec 19 2026) — identical on SEVZ, SourceBots, Great Source AI, SourceHub. */
+    static final int BABY_BLUE = 0xFFB8D9F2, BABY_BLUE_SOFT = 0xFFD3E7F7;
+    static final int OFF_WHITE = 0xFFF7F3EA, CREAM = 0xFFF7F3EA, GOLD_SHIMMER = 0xFFEFE1BD;
+    static final int PEACH_VERY_LIGHT = 0xFFF8DFC9, PEACH_LIGHT = 0xFFF3C4A2, PEACH_MID = 0xFFF3C4A2, PEACH_RICH = 0xFFE8A882;
+    static final int MATTE_GOLD = 0xFFD4AF5A, MATTE_GOLD_DEEP = 0xFFC69D45;
+    static final int GOLD_RICH = MATTE_GOLD, GOLD_DEEP = MATTE_GOLD_DEEP;
+    /** Top baby-blue band: ~15% of the screen height (1.5-2 in on the Tab S11). */
+    static final float BABY_BLUE_BAND = 0.15f;
 
-    /** Unified bold 7-stop vertical sky gradient (0.1.30). */
-    static final int[] PEACH_SKY = {DEEP_BLUE, ROYAL_BLUE, SKY_BLUE, SKY_LIGHT, OFF_WHITE, WARM_PEACH, BOLD_PEACH};
-    static final float[] PEACH_POS = {0f, 0.18f, 0.36f, 0.52f, 0.68f, 0.85f, 1f};
-    /** Night lock screen: deep blue top warming through luminous sky/off-white into bold warm peach at the bottom. */
-    static final int[] NIGHT_LOCK = {DEEP_BLUE, ROYAL_BLUE, OFF_WHITE, BOLD_PEACH};
-    static final float[] NIGHT_LOCK_POS = {0f, 0.35f, 0.72f, 1f};
-    static final int SOFT_PEACH = WARM_PEACH, LIGHT_PEACH = BOLD_PEACH;
+    /** Exact unified stops: baby blue (top band) -> soft baby blue -> cream -> matte pastel gold -> light / medium / deeper matte peach. */
+    static final int[] PEACH_SKY = {BABY_BLUE, BABY_BLUE_SOFT, OFF_WHITE, GOLD_SHIMMER, PEACH_VERY_LIGHT, PEACH_LIGHT, PEACH_RICH};
+    static final float[] PEACH_POS = {0f, 0.15f, 0.30f, 0.48f, 0.66f, 0.83f, 1f};
+    /** Same unified gradient on the lock screen in both modes (no dark blue). */
+    static final int[] NIGHT_LOCK = PEACH_SKY;
+    static final float[] NIGHT_LOCK_POS = PEACH_POS;
+    static final int SOFT_PEACH = PEACH_VERY_LIGHT, LIGHT_PEACH = PEACH_LIGHT, WARM_PEACH = PEACH_LIGHT, BOLD_PEACH = PEACH_RICH;
+    static final int SKY_LIGHT = BABY_BLUE_SOFT;
 
     /** Lock code shared by the suite (process-lifetime, cold start only). */
     static final String LOCK_CODE = "0110";
     static final int LOCK_DIGITS = 4;
 
     // text on off-white / bold warm peach sky (contrast >= 7:1)
-    static final int INK = 0xFF101D3B, INK_SOFT = 0xFF2B3E66, GOLD_INK = 0xFF7A5610;
+    static final int INK = 0xFF2A1A04, INK_SOFT = 0xFF5A4424, GOLD_INK = 0xFF7A5A12;
     // translucent glass cards over the unified gradient
-    static final int GLASS_DARK = 0xEB0D1B3E, GLASS_LIGHT = 0xEBFAF7F2, GLASS_KEY = 0xF0152852;
+    static final int GLASS_DARK = 0xEB151112, GLASS_LIGHT = 0xEBFFFDF8, GLASS_KEY = 0xF01E1816;
 
     // spacing (dp) for the Tab S11 (2560x1600, 120 Hz, S Pen, DeX/Multi-Window)
     static final int GAP_XS = 4, GAP_S = 8, GAP_M = 16, GAP_L = 24, GAP_XL = 32;

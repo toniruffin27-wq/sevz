@@ -47,6 +47,7 @@ final class LockOverlay {
         boolean night = LuxuryUi.night();
         FrameLayout ov = new FrameLayout(a); ov.setTag(TAG);
         ov.setBackground(LuxuryUi.sky(night));
+        ov.addView(new SacredGeometryView(a), new FrameLayout.LayoutParams(-1, -1));   // 0.1.31 classic rotating gold geometry
         ov.setClickable(true); ov.setFocusable(true);   // swallows every touch behind it
         ov.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 

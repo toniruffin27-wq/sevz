@@ -35,7 +35,7 @@ public final class Theme {
         if (!night) {
             // r11b "room" palette: the former white/cream chrome now uses the r11_room.webp
             // warm obsidian tones (0.1.29; navy retired) so bars and fields read as part of the room.
-            baseTop = c("#FDFBFF"); baseBottom = c("#FFD8BE");   // v0.1.27: GSAI lock-screen sky ends in soft light peach   // v0.1.25: pearl-white into blush rose-pink, no gold wash, no blue
+            baseTop = c("#B8D9F2"); baseBottom = c("#E8A882");   // 0.1.31 classic pastel baby blue top -> richer peach bottom   // v0.1.27: GSAI lock-screen sky ends in soft light peach   // v0.1.25: pearl-white into blush rose-pink, no gold wash, no blue
             hazeA = Color.argb(40, 223, 197, 245); hazeB = Color.argb(30, 249, 213, 229);
             starA = Color.rgb(247, 236, 250); starB = Color.rgb(223, 197, 245);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;
@@ -55,7 +55,7 @@ public final class Theme {
             pageText = c("#2A1A04"); pageSub = c("#4A3A22"); cardBg = c("#E6FFFDF8"); cardStroke = c("#D4AF37"); cardDivider = c("#33A8842A");
             accent = c("#5C4108"); accentText = Color.WHITE; navBg = c("#F2FFFDF8"); navSel = c("#FFF3E2B3"); chipBg = c("#FFFBF0D4"); dangerText = c("#B3261E");
         } else {
-            baseTop = c("#000000"); baseBottom = c("#050507");   // v0.1.25: pure black night, no purple, no blue, no tan wash
+            baseTop = c("#B8D9F2"); baseBottom = c("#E8A882");   // 0.1.31 classic pastel in night mode too (no dark blue)   // v0.1.25: pure black night, no purple, no blue, no tan wash
             hazeA = Color.argb(0, 0, 0, 0); hazeB = Color.argb(0, 0, 0, 0);
             starA = Color.WHITE; starB = Color.rgb(255, 238, 190);
             lineRgb = 0xD4AF37; geoAlpha = 0.07f; motifAlpha = 0.09f; lockAlpha = 0.25f;

@@ -157,7 +157,7 @@ public class R026Test {
         String man = new String(Files.readAllBytes(Paths.get(root, "app/src/main/AndroidManifest.xml")), "UTF-8");
         ok(man.contains("com.sourceai.permission.ECOSYSTEM_AUTH") && man.contains("android:protectionLevel=\"signature\""), "signature-level permission declared");
         String gr = new String(Files.readAllBytes(Paths.get(root, "app/build.gradle")), "UTF-8");
-        ok(gr.contains("versionCode 44") && gr.contains("versionName '0.1.30'"), "version bumped");
+        ok(gr.contains("versionCode 45") && gr.contains("versionName '0.1.31'"), "version bumped");
 
         System.out.println("R026: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -72,6 +72,9 @@ jobs:
       - name: Unit tests (r030 sherpa-onnx Zipformer, Keystore AES-GCM token, EcosystemBus, Jarvis agency, unified bold color grade, zero FLAG_SECURE, PDF, queued turns, deletion audit)
         run: bash tests/r030/run.sh
 
+      - name: Unit tests (r031 classic pastel baby-blue top band, no dark blue, rotating gold Sri Yantra + tetrahedrons, classic launcher icon)
+        run: bash tests/r031/run.sh
+
       - name: Offline speech engine & model (sherpa-onnx 2.0.4 AAR + streaming Zipformer EN ~70 MB, pinned SHA-256)
         run: bash scripts/fetch-asr-model.sh
 

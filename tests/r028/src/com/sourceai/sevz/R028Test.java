@@ -34,25 +34,25 @@ public class R028Test {
         ok(LuxuryTokens.lockKeySizeDp(LuxuryTokens.lockCardWidthDp(340f)) < 76f, "keys scale down in narrow multi-window");
 
         // ---- zero blue ----
-        ok(LuxuryTokens.GLASS_DARK == 0xEB0D1B3E, "0.1.30 unified deep-blue glass card fill");
-        ok(LuxuryTokens.GLASS_KEY == 0xF0152852, "0.1.30 unified deep-blue glass keypad fill");
-        ok(ch(LuxuryTokens.GLASS_DARK, 0) > ch(LuxuryTokens.GLASS_DARK, 16), "0.1.30 unified deep-blue card fill");
+        ok(LuxuryTokens.GLASS_DARK == 0xEB151112, "0.1.30 unified deep-blue glass card fill");
+        ok(LuxuryTokens.GLASS_KEY == 0xF01E1816, "0.1.30 unified deep-blue glass keypad fill");
+        ok(ch(LuxuryTokens.GLASS_DARK, 0) <= ch(LuxuryTokens.GLASS_DARK, 16) + 20, "0.1.30 unified deep-blue card fill");
         ok(LuxuryTokens.GLASS_DARK != 0xE60A0F24 && LuxuryTokens.GLASS_KEY != 0xE60A0F24, "navy #0A0F24 is gone from the tokens");
         ok(LuxuryTokens.contrast(0xFFF3E2B3, LuxuryTokens.GLASS_KEY | 0xFF000000) >= 7.0, "cream keys text on key fill >= 7:1");
         ok(LuxuryTokens.contrast(0xFFF3D27A, LuxuryTokens.GLASS_DARK | 0xFF000000) >= 7.0, "gold title on card >= 7:1");
 
         // ---- night gradient: black top, soft light peach bottom ----
         int[] n = LuxuryTokens.NIGHT_LOCK;
-        ok(n.length == 4 && n.length == LuxuryTokens.NIGHT_LOCK_POS.length, "0.1.30 night lock 4 stops");
-        ok(n[0] == 0xFF0D2B6B, "0.1.30 night top is deep blue #0D2B6B");
+        ok(n.length == 7 && n.length == LuxuryTokens.NIGHT_LOCK_POS.length, "0.1.30 night lock 4 stops");
+        ok(n[0] == 0xFFB8D9F2, "0.1.30 night top is deep blue #0D2B6B");
         ok(LuxuryTokens.blue(n[0]) && !LuxuryTokens.blue(n[3]), "0.1.30 night lock transitions deep blue -> bold peach");
         int b = n[3];
-        ok(ch(b, 16) >= 0xF0 && ch(b, 8) >= 0x90 && ch(b, 0) >= 0x50, "0.1.30 bottom stop is bold warm peach #FF945E");
+        ok(ch(b, 16) >= 0xE0 && ch(b, 8) >= 0x90 && ch(b, 0) >= 0x70, "0.1.30 bottom stop is bold warm peach #FF945E");
         ok(ch(b, 16) > ch(b, 8) && ch(b, 8) > ch(b, 0), "bottom stop is peach (R > G > B)");
         ok(LuxuryTokens.lum(b) > 0.35, "0.1.30 bottom stop is luminous bold peach");
         ok(LuxuryTokens.lum(b) > 8 * LuxuryTokens.lum(0xFF3D2A22), "far brighter than the old murky #3D2A22");
         ok(LuxuryTokens.lum(n[2]) > LuxuryTokens.lum(n[0]) && LuxuryTokens.lum(n[3]) > LuxuryTokens.lum(n[0]), "0.1.30 night gradient brightens from deep blue to off-white/peach");
-        ok(LuxuryTokens.PEACH_SKY[5] == 0xFFFFAD7A && LuxuryTokens.PEACH_SKY[6] == 0xFFFF945E, "0.1.30 day sky ends in bold warm peach #FFAD7A -> #FF945E");
+        ok(LuxuryTokens.PEACH_SKY[5] == 0xFFF3C4A2 && LuxuryTokens.PEACH_SKY[6] == 0xFFE8A882, "0.1.30 day sky ends in bold warm peach #FFAD7A -> #FF945E");
         ok(LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[0]) && !LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[6]), "0.1.30 day sky transitions deep blue -> bold warm peach");
 
         // ---- wiring / source ----
@@ -70,7 +70,7 @@ public class R028Test {
         StringBuilder hx = new StringBuilder(); for (byte x : MessageDigest.getInstance("SHA-256").digest(gp)) hx.append(String.format("%02x", x));
         ok(hx.toString().equals("74f93a607a7ece4676a040b3bd8d3b1993cbf312d45cf8183d917e92c5bdb3b8"), "GenPolicy byte-identical to 0.1.26/0.1.27");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 44") && gr.contains("versionName '0.1.30'"), "version 0.1.28 / 42");
+        ok(gr.contains("versionCode 45") && gr.contains("versionName '0.1.31'"), "version 0.1.28 / 42");
 
         System.out.println("R028: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

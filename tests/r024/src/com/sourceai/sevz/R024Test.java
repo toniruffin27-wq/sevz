@@ -160,9 +160,9 @@ public class R024Test {
 
         // ---------------- palette: no blue, Great Source AI / SourceBots colours ----------------
         String ui = src(root, app + "SourceSuiteUi.java");
-        int[] day = hexes(ui, "DAY_SKY"), night = hexes(ui, "NIGHT_SKY");
-        ok(day.length == 7 && (day[0] & 0xFFFFFF) == 0x0D2B6B && (day[6] & 0xFFFFFF) == 0xFF945E, "0.1.30 unified bold gradient: deep blue to bold warm peach");
-        ok(night.length == 4 && (night[0] & 0xFFFFFF) == 0x0D2B6B && (night[3] & 0xFFFFFF) == 0xFF945E, "0.1.30 unified bold night gradient");
+        int[] day = hexes(ui, "DAY_SKY"), night = ui.contains("NIGHT_SKY = DAY_SKY") ? day : hexes(ui, "NIGHT_SKY");
+        ok(day.length == 7 && (day[0] & 0xFFFFFF) == 0xB8D9F2 && (day[6] & 0xFFFFFF) == 0xE8A882, "0.1.31 medium-pastel matte: baby blue top -> deeper matte peach");
+        ok(night.length == 7 && (night[0] & 0xFFFFFF) == 0xB8D9F2 && (night[6] & 0xFFFFFF) == 0xE8A882, "0.1.31 night uses the same medium-pastel matte gradient");
         ok(blue(day[0]) && !blue(day[day.length - 1]), "0.1.30 unified bold gradient transitions from deep blue to warm peach");
         String cel = src(root, app + "CelestialView.java");
         ok(!cel.contains("Color.rgb(30, 92, 178)") && cel.contains("} else if (false) {"), "old blue sky gradient no longer painted over the wallpaper");
@@ -269,7 +269,7 @@ public class R024Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 44") && gradle.contains("versionName '0.1.30'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 45") && gradle.contains("versionName '0.1.31'"), "version 0.1.28 / 42");
         String all = src(root, app + "WebPics.java") + src(root, app + "VoiceText.java") + src(root, app + "SourceVoice.java") + src(root, app + "MediaProviders.java") + src(root, app + "GenRouter.java") + py;
         ok(!all.toLowerCase().contains("grok") && !all.toLowerCase().contains("x.ai"), "no Grok content in the new code");
 
@@ -289,7 +289,7 @@ public class R024Test {
     static int[] concat(int[] a, int[] b) { int[] o = Arrays.copyOf(a, a.length + b.length); System.arraycopy(b, 0, o, a.length, b.length); return o; }
     static int[] hexes(String src, String name) {
         int i = src.indexOf(name + " = {"); int j = src.indexOf('}', i);
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("0x[Ff][Ff]([0-9A-Fa-f]{6})").matcher(src.substring(i, j));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("0x[Ff][Ff]([0-9A-Fa-f]{6})").matcher((j < 0 ? src.substring(i, src.indexOf(';', i)) : src.substring(i, j)));
         List<Integer> l = new ArrayList<>(); while (m.find()) l.add(Integer.parseInt(m.group(1), 16));
         int[] o = new int[l.size()]; for (int k = 0; k < o.length; k++) o[k] = l.get(k); return o;
     }

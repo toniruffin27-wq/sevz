@@ -113,11 +113,11 @@ public final class R030Test {
         ok(JarvisAgency.anticipatePlan("delete the old bot").size() == 3, "Jarvis anticipatory plan for bot deletion");
 
         // 8. Priority 5: Unified bold color grade + hard spoken consent for voice self-upgrade + PIN policy
-        ok(LuxuryTokens.DEEP_BLUE == 0xFF0D2B6B && LuxuryTokens.ROYAL_BLUE == 0xFF1B4FBF, "unified deep blue stops");
-        ok(LuxuryTokens.SKY_BLUE == 0xFF4B8DF0 && LuxuryTokens.SKY_LIGHT == 0xFF8EC0FA, "unified sky stops");
-        ok(LuxuryTokens.OFF_WHITE == 0xFFFAF7F2, "unified off-white stop");
-        ok(LuxuryTokens.WARM_PEACH == 0xFFFFAD7A && LuxuryTokens.BOLD_PEACH == 0xFFFF945E, "unified bold warm peach stops");
-        ok(LuxuryTokens.GOLD_RICH == 0xFFE8B949 && LuxuryTokens.GOLD_DEEP == 0xFFD49B2A, "rich metallic gold accents");
+        ok(LuxuryTokens.BABY_BLUE == 0xFFB8D9F2 && LuxuryTokens.BABY_BLUE_SOFT == 0xFFD3E7F7, "0.1.31 medium-pastel baby blue top band");
+        ok(LuxuryTokens.SKY_LIGHT == 0xFFD3E7F7, "0.1.31 soft baby blue transition");
+        ok(LuxuryTokens.OFF_WHITE == 0xFFF7F3EA, "0.1.31 cream stop");
+        ok(LuxuryTokens.PEACH_VERY_LIGHT == 0xFFF8DFC9 && LuxuryTokens.PEACH_RICH == 0xFFE8A882, "0.1.31 matte peach stops");
+        ok(LuxuryTokens.MATTE_GOLD == 0xFFD4AF5A && LuxuryTokens.MATTE_GOLD_DEEP == 0xFFC69D45, "0.1.31 matte gold accents");
         ok(LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.OFF_WHITE) >= 7.0, "high contrast on off-white");
         ok(LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.BOLD_PEACH) >= 7.0, "high contrast on bold peach");
 
@@ -126,7 +126,7 @@ public final class R030Test {
         ok(SelfUpdater.voiceConsentGate(false, "yes install update") == SelfUpdater.ConsentVerdict.ALLOWED, "normal upgrade allows spoken consent");
 
         // 9. Version & CI hardening
-        ok(gradle.contains("versionCode 44") && gradle.contains("versionName '0.1.30'"), "app/build.gradle is v0.1.30 / vc44");
+        ok(gradle.contains("versionCode 45") && gradle.contains("versionName '0.1.31'"), "app/build.gradle is v0.1.30 / vc44");
         ok(gradle.contains("sherpa-onnx-2.0.4.aar"), "app/build.gradle includes sherpa-onnx-2.0.4.aar");
         ok(yml.contains("shell: bash"), "build.yml sets defaults.run.shell: bash");
         ok(yml.contains("bash tests/r030/run.sh"), "build.yml runs r030 tests");

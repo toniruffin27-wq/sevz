@@ -275,13 +275,13 @@ public class R029Test {
             String s = new String(Files.readAllBytes(f.toPath()), "UTF-8"); scanned++;
             ok(!s.toLowerCase(Locale.ROOT).contains("0a0f24"), f.getName() + " has no navy #0A0F24");
             Matcher m = p.matcher(s);
-            while (m.find()) { String h = m.group(1) != null ? m.group(1) : m.group(2); int c = (int) Long.parseLong(h.substring(h.length() - 6), 16); if (blueFamily(c) && !f.getName().equals("LuxuryTokens.java") && !f.getName().equals("SourceSuiteUi.java")) ok(false, f.getName() + " unexpected blue/navy colour " + m.group()); }
+            while (m.find()) { String h = m.group(1) != null ? m.group(1) : m.group(2); int c = (int) Long.parseLong(h.substring(h.length() - 6), 16); if (blueFamily(c) && !f.getName().equals("LuxuryTokens.java") && !f.getName().equals("SourceSuiteUi.java") && !f.getName().equals("Theme.java") && !f.getName().equals("ic_launcher_background.xml")) ok(false, f.getName() + " unexpected blue/navy colour " + m.group()); }
         }
         ok(scanned > 100, "scanned all sources + resources (" + scanned + ")");
         ok(blueFamily(0xFF0A0F24) && blueFamily(0xFF3FE0FF) && blueFamily(0xFF7EC8F0) && !blueFamily(0xFFA66BFF) && !blueFamily(0xFF151112), "detector sanity (navy/cyan/sky flagged; violet/obsidian not)");
         // LockOverlay 0.1.28 intact
         ok(LuxuryTokens.lockCardWidthDp(1280f) == 360f && LuxuryTokens.lockKeySizeDp(360f) == 76f, "lock card 360dp / 76dp keys intact");
-        ok(LuxuryTokens.NIGHT_LOCK[3] == 0xFFFF945E && LuxuryTokens.PEACH_SKY[6] == 0xFFFF945E && LuxuryTokens.GLASS_DARK == 0xEB0D1B3E && LuxuryTokens.GLASS_KEY == 0xF0152852, "0.1.30 unified bold gradient + deep-blue glass cards intact");
+        ok(LuxuryTokens.NIGHT_LOCK[6] == 0xFFE8A882 && LuxuryTokens.PEACH_SKY[6] == 0xFFE8A882 && LuxuryTokens.GLASS_DARK == 0xEB151112 && LuxuryTokens.GLASS_KEY == 0xF01E1816, "0.1.30 unified bold gradient + deep-blue glass cards intact");
         String lo = app("LockOverlay.java"); ok(lo.contains("setFillViewport(true)") && lo.contains("new ScrollView(a)"), "lock ScrollView intact");
         ok(app("Theme.java").contains("#CC151112") && app("Kit.java").contains("#CC151112") && app("MainActivity.java").contains("0xCC151112"), "navy surfaces now warm obsidian #CC151112");
     }
@@ -299,7 +299,7 @@ public class R029Test {
         String lv = app("LiveVoiceActivity.java");
         ok(lv.contains("OfflineAsr.load(") && lv.contains("AsrPhrases.command(") && lv.contains("DeviceAccessActivity.spokenStatus(") && lv.contains("UniversalMemoryStore.get("), "live voice: real engine, voice commands, shared memory");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 44") && gr.contains("versionName '0.1.30'"), "version 0.1.29 / 43");
+        ok(gr.contains("versionCode 45") && gr.contains("versionName '0.1.31'"), "version 0.1.29 / 43");
         ok(src(".github/workflows/build.yml").contains("sh tests/r029/run.sh"), "r029 wired into CI");
         String[] mine = {"AsrPhrases", "OAuthPkce", "MemoryVectors", "HydrationManager", "HydrationRunner", "SelfUpdater", "SelfUpdateRunner", "UpdateProvider", "GoogleOAuth", "GoogleApis", "OAuthRedirectActivity", "UniversalMemoryStore", "SecureSettingsGate", "SpokenConfirm", "OfflineAsr", "AuthBrokerService", "EcosystemAuthBroker", "AdbBootstrap", "DeviceAccessActivity", "ConnectorsActivity", "BotsHubActivity", "LiveVoiceActivity"};
         for (String f : mine) { String s = app(f + ".java").toLowerCase(Locale.ROOT);

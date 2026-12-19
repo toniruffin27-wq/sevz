@@ -35,7 +35,7 @@ public class CelestialView extends View {
     private final long t0 = SystemClock.uptimeMillis();
 
     /** v0.1.25 metallic gold inks for the sacred geometry (RGB): bright #FFD87A, mid #E6BE68, deep #C89B3C. */
-    static final int GOLD_BRIGHT = 0xFFD87A, GOLD_MID = 0xE6BE68, GOLD_DEEP = 0xC89B3C;
+    static final int GOLD_BRIGHT = 0xD4AF5A, GOLD_MID = 0xD4AF5A, GOLD_DEEP = 0xC69D45;   // 0.1.31 matte gold
     static final float SHAPE_ALPHA_NIGHT = 0.62f, SHAPE_ALPHA_DAY = 0.78f, SHAPE_STROKE_DP = 1.0f;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -70,11 +70,11 @@ public class CelestialView extends View {
         room = S.p().getBoolean("roomBg", false);
         // v0.1.25 (Kate): every sacred-geometry shape in luminous metallic gold, in Day and Night; they keep rotating (see drawGeometry).
         float a = night ? SHAPE_ALPHA_NIGHT : SHAPE_ALPHA_DAY, sw = SHAPE_STROKE_DP;
-        flower = new Sacred.Art(Sacred.Kind.FLOWER_OF_LIFE, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
-        metatron = new Sacred.Art(Sacred.Kind.METATRON, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_MID);
-        hexagram = new Sacred.Art(Sacred.Kind.HEXAGRAM, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
-        seed = new Sacred.Art(Sacred.Kind.SEED_OF_LIFE, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
-        hexSmall = new Sacred.Art(Sacred.Kind.HEXAGRAM, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
+        flower = new Sacred.Art(Sacred.Kind.SRI_YANTRA, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
+        metatron = new Sacred.Art(Sacred.Kind.STAR_TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_MID);
+        hexagram = new Sacred.Art(Sacred.Kind.SRI_YANTRA, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
+        seed = new Sacred.Art(Sacred.Kind.TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, night ? GOLD_BRIGHT : GOLD_DEEP);
+        hexSmall = new Sacred.Art(Sacred.Kind.TETRAHEDRON, a, Sacred.Place.CENTER, 1f, dens, sw, GOLD_MID);
         line.setStyle(Paint.Style.STROKE);
         Random r = new Random(1618);
         int n = night ? 150 : 0;   // extra twinkling stars over the starfield picture
@@ -134,10 +134,10 @@ public class CelestialView extends View {
         float m = Math.min(w, h);
         float ox = w * orbX, oy = h * orbY;   // sun / moon position
         // v0.1.22: sun/moon art removed so the suite wallpaper shows as-is
-        if (night) drawStars(c, w, h, t);   // v0.1.25: twinkling stars on the pure black night sky
+        // 0.1.31: classic pastel sky in both modes; the old white night stars are not drawn over it
         if (geo) drawGeometry(c, w, h, m, ox, oy, t);
 
-        if (moving) postInvalidateDelayed(33);
+        if (moving) postInvalidateOnAnimation();   // 0.1.31: one redraw per display frame (60/120 Hz)
     }
 
     /** Sun / moon radius in px (shared with the geometry clear zone). */
@@ -235,27 +235,27 @@ public class CelestialView extends View {
         android.graphics.Path zone = new android.graphics.Path();
         zone.addCircle(ox, oy, orbR(m) * 2.6f, android.graphics.Path.Direction.CW);
         c.clipOutPath(zone);
-        // Flower of Life, large and centred, one turn every 4 minutes
+        // 0.1.31 Sri Yantra, large and centred, turning clockwise
         float F = m * 0.86f;
         c.save(); c.rotate(t * 1.5f, w / 2f, h * 0.52f);
         flower.setBounds((int) (w / 2f - F / 2), (int) (h * 0.52f - F / 2), (int) (w / 2f + F / 2), (int) (h * 0.52f + F / 2)); flower.draw(c);
         c.restore();
-        // Metatron's Cube, lower left, turning the other way
+        // 0.1.31 star tetrahedron (Merkaba), lower left, counter-clockwise
         float M = m * 0.42f, mx = w * 0.16f, my = h * 0.82f;
         c.save(); c.rotate(-t * 2.4f, mx, my);
         metatron.setBounds((int) (mx - M / 2), (int) (my - M / 2), (int) (mx + M / 2), (int) (my + M / 2)); metatron.draw(c);
         c.restore();
-        // Seed of Life, upper left
+        // 0.1.31 tetrahedron, upper left, clockwise
         float Sd = m * 0.22f, sx0 = w * 0.14f, sy0 = h * 0.14f;
         c.save(); c.rotate(t * 3f, sx0, sy0);
         seed.setBounds((int) (sx0 - Sd / 2), (int) (sy0 - Sd / 2), (int) (sx0 + Sd / 2), (int) (sy0 + Sd / 2)); seed.draw(c);
         c.restore();
-        // hexagram, upper right
+        // 0.1.31 small Sri Yantra, upper right, counter-clockwise
         float Hx = m * 0.20f, gx = w * 0.88f, gy = h * 0.18f;
         c.save(); c.rotate(-t * 4f, gx, gy);
         hexagram.setBounds((int) (gx - Hx / 2), (int) (gy - Hx / 2), (int) (gx + Hx / 2), (int) (gy + Hx / 2)); hexagram.draw(c);
         c.restore();
-        // small hexagram, lower right
+        // 0.1.31 tetrahedron, lower right, clockwise
         float Hs = m * 0.16f, hx = w * 0.86f, hy = h * 0.86f;
         c.save(); c.rotate(t * 5f, hx, hy);
         hexSmall.setBounds((int) (hx - Hs / 2), (int) (hy - Hs / 2), (int) (hx + Hs / 2), (int) (hy + Hs / 2)); hexSmall.draw(c);

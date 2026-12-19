@@ -13,7 +13,7 @@ public final class Sacred {
     private Sacred() {}
     static final int GOLD_RGB = 0xD4AF37;
 
-    public enum Kind { FLOWER_OF_LIFE, METATRON, SEED_OF_LIFE, SRI_YANTRA, HEXAGRAM, DIVIDER }
+    public enum Kind { FLOWER_OF_LIFE, METATRON, SEED_OF_LIFE, SRI_YANTRA, HEXAGRAM, DIVIDER, TETRAHEDRON, STAR_TETRAHEDRON }
 
     /** Where the figure sits inside its bounds. */
     public enum Place { CENTER, TOP_RIGHT }
@@ -51,6 +51,8 @@ public final class Sacred {
                 case SEED_OF_LIFE: seed(c, cx, cy, R); break;
                 case SRI_YANTRA: sriYantra(c, cx, cy, R); break;
                 case HEXAGRAM: hexagram(c, cx, cy, R); break;
+                case TETRAHEDRON: tetrahedron(c, cx, cy, R, false); break;
+                case STAR_TETRAHEDRON: tetrahedron(c, cx, cy, R, true); break;
                 default: break;
             }
         }
@@ -168,6 +170,37 @@ public final class Sacred {
             }
             g.close();
             c.drawPath(g, p);
+        }
+
+        /** 0.1.31 tetrahedron (3D wireframe: outer triangle + three edges to the inner vertex) or, for the Merkaba, the
+         *  star tetrahedron: upward + downward tetrahedra interlaced (hexagram outline with both inner vertices joined). */
+        private void tetrahedron(Canvas c, float cx, float cy, float R, boolean star) {
+            float r = R * 0.92f;
+            Path t = new Path();
+            tri(t, cx, cy, r, true);
+            c.drawPath(t, p);
+            float ix = cx, iy = cy + r * 0.18f;
+            for (int k = 0; k < 3; k++) {
+                double a = Math.toRadians(-90 + 120 * k);
+                c.drawLine(ix, iy, cx + (float) (r * Math.cos(a)), cy + (float) (r * Math.sin(a)), p);
+            }
+            if (star) {
+                t.reset(); tri(t, cx, cy, r, false); c.drawPath(t, p);
+                float jx = cx, jy = cy - r * 0.18f;
+                for (int k = 0; k < 3; k++) {
+                    double a = Math.toRadians(90 + 120 * k);
+                    c.drawLine(jx, jy, cx + (float) (r * Math.cos(a)), cy + (float) (r * Math.sin(a)), p);
+                }
+            }
+        }
+        private static void tri(Path t, float cx, float cy, float r, boolean up) {
+            double off = up ? -90 : 90;
+            for (int k = 0; k < 3; k++) {
+                double a = Math.toRadians(off + 120 * k);
+                float x = cx + (float) (r * Math.cos(a)), y = cy + (float) (r * Math.sin(a));
+                if (k == 0) t.moveTo(x, y); else t.lineTo(x, y);
+            }
+            t.close();
         }
 
         /** Thin gold line with small circle nodes. */

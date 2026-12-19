@@ -96,20 +96,20 @@ public class R025Test {
 
         // ---------------- palette (v0.1.25 pearl/rose/lavender, obsidian/amethyst/plum) and orb untouched ----------------
         String suite = src(root, app + "SourceSuiteUi.java");
-        ok(suite.contains("0xFF0D2B6B, 0xFF1B4FBF, 0xFF4B8DF0, 0xFF8EC0FA, 0xFFFAF7F2, 0xFFFFAD7A, 0xFFFF945E"), "0.1.30 unified bold color grade in SourceSuiteUi");
+        ok(suite.contains("0xFFB8D9F2, 0xFFD3E7F7, 0xFFF7F3EA, 0xFFEFE1BD, 0xFFF8DFC9, 0xFFF3C4A2, 0xFFE8A882"), "0.1.30 unified bold color grade in SourceSuiteUi");
         ok(!suite.contains("DAY_SKY = {0xFFFBF7EE") && !suite.contains("0xFF3B3330}") && !suite.contains("0xFF211233"), "old gold/peach wallpaper stops are gone");
         String theme = src(root, app + "Theme.java");
-        ok(theme.contains("baseTop = c(\"#FDFBFF\")") && theme.contains("baseTop = c(\"#000000\")") && theme.contains("baseBottom = c(\"#050507\")") && !theme.contains("#211233") && !theme.contains("Color.rgb(200, 215, 255)"), "Theme bases follow the new palette, no blue star tint");
+        ok(theme.contains("baseTop = c(\"#B8D9F2\")") && theme.contains("baseBottom = c(\"#E8A882\")") && !theme.contains("#211233") && !theme.contains("Color.rgb(200, 215, 255)"), "Theme bases follow the new palette, no blue star tint");
         ok(new File(root, app + "PlasmaStarOrb.java").exists() && src(root, app + "PlasmaStarOrb.java").length() > 10000, "PlasmaStarOrb present");
 
         // ---------------- night: black sky with twinkling stars; shapes in metallic gold and still rotating ----------------
         String cv = src(root, app + "CelestialView.java");
-        ok(cv.contains("GOLD_BRIGHT = 0xFFD87A, GOLD_MID = 0xE6BE68, GOLD_DEEP = 0xC89B3C"), "shape inks are #FFD87A / #E6BE68 / #C89B3C");
+        ok(cv.contains("GOLD_BRIGHT = 0xD4AF5A, GOLD_MID = 0xD4AF5A, GOLD_DEEP = 0xC69D45"), "0.1.31 matte gold shape inks #D4AF5A / #C69D45");
         ok(!cv.contains("int ink = night ? 0xE6CC7A : 0xFFFFFF"), "no white day shapes");
-        for (String k : new String[]{"FLOWER_OF_LIFE", "METATRON", "HEXAGRAM", "SEED_OF_LIFE"}) ok(cv.contains("Sacred.Kind." + k + ", a, Sacred.Place.CENTER, 1f, dens, sw, ") && cv.contains("GOLD_"), "gold sacred shape: " + k);
+        for (String k : new String[]{"SRI_YANTRA", "STAR_TETRAHEDRON", "TETRAHEDRON"}) ok(cv.contains("Sacred.Kind." + k + ", a, Sacred.Place.CENTER, 1f, dens, sw, ") && cv.contains("GOLD_"), "gold sacred shape: " + k);
         ok(cv.contains("SHAPE_STROKE_DP = 1.0f") && cv.contains("Paint.ANTI_ALIAS_FLAG"), "crisp anti-aliased shape strokes");
         ok(cv.contains("c.rotate(t * 1.5f") && cv.contains("c.rotate(-t * 2.4f") && cv.contains("c.rotate(t * 3f") && cv.contains("c.rotate(-t * 4f") && cv.contains("c.rotate(t * 5f"), "all five sacred shapes still rotate");
-        ok(cv.contains("if (night) drawStars(c, w, h, t);") && cv.contains("int n = night ? 150 : 0;") && cv.contains("Math.sin(t * ssp[i] + sph[i])"), "night draws twinkling stars");
+        ok(cv.contains("int n = night ? 150 : 0;") && cv.contains("Math.sin(t * ssp[i] + sph[i])"), "star twinkle math kept; 0.1.31 classic pastel sky draws no white night stars");
         ok(cv.indexOf("drawStars(c, w, h, t);") < cv.indexOf("if (geo) drawGeometry"), "stars sit behind the shapes");
         ok(!cv.contains("225, 233, 255") && !cv.contains("205, 218, 255"), "no blue star or moon-halo tints");
         ok(cv.contains("Color.argb(120, 255, 216, 122)") && cv.contains("Color.argb(150, 200, 155, 60)"), "frame circles and cross lines in gold");
@@ -133,7 +133,7 @@ public class R025Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 44") && gradle.contains("versionName '0.1.30'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 45") && gradle.contains("versionName '0.1.31'"), "version 0.1.28 / 42");
 
         System.out.println("R025: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
