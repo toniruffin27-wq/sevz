@@ -110,15 +110,15 @@ public class R027Test {
         ok("silence".equals(v.vadOnly(quiet, 20)), "idle silence");
 
         // ---------------- Part 9 luxury tokens ----------------
-        ok(LuxuryTokens.PEACH_SKY[3] == 0xFFFFD8BE && LuxuryTokens.PEACH_SKY[2] == 0xFFFFE5D4, "sky ends in GSAI soft light peach #FFE5D4 > #FFD8BE");
-        ok(Arrays.equals(LuxuryTokens.PEACH_POS, new float[]{0f, 0.35f, 0.72f, 1f}), "GSAI lock-screen stop positions");
-        for (int c : LuxuryTokens.PEACH_SKY) ok(!LuxuryTokens.blue(c), "peach sky has no blue " + Integer.toHexString(c));
-        ok(LuxuryTokens.NIGHT_LOCK[0] == 0xFF000000 && LuxuryTokens.NIGHT_LOCK[3] == 0xFFF5C6AA, "night lock: black into soft light peach (superseded 0.1.28; see r028)");
+        ok(LuxuryTokens.PEACH_SKY[0] == 0xFF0D2B6B && LuxuryTokens.PEACH_SKY[6] == 0xFFFF945E, "0.1.30 unified bold gradient: deep blue to bold warm peach");
+        ok(LuxuryTokens.PEACH_POS.length == 7 && LuxuryTokens.PEACH_POS[0] == 0f && LuxuryTokens.PEACH_POS[6] == 1f, "0.1.30 unified 7-stop gradient positions");
+        ok(LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[0]) && !LuxuryTokens.blue(LuxuryTokens.PEACH_SKY[6]), "0.1.30 unified deep blue -> warm peach");
+        ok(LuxuryTokens.NIGHT_LOCK[0] == 0xFF0D2B6B && LuxuryTokens.NIGHT_LOCK[3] == 0xFFFF945E, "0.1.30 unified night lock gradient");
         ok(LuxuryTokens.contrast(LuxuryTokens.INK, LuxuryTokens.LIGHT_PEACH) >= 7.0, "ink on peach >= 7:1");
         ok(LuxuryTokens.contrast(0xFFF4E4C1, LuxuryTokens.GLASS_DARK | 0xFF000000) >= 7.0, "cream on glass >= 7:1");
         ok(LuxuryTokens.TOUCH_MIN >= 48 && LuxuryTokens.MOTION_FAST < LuxuryTokens.MOTION_MED && LuxuryTokens.MOTION_MED < LuxuryTokens.MOTION_SLOW && LuxuryTokens.MOTION_SLOW <= 400, "48dp targets, short eased motion");
         String suite = app("SourceSuiteUi.java");
-        ok(suite.contains("DAY_SKY = {0xFFFDFBFF, 0xFFF9D5E5, 0xFFFFE5D4, 0xFFFFD8BE}"), "every Kit page sky (CelestialView wallpaper) ends in peach");
+        ok(suite.contains("DAY_SKY = {0xFF0D2B6B, 0xFF1B4FBF, 0xFF4B8DF0, 0xFF8EC0FA, 0xFFFAF7F2, 0xFFFFAD7A, 0xFFFF945E}"), "0.1.30 unified bold sky in SourceSuiteUi");
         ok(app("Theme.java").contains("baseBottom = c(\"#FFD8BE\")"), "Theme day base ends in peach");
 
         // ---------------- ADB bootstrap ----------------
@@ -171,7 +171,7 @@ public class R027Test {
         StringBuilder hx = new StringBuilder(); for (byte x : MessageDigest.getInstance("SHA-256").digest(gp)) hx.append(String.format("%02x", x));
         ok(hx.toString().equals("74f93a607a7ece4676a040b3bd8d3b1993cbf312d45cf8183d917e92c5bdb3b8"), "GenPolicy (minor-safety / explicit-content filters) byte-identical to 0.1.26");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 43") && gr.contains("versionName '0.1.29'"), "version 0.1.28 / 42 (bumped; r028 owns the exact check)");
+        ok(gr.contains("versionCode 44") && gr.contains("versionName '0.1.30'"), "version 0.1.28 / 42 (bumped; r028 owns the exact check)");
 
         System.out.println("R027: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -50,10 +50,17 @@ public class BotsHubActivity extends Activity {
         return text;
     };
 
-    static String token() { return S.p().getString("sourcebotsToken", ""); }
+    static String token() {
+        String legacy = S.p().getString("sourcebotsToken", "");
+        if (legacy != null && !legacy.isEmpty() && S.app != null) {
+            if (RuntimeTokenStore.save(S.app, legacy)) S.p().edit().remove("sourcebotsToken").apply();
+        }
+        String enc = S.app == null ? null : RuntimeTokenStore.load(S.app);
+        return enc == null ? "" : enc;
+    }
     static CommandCenterClient client() { return new CommandCenterClient(HTTP, token()); }
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); S.init(this); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); S.init(this); LuxuryUi.enableHighRefresh(this); }
     @Override protected void onResume() { super.onResume(); build(); LockOverlay.guard(this, this::build); }
 
     private void bg(Runnable r) { new Thread(r, "cc-hub").start(); }
@@ -70,11 +77,11 @@ public class BotsHubActivity extends Activity {
 
         LinearLayout conn = LuxuryUi.card(this, body, "SourceBots runtime");
         TextView health = LuxuryUi.body(this, conn, "Checking 127.0.0.1:" + CommandCenterClient.SOURCEBOTS_PORT + " …");
-        LuxuryUi.small(this, conn, "Runtime token: in SourceBots open Settings > Bot runtime > Copy token, then paste it here once. It stays only on this tablet.");
+        LuxuryUi.small(this, conn, "Runtime token: encrypted at rest with Android Keystore AES-256-GCM. Paste once from SourceBots > Bot runtime.");
         EditText tok = LuxuryUi.field(this, conn, "SourceBots runtime token", token(), true);
         LinearLayout tr = LuxuryUi.row(this, conn);
         LuxuryUi.inRow(this, tr, "Paste", false, v -> { ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE); ClipData cd = cm == null ? null : cm.getPrimaryClip(); if (cd != null && cd.getItemCount() > 0) tok.setText(String.valueOf(cd.getItemAt(0).coerceToText(this)).trim()); });
-        LuxuryUi.inRow(this, tr, "Save token", true, v -> { S.p().edit().putString("sourcebotsToken", tok.getText().toString().trim()).apply(); Ui.toast(this, "Saved"); loadBots(); });
+        LuxuryUi.inRow(this, tr, "Save token", true, v -> { RuntimeTokenStore.save(this, tok.getText().toString().trim()); S.p().edit().remove("sourcebotsToken").apply(); Ui.toast(this, "Saved (Keystore AES-GCM encrypted)"); loadBots(); });
         Switch ids = new Switch(this); ids.setText("Show internal IDs"); ids.setTextColor(0xFFF4E4C1); ids.setChecked(showIds); ids.setPadding(0, LuxuryUi.px(this, 12), 0, 0);
         ids.setOnCheckedChangeListener((x, on) -> { LuxuryUi.tick(x); showIds = on; loadBots(); });
         conn.addView(ids);
@@ -134,8 +141,16 @@ public class BotsHubActivity extends Activity {
                 .setTitle("Delete " + b.name + "?")
                 .setMessage("This removes " + b.name + " from SourceBots for good: registry entry, transcript, memory, attached files, scheduled wakes and live turns. SourceBots writes it to its deletion audit log."
                         + (voice ? "\n\nTap Yes, delete it - or say \"yes, delete it\" (listening offline for 20 seconds)." : "\n\nTap Yes, delete it. (Allow the microphone in Live voice to confirm by voice.)"))
-                .setPositiveButton("Yes, delete it", (d, w) -> { spoken.stop(); bg(() -> { String out = client().deleteBot(b, true); runOnUiThread(() -> { Ui.toast(this, out); say(out); loadBots(); }); }); })
-                .setNegativeButton("Keep " + b.name, (d, w) -> spoken.stop()).create();
+                .setPositiveButton("Yes, delete it", (d, w) -> {
+                    spoken.stop();
+                    bg(() -> {
+                        String out = client().deleteBot(b, true);
+                        new DeletionAudit(new java.io.File(getFilesDir(), "deletion_audit.jsonl")).record("bot", b.name, "Kate", true, out);
+                        EcosystemBus.get(getApplicationContext()).itemDeleted("bot", b.name);
+                        runOnUiThread(() -> { Ui.toast(this, out); say(out); build(); });
+                    });
+                })
+                .setNegativeButton("Keep " + b.name, (d, w) -> { spoken.stop(); new DeletionAudit(new java.io.File(getFilesDir(), "deletion_audit.jsonl")).record("bot", b.name, "Kate", false, "kept"); }).create();
         dlg.setOnDismissListener(d -> spoken.stop());
         dlg.show();
         if (!voice) return;

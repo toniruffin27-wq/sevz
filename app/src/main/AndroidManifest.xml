@@ -60,6 +60,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="com.sourceai.action.ECOSYSTEM_HANDOFF" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- v0.1.11: a picture or screenshot shared to Sevz from Android's Share menu is read for Kate -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -89,6 +93,10 @@
         <!-- 0.1.29 Streamline auth broker / control plane: exported without android:permission so SourceBots (its own signing key)
              can bind; AuthBrokerService verifies EVERY Binder call in code: calling UID -> package -> exact SHA-256 signing-cert pin
              (com.sourceai.sevz + com.unfiltered.chat = 74e8ddb4...0683, com.sourcebots.app = f449f737...cc18). All else is denied. -->
+        <!-- 0.1.30 real-time EcosystemBus receiver (sender + pinned SHA-256 cert verified in EcosystemBus) -->
+        <receiver android:name=".EcosystemEventReceiver" android:exported="true" tools:ignore="ExportedReceiver">
+            <intent-filter><action android:name="com.sourceai.action.ECOSYSTEM_EVENT" /></intent-filter>
+        </receiver>
         <service android:name=".AuthBrokerService" android:exported="true" tools:ignore="ExportedService">
             <intent-filter><action android:name="com.sourceai.action.ECOSYSTEM_AUTH" /></intent-filter>
         </service>

@@ -71,6 +71,31 @@ final class GoogleApis {
         return "Saved " + MEMORY_FILE + " to Sevz's private Drive app folder (" + rows.size() + " memories).";
     }
 
+    /** 0.1.30 Priority 2: Google Drive manual lookup by voice (searches Drive files matching query + manual/guide/PDF). */
+    static String driveFindManual(Context c, String query) throws Exception {
+        String tok = GoogleOAuth.accessToken(c, OAuthPkce.DRIVE);
+        if (tok == null) throw new Exception("Google Drive isn't linked");
+        String clean = query == null ? "" : query.replace("'", "").trim();
+        String filter = clean.isEmpty()
+                ? "trashed=false and (name contains 'manual' or name contains 'guide' or mimeType='application/pdf')"
+                : "trashed=false and (name contains '" + clean + "' or fullText contains '" + clean + "')";
+        JSONArray files = new JSONObject(call("GET",
+                DRIVE_FILES + "?spaces=drive&pageSize=8&orderBy=" + q("modifiedTime desc") + "&q=" + q(filter)
+                        + "&fields=" + q("files(id,name,mimeType,modifiedTime,size)"),
+                tok, null, null)).optJSONArray("files");
+        if (files == null || files.length() == 0) {
+            return clean.isEmpty() ? "No manuals found in Google Drive." : "No Google Drive manuals matched \"" + clean + "\".";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("Found ").append(files.length()).append(" Drive file").append(files.length() == 1 ? "" : "s").append(": ");
+        for (int i = 0; i < Math.min(files.length(), 4); i++) {
+            JSONObject o = files.getJSONObject(i);
+            if (i > 0) sb.append("; ");
+            sb.append(o.optString("name"));
+        }
+        return sb.toString();
+    }
+
     // ---------------- Google Home (SDM) ----------------
     static final class SdmPlatform implements SmartHomeConnector.Platform {
         private final Context c; private volatile List<SmartHomeConnector.Device> cache = Collections.emptyList();

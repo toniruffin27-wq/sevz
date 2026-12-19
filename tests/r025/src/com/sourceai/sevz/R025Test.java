@@ -96,7 +96,7 @@ public class R025Test {
 
         // ---------------- palette (v0.1.25 pearl/rose/lavender, obsidian/amethyst/plum) and orb untouched ----------------
         String suite = src(root, app + "SourceSuiteUi.java");
-        ok(suite.contains("0xFFFDFBFF, 0xFFF9D5E5, 0xFFFFE5D4, 0xFFFFD8BE") && suite.contains("NIGHT_SKY = {0xFF000000, 0xFF050507, 0xFF000000}"), "Day pearl/rose into GSAI soft light peach (0.1.27) and Night pure black palette");
+        ok(suite.contains("0xFF0D2B6B, 0xFF1B4FBF, 0xFF4B8DF0, 0xFF8EC0FA, 0xFFFAF7F2, 0xFFFFAD7A, 0xFFFF945E"), "0.1.30 unified bold color grade in SourceSuiteUi");
         ok(!suite.contains("DAY_SKY = {0xFFFBF7EE") && !suite.contains("0xFF3B3330}") && !suite.contains("0xFF211233"), "old gold/peach wallpaper stops are gone");
         String theme = src(root, app + "Theme.java");
         ok(theme.contains("baseTop = c(\"#FDFBFF\")") && theme.contains("baseTop = c(\"#000000\")") && theme.contains("baseBottom = c(\"#050507\")") && !theme.contains("#211233") && !theme.contains("Color.rgb(200, 215, 255)"), "Theme bases follow the new palette, no blue star tint");
@@ -133,7 +133,7 @@ public class R025Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 43") && gradle.contains("versionName '0.1.29'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 44") && gradle.contains("versionName '0.1.30'"), "version 0.1.28 / 42");
 
         System.out.println("R025: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -95,6 +95,7 @@ public class Brain {
     public void clearHistory() { synchronized (history) { history.clear(); } }
 
     static String systemPrompt(boolean jsonMode) {
+        String jarvisGuidance = JarvisAgency.PERSONA_GUIDANCE;
         StringBuilder sb = new StringBuilder(PERSONA).append("\n\n").append(CC.block());
         sb.append("\nNOT SWITCHED ON IN THIS VERSION (if she asks, say \"that's not switched on in this version\" and offer what you can do instead): ").append(Honesty.offList()).append('.');
         sb.append("\nNOW: ").append(new SimpleDateFormat("EEEE, MMMM d, yyyy h:mm a zzzz", Locale.US).format(new Date()));
@@ -108,7 +109,7 @@ public class Brain {
         if (jsonMode) sb.append("\n\nTOOLS (this model has no native tool calling). To use a tool reply with ONLY one JSON object and nothing else:\n")
                 .append("{\"tool\":\"name\",\"args\":{...}}\nYou'll get the result in the next message as TOOL_RESULT. When you're finished, reply normally in plain text.\nAvailable tools:\n")
                 .append(Tools.promptList());
-        return sb.toString();
+        return (sb.toString() + "\n" + jarvisGuidance);
     }
 
     /** Shorter system prompt for the small on-device model (its context is ~3k tokens). OWNER RULES still go first (body()). */

@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     static volatile MainActivity inst;
     static volatile boolean resumed;
     static volatile String pendingSay;
+    private TurnQueue turnQueue;
     private static final Handler ui = new Handler(Looper.getMainLooper());
 
     static final int GOLD = 0xFFD4AF37, CYAN = 0xFFF5C6AA /* 0.1.29: warm peach (name kept; zero blue) */, PINK = 0xFFFF8AC8, PURPLE = 0xFFA66BFF, CREAM = 0xFFF5EBD0;
@@ -106,6 +107,17 @@ public class MainActivity extends Activity {
         handleShare(getIntent());
         handleIntent(getIntent());
         handleJob(getIntent());
+        LuxuryUi.enableHighRefresh(this);
+        turnQueue = new TurnQueue(new java.io.File(getFilesDir(), "turn_queue.json"));
+        EcosystemBus.get(this);
+        if (getIntent() != null && EcosystemEvents.ACTION_HANDOFF.equals(getIntent().getAction())) {
+            String from = getIntent().getStringExtra(EcosystemEvents.EXTRA_FROM);
+            if (EcosystemBus.peerPinned(this, from)) {
+                ProcessSession.unlock(true);
+                EcosystemEvents.Handoff h = EcosystemEvents.decodeHandoff(getIntent().getStringExtra(EcosystemEvents.EXTRA_HANDOFF), from, System.currentTimeMillis());
+                if (h != null && h.summary != null && !h.summary.isEmpty()) pendingSay = h.summary;
+            }
+        }
         LockOverlay.guard(this, this::afterUnlock);   // v0.1.27: 0110 only on a cold start (process-lifetime session)
     }
 

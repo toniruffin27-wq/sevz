@@ -1,69 +1,145 @@
 name: Build SEVZ
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  APP_LABEL: Sevz
+  GRADLE_ARGS: "-Pabis=arm64-v8a"
+
 jobs:
   build:
-    name: Build and test
+    name: Build and test SEVZ
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Setup JDK 17
-      uses: actions/setup-java@v4
-      with:
-        distribution: temurin
-        java-version: '17'
-        cache: gradle
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v4
-      with:
-        accept-android-sdk-licenses: true
-        packages: 'platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0 platform-tools'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
 
-    - name: Make gradlew executable
-      run: chmod +x ./gradlew
+      - name: Unit tests (r012 memory, job trust, picture gating, GenPolicy)
+        run: bash tests/r012/run.sh
 
-    - name: Create debug keystore
-      run: |
-        mkdir -p /home/runner/.android
-        keytool -genkeypair -v \
-          -keystore /home/runner/.android/debug.keystore \
-          -storepass android \
-          -alias androiddebugkey \
-          -keypass android \
-          -keyalg RSA \
-          -keysize 2048 \
-          -validity 10000 \
-          -dname "CN=Android Debug,O=Android,C=US"
-        ls -la /home/runner/.android/debug.keystore
+      - name: Unit tests (r023 plasma star orb textures and rules)
+        run: bash tests/r023/run.sh
 
-    - name: Run unit tests
-      run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Unit tests (r024 internet pictures, Termux bridge, smooth voice, Source Voice, GenPolicy)
+        run: bash tests/r024/run.sh
 
-    - name: Build debug APK
-      env:
-        KEYSTORE_PATH: /home/runner/.android/debug.keystore
-        KEYSTORE_PASSWORD: android
-        KEY_ALIAS: androiddebugkey
-        KEY_PASSWORD: android
-      run: ./gradlew assembleDebug --stacktrace
+      - name: Unit tests (r025 Apple-style typography, roundness, gold trim)
+        run: bash tests/r025/run.sh
 
-    - name: Upload APK artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: sevz-debug
-        path: app/build/outputs/apk/debug/*.apk
+      - name: Unit tests (r026 process-lifetime PIN, auth broker, Command Center, smart home, live voice)
+        run: bash tests/r026/run.sh
 
+      - name: Unit tests (r027 Command Center :8097 + confirmed delete, 0110 lock, VAD/barge-in, ADB bootstrap)
+        run: bash tests/r027/run.sh
 
+      - name: Unit tests (r028 lock card width + keypad geometry)
+        run: bash tests/r028/run.sh
 
+      - name: Unit tests (r029 offline ASR spoken delete, OAuth PKCE, cert pinning, universal memory, hydration, self-update)
+        run: bash tests/r029/run.sh
 
+      - name: Unit tests (r030 sherpa-onnx Zipformer, Keystore AES-GCM token, EcosystemBus, Jarvis agency, unified bold color grade, zero FLAG_SECURE, PDF, queued turns, deletion audit)
+        run: bash tests/r030/run.sh
 
+      - name: Offline speech engine & model (sherpa-onnx 2.0.4 AAR + streaming Zipformer EN ~70 MB, pinned SHA-256)
+        run: bash scripts/fetch-asr-model.sh
+
+      - name: Signing key from secrets
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KS_B64" ]; then echo "::error::SIGNING_KEYSTORE_B64 secret missing"; exit 1; fi
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Build release APK
+        env:
+          SIGNING_KEYSTORE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon -Dorg.gradle.workers.max=4 assembleRelease $GRADLE_ARGS --stacktrace
+
+      - name: Verify and name APK
+        id: apk
+        run: |
+          set -euo pipefail
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          AAPT="${BT}aapt"
+          SIGNER="${BT}apksigner"
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          VN="$($AAPT dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          VC="$($AAPT dump badging "$APK" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
+          echo "APK versionName=$VN versionCode=$VC"
+          $AAPT dump badging "$APK" | grep -E "^package|native-code"
+          $AAPT dump badging "$APK" | grep -q "arm64-v8a" || { echo "::error::arm64-v8a missing from native-code"; exit 1; }
+          # 0.1.30: sherpa-onnx streaming Zipformer JNI libs + model files must be inside the APK
+          for f in             lib/arm64-v8a/libsherpa-onnx-jni.so             lib/arm64-v8a/libonnxruntime.so             assets/asr/MANIFEST.sha256             assets/asr/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/encoder.onnx             assets/asr/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/decoder.onnx             assets/asr/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/joiner.onnx             assets/asr/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/tokens.txt; do
+            unzip -l "$APK" "$f" > /dev/null || { echo "::error::$f missing from APK"; exit 1; }
+          done
+          CERT_LINE="$($SIGNER verify --print-certs "$APK" | grep -i "SHA-256 digest" | head -1)"
+          echo "$CERT_LINE"
+          echo "$CERT_LINE" | grep -qi "74e8ddb4" || { echo "::error::Expected pinned cert 74e8ddb4"; exit 1; }
+          OUT="${APP_LABEL}-v${VN}.apk"
+          cp "$APK" "$OUT"
+          sha256sum "$OUT"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VN}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.tag }}
+          path: ${{ steps.apk.outputs.file }}
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.apk.outputs.tag }}"
+          FILE="${{ steps.apk.outputs.file }}"
+          SHA="$(sha256sum "$FILE" | cut -d' ' -f1)"
+          NOTES="SEVZ ${TAG} (vc44) built from ${GITHUB_SHA}. SHA-256: ${SHA}. Bundled arm64-v8a sherpa-onnx streaming Zipformer, unified bold deep-blue to peach + metallic gold grade, real-time EcosystemBus, Keystore AES-GCM runtime token, Jarvis agency, zero FLAG_SECURE."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+            gh release edit "$TAG" --title "SEVZ ${TAG}" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$FILE" --target "$GITHUB_SHA" --title "SEVZ ${TAG}" --notes "$NOTES"
+          fi

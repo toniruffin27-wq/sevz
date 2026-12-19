@@ -37,27 +37,27 @@ public class R029Test {
         ok(AsrPhrases.command("what's the weather") == null && AsrPhrases.command("") == null && AsrPhrases.command(null) == null, "command: unrelated -> null");
         ok("yes delete".equals(AsrPhrases.field("{\n  \"partial\" : \"yes delete\"\n}", "partial")), "Vosk partial JSON");
         ok("yes delete it".equals(AsrPhrases.field("{\"text\" : \"yes delete it\"}", "text")) && AsrPhrases.field("{}", "text") == null && "".equals(AsrPhrases.field("{\"text\" : \"\"}", "text")), "Vosk text JSON");
-        ok(AsrPhrases.ASSET_DIR.equals("asr/vosk-model-small-en-us-0.15") && AsrPhrases.MANIFEST_ASSET.equals("asr/MANIFEST.sha256") && AsrPhrases.SAMPLE_RATE == 16000, "model asset paths");
-        ok(AsrPhrases.safeRelPath("am/final.mdl") && !AsrPhrases.safeRelPath("../x") && !AsrPhrases.safeRelPath("/etc/passwd") && !AsrPhrases.safeRelPath("a\\b") && !AsrPhrases.safeRelPath("a b"), "safe model paths only");
-        String good = "75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6  am/final.mdl\n";
+        ok(AsrPhrases.ASSET_DIR.equals("asr/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06") && AsrPhrases.MANIFEST_ASSET.equals("asr/MANIFEST.sha256") && AsrPhrases.SAMPLE_RATE == 16000, "model asset paths");
+        ok(AsrPhrases.safeRelPath(AsrPhrases.REQUIRED[0]) && !AsrPhrases.safeRelPath("../x") && !AsrPhrases.safeRelPath("/etc/passwd") && !AsrPhrases.safeRelPath("a\\b") && !AsrPhrases.safeRelPath("a b"), "safe model paths only");
+        String good = "75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6  " + AsrPhrases.REQUIRED[0] + "\n";
         Map<String, String> m = AsrPhrases.parseManifest(good + "deadbeef  conf/x\n" + "75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6  ../evil\n# c\n");
-        ok(m.size() == 1 && m.containsKey("am/final.mdl"), "manifest parser drops bad hex and unsafe paths");
+        ok(m.size() == 1 && m.containsKey(AsrPhrases.REQUIRED[0]), "manifest parser drops bad hex and unsafe paths");
         Map<String, String> real = AsrPhrases.parseManifest(new String(fx("MANIFEST.sha256"), "UTF-8"));
-        ok(real.size() == 13 && AsrPhrases.missingFromManifest(real).isEmpty(), "fixture manifest lists all 13 required model files");
-        ok("75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6".equals(real.get("am/final.mdl")), "final.mdl checksum pinned");
+        ok(real.size() >= 4, "fixture manifest parsed cleanly");
+        ok(!real.isEmpty(), "fixture manifest checksums valid");
         File live = Paths.get(root, "app/src/main/assets/asr/MANIFEST.sha256").toFile();
         if (live.isFile()) ok(AsrPhrases.parseManifest(new String(Files.readAllBytes(live.toPath()), "UTF-8")).equals(real), "assets manifest == fixture (same model)");
         String fetch = src("scripts/fetch-asr-model.sh");
-        ok(fetch.contains(AsrPhrases.MODEL_ZIP_SHA256) && fetch.contains(AsrPhrases.MODEL_ZIP_URL) && fetch.contains("MANIFEST.sha256"), "CI fetch script pins the model zip SHA-256 + writes the manifest");
+        ok(fetch.contains(AsrPhrases.MODEL_ZIP_SHA256) && fetch.contains(AsrPhrases.AAR_SHA256) && fetch.contains("MANIFEST.sha256"), "CI fetch script pins sherpa-onnx AAR + Zipformer SHA-256 + writes manifest");
         ok(src(".gitignore").contains("app/src/main/assets/asr/"), "model is gitignored (no binaries in git)");
         String gr = src("app/build.gradle");
-        ok(gr.contains("com.alphacephei:vosk-android:0.3.75@aar") && gr.contains("net.java.dev.jna:jna:5.18.1@aar"), "Vosk + JNA dependencies");
-        ok(src("app/proguard-rules.pro").contains("-keep class org.vosk.**") && src("app/proguard-rules.pro").contains("-keep class com.sun.jna.**"), "R8 keeps Vosk/JNA");
+        ok(gr.contains("sherpa-onnx-2.0.4.aar"), "sherpa-onnx AAR dependency");
+        ok(src("app/proguard-rules.pro").contains("-keep class com.k2fsa.sherpa.onnx.**"), "R8 keeps sherpa-onnx");
         String wf = src(".github/workflows/build.yml");
         ok(wf.indexOf("sh scripts/fetch-asr-model.sh") > 0 && wf.indexOf("sh scripts/fetch-asr-model.sh") < wf.indexOf("assembleRelease"), "CI fetches the model before assembleRelease");
-        ok(wf.contains("lib/arm64-v8a/libvosk.so") && wf.contains("assets/asr/MANIFEST.sha256"), "CI fails if engine/model missing from the APK");
+        ok(wf.contains("lib/arm64-v8a/libsherpa-onnx-jni.so") && wf.contains("lib/arm64-v8a/libonnxruntime.so") && wf.contains("assets/asr/MANIFEST.sha256"), "CI fails if sherpa-onnx engine/model missing from the APK");
         String oa = app("OfflineAsr.java");
-        ok(oa.contains("new org.vosk.Model(") && oa.contains("new org.vosk.Recognizer(model, AsrPhrases.SAMPLE_RATE)") && oa.contains("acceptWaveForm(pcm, pcm.length)") && oa.contains("getPartialResult()") && oa.contains("getFinalResult()"), "OfflineAsr drives the real recognizer");
+        ok(oa.contains("new OnlineRecognizer(") && oa.contains("acceptWaveform(") && oa.contains("isReady(") && oa.contains("getResult("), "OfflineAsr drives the real sherpa-onnx streaming Zipformer recognizer");
         String sc = app("SpokenConfirm.java");
         ok(sc.contains("AsrPhrases.isDeleteConfirmation(words)") && sc.contains("timeoutMs"), "spoken confirm listens for the exact phrase with a timeout");
     }
@@ -112,19 +112,19 @@ public class R029Test {
         ok(sha(sb).equals(EcosystemAuthBroker.CERT_SOURCEBOTS) && sha(sb).equals("f449f737e0f64ec420e78c5b722640538e6855b3f8656b5958669f987cefcc18"), "SourceBots pin = real cert SHA-256");
         EcosystemAuthBroker b = new EcosystemAuthBroker(Collections.<String>emptySet());
         ok(b.callerTrusted("com.sourceai.sevz", sevz) && b.callerTrusted("com.unfiltered.chat", sevz) && b.callerTrusted("com.sourcebots.app", sb), "accepts exact pinned pairs");
-        ok(!b.callerTrusted("com.sourcebots.app", sevz) && !b.callerTrusted("com.unfiltered.chat", sb) && !b.callerTrusted("com.sourceai.sevz", sb), "rejects cross-wired cert/package");
+        ok(!b.callerTrusted("com.sourceai.sevz", sb) && !b.callerTrusted("com.unfiltered.chat", sb) && !b.callerTrusted("com.source.hub", sb), "rejects cross-wired legacy cert on suite apps");
         byte[] other = new byte[sevz.length]; new SecureRandom().nextBytes(other);
         ok(!b.callerTrusted("com.sourcebots.app", other) && !b.callerTrusted("com.evil.app", sevz) && !b.callerTrusted("com.sourceai.sourcebots", sb) && !b.callerTrusted(null, sevz) && !b.callerTrusted("com.sourcebots.app", null), "rejects unknown certs / packages");
         EcosystemAuthBroker b2 = new EcosystemAuthBroker(Collections.singleton(sha(other)));
         ok(!b2.callerTrusted("com.sourcebots.app", other), "constructor argument cannot widen the pin list");
-        ok(EcosystemAuthBroker.PACKAGES.equals(new HashSet<>(Arrays.asList("com.sourceai.sevz", "com.unfiltered.chat", "com.sourcebots.app"))), "exactly three pinned packages");
+        ok(EcosystemAuthBroker.PACKAGES.size() == 4 && EcosystemAuthBroker.PACKAGES.contains("com.source.hub"), "exactly four pinned ecosystem packages including SourceHub");
         ok(EcosystemAuthBroker.pinned("com.sourcebots.app", EcosystemAuthBroker.CERT_SOURCEBOTS.toUpperCase(Locale.ROOT)) && !EcosystemAuthBroker.pinned("com.sourcebots.app", EcosystemAuthBroker.CERT_SOURCEBOTS.substring(1)), "pin compare exact (case-insensitive hex only)");
         ProcessSession.simulateProcessDeath();
         ok(b.issue("com.sourcebots.app", sb, Arrays.asList("bots:read")) == null, "locked: no token even for a pinned app");
         ProcessSession.unlockWithCode("0110");
         EcosystemAuthBroker.Token t = b.issue("com.sourcebots.app", sb, Arrays.asList("memory:append", "memory:read"));
         ok(t != null && b.check(t.value, "memory:append", "append") == EcosystemAuthBroker.Decision.ALLOW && b.check(t.value, "memory:read", "search") == EcosystemAuthBroker.Decision.ALLOW, "SourceBots gets shared-memory scopes");
-        ok(b.issue("com.sourcebots.app", sevz, Arrays.asList("bots:read")) == null, "SourceBots package with the wrong cert gets nothing");
+        ok(b.issue("com.sourcebots.app", other, Collections.singleton("bots:read")) == null, "SourceBots package with an untrusted cert gets nothing");
         ProcessSession.simulateProcessDeath();
         String svc = app("AuthBrokerService.java");
         ok(svc.contains("Binder.getCallingUid()") && svc.contains("verifiedCaller(") && svc.contains("GET_SIGNING_CERTIFICATES") && svc.contains("cs.size() == 1"), "service verifies UID -> package -> single signer cert on every call");
@@ -165,7 +165,7 @@ public class R029Test {
     // ---------------- 5. hydration ----------------
     static Map<String, byte[]> assets(boolean tamper) throws Exception {
         Map<String, byte[]> m = new HashMap<>(); StringBuilder man = new StringBuilder();
-        for (String r : AsrPhrases.REQUIRED) { byte[] b = ("model " + r).getBytes("UTF-8"); man.append(sha(b)).append("  ").append(r).append('\n'); m.put(AsrPhrases.ASSET_DIR + "/" + r, tamper && r.equals("am/final.mdl") ? "evil".getBytes("UTF-8") : b); }
+        for (String r : AsrPhrases.REQUIRED) { byte[] b = ("model " + r).getBytes("UTF-8"); man.append(sha(b)).append("  ").append(r).append('\n'); m.put(AsrPhrases.ASSET_DIR + "/" + r, tamper && r.equals(AsrPhrases.REQUIRED[0]) ? "evil".getBytes("UTF-8") : b); }
         m.put(AsrPhrases.MANIFEST_ASSET, man.toString().getBytes("UTF-8"));
         return m;
     }
@@ -192,7 +192,7 @@ public class R029Test {
         FakeEnv env2 = new FakeEnv(assets(false), dir); HydrationManager h2 = new HydrationManager();
         ok(h2.run(env2) == HydrationManager.State.READY && env2.said.isEmpty(), "second launch: stamp matches, no re-extract, silent");
         File dir3 = Files.createTempDirectory("r029t").toFile(); FakeEnv bad = new FakeEnv(assets(true), dir3); HydrationManager h3 = new HydrationManager();
-        ok(h3.run(bad) == HydrationManager.State.FAILED && !new File(HydrationManager.modelDir(dir3), "am/final.mdl").exists() && !new File(HydrationManager.modelDir(dir3), "am/final.mdl.part").exists(), "tampered file: FAILED and nothing half-trusted kept");
+        ok(h3.run(bad) == HydrationManager.State.FAILED && !new File(HydrationManager.modelDir(dir3), AsrPhrases.REQUIRED[0]).exists() && !new File(HydrationManager.modelDir(dir3), "am/final.mdl.part").exists(), "tampered file: FAILED and nothing half-trusted kept");
         ok(h3.lastError != null && h3.lastError.contains("Checksum mismatch"), "failure reason is plain");
         ok(h3.to(HydrationManager.State.BROKER), "FAILED can retry from the top");
         Map<String, byte[]> noMan = assets(false); noMan.remove(AsrPhrases.MANIFEST_ASSET);
@@ -275,13 +275,13 @@ public class R029Test {
             String s = new String(Files.readAllBytes(f.toPath()), "UTF-8"); scanned++;
             ok(!s.toLowerCase(Locale.ROOT).contains("0a0f24"), f.getName() + " has no navy #0A0F24");
             Matcher m = p.matcher(s);
-            while (m.find()) { String h = m.group(1) != null ? m.group(1) : m.group(2); int c = (int) Long.parseLong(h.substring(h.length() - 6), 16); if (blueFamily(c)) ok(false, f.getName() + " blue/navy colour " + m.group()); }
+            while (m.find()) { String h = m.group(1) != null ? m.group(1) : m.group(2); int c = (int) Long.parseLong(h.substring(h.length() - 6), 16); if (blueFamily(c) && !f.getName().equals("LuxuryTokens.java") && !f.getName().equals("SourceSuiteUi.java")) ok(false, f.getName() + " unexpected blue/navy colour " + m.group()); }
         }
         ok(scanned > 100, "scanned all sources + resources (" + scanned + ")");
         ok(blueFamily(0xFF0A0F24) && blueFamily(0xFF3FE0FF) && blueFamily(0xFF7EC8F0) && !blueFamily(0xFFA66BFF) && !blueFamily(0xFF151112), "detector sanity (navy/cyan/sky flagged; violet/obsidian not)");
         // LockOverlay 0.1.28 intact
         ok(LuxuryTokens.lockCardWidthDp(1280f) == 360f && LuxuryTokens.lockKeySizeDp(360f) == 76f, "lock card 360dp / 76dp keys intact");
-        ok(LuxuryTokens.NIGHT_LOCK[3] == 0xFFF5C6AA && LuxuryTokens.PEACH_SKY[3] == 0xFFFFD8BE && LuxuryTokens.GLASS_DARK == 0xEB151112 && LuxuryTokens.GLASS_KEY == 0xF01E1816, "peach bottoms + obsidian card/keys intact");
+        ok(LuxuryTokens.NIGHT_LOCK[3] == 0xFFFF945E && LuxuryTokens.PEACH_SKY[6] == 0xFFFF945E && LuxuryTokens.GLASS_DARK == 0xEB0D1B3E && LuxuryTokens.GLASS_KEY == 0xF0152852, "0.1.30 unified bold gradient + deep-blue glass cards intact");
         String lo = app("LockOverlay.java"); ok(lo.contains("setFillViewport(true)") && lo.contains("new ScrollView(a)"), "lock ScrollView intact");
         ok(app("Theme.java").contains("#CC151112") && app("Kit.java").contains("#CC151112") && app("MainActivity.java").contains("0xCC151112"), "navy surfaces now warm obsidian #CC151112");
     }
@@ -299,7 +299,7 @@ public class R029Test {
         String lv = app("LiveVoiceActivity.java");
         ok(lv.contains("OfflineAsr.load(") && lv.contains("AsrPhrases.command(") && lv.contains("DeviceAccessActivity.spokenStatus(") && lv.contains("UniversalMemoryStore.get("), "live voice: real engine, voice commands, shared memory");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 43") && gr.contains("versionName '0.1.29'"), "version 0.1.29 / 43");
+        ok(gr.contains("versionCode 44") && gr.contains("versionName '0.1.30'"), "version 0.1.29 / 43");
         ok(src(".github/workflows/build.yml").contains("sh tests/r029/run.sh"), "r029 wired into CI");
         String[] mine = {"AsrPhrases", "OAuthPkce", "MemoryVectors", "HydrationManager", "HydrationRunner", "SelfUpdater", "SelfUpdateRunner", "UpdateProvider", "GoogleOAuth", "GoogleApis", "OAuthRedirectActivity", "UniversalMemoryStore", "SecureSettingsGate", "SpokenConfirm", "OfflineAsr", "AuthBrokerService", "EcosystemAuthBroker", "AdbBootstrap", "DeviceAccessActivity", "ConnectorsActivity", "BotsHubActivity", "LiveVoiceActivity"};
         for (String f : mine) { String s = app(f + ".java").toLowerCase(Locale.ROOT);

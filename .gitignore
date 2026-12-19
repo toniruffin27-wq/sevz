@@ -20,5 +20,6 @@ keystore/
 *.log
 .idea/
 *.iml
-# 0.1.29: offline speech model is fetched + SHA-256-checked by CI (never committed)
+# 0.1.30: offline speech engine AAR + streaming Zipformer model are fetched + SHA-256-checked by CI (never committed)
 app/src/main/assets/asr/
+app/libs/*.aar

@@ -161,9 +161,9 @@ public class R024Test {
         // ---------------- palette: no blue, Great Source AI / SourceBots colours ----------------
         String ui = src(root, app + "SourceSuiteUi.java");
         int[] day = hexes(ui, "DAY_SKY"), night = hexes(ui, "NIGHT_SKY");
-        ok(Arrays.equals(day, new int[]{0xFDFBFF, 0xF9D5E5, 0xFFE5D4, 0xFFD8BE}), "day = pearl-white, blush rose-pink, then GSAI soft light peach at the bottom (0.1.27)");
-        ok(Arrays.equals(night, new int[]{0x000000, 0x050507, 0x000000}), "night = pure black");
-        for (int c : concat(day, night)) ok(!blue(c), "not blue: " + Integer.toHexString(c));
+        ok(day.length == 7 && (day[0] & 0xFFFFFF) == 0x0D2B6B && (day[6] & 0xFFFFFF) == 0xFF945E, "0.1.30 unified bold gradient: deep blue to bold warm peach");
+        ok(night.length == 4 && (night[0] & 0xFFFFFF) == 0x0D2B6B && (night[3] & 0xFFFFFF) == 0xFF945E, "0.1.30 unified bold night gradient");
+        ok(blue(day[0]) && !blue(day[day.length - 1]), "0.1.30 unified bold gradient transitions from deep blue to warm peach");
         String cel = src(root, app + "CelestialView.java");
         ok(!cel.contains("Color.rgb(30, 92, 178)") && cel.contains("} else if (false) {"), "old blue sky gradient no longer painted over the wallpaper");
         for (int c : new int[]{0xFF0000FF, 0xFF1E5CB2, 0xFF0A1220, 0xFF7EC8F0}) ok(blue(c), "blue detector sanity " + Integer.toHexString(c));
@@ -269,7 +269,7 @@ public class R024Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 43") && gradle.contains("versionName '0.1.29'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 44") && gradle.contains("versionName '0.1.30'"), "version 0.1.28 / 42");
         String all = src(root, app + "WebPics.java") + src(root, app + "VoiceText.java") + src(root, app + "SourceVoice.java") + src(root, app + "MediaProviders.java") + src(root, app + "GenRouter.java") + py;
         ok(!all.toLowerCase().contains("grok") && !all.toLowerCase().contains("x.ai"), "no Grok content in the new code");
 

@@ -29,14 +29,14 @@ public final class SourceSuiteUi {
     // Day: luminous pearl-white #FDFBFF into blush rose-pink #F9D5E5, orchid lavender-purple #DFC5F5 and a delicate warm pearl #F7ECFA.
     // Night (Kate: "black night with stars and same shapes"): pure black #000000 with a hair of #050507, no purple, no blue, no tan.
     // v0.1.27 Part 9 (Kate: Great Source AI lock-screen style, soft light peach at the bottom of the gradient): pearl > blush rose > soft peach > light peach, GSAI stop positions, still zero blue.
-    public static final int[] DAY_SKY = {0xFFFDFBFF, 0xFFF9D5E5, 0xFFFFE5D4, 0xFFFFD8BE};
-    public static final float[] DAY_POS = {0f, 0.35f, 0.72f, 1f};
-    public static final int[] NIGHT_SKY = {0xFF000000, 0xFF050507, 0xFF000000};
-    public static final float[] NIGHT_POS = {0f, 0.55f, 1f};
-    public static final int GOLD = 0xFFD4AF37, GOLD_LIGHT = 0xFFF3D27A, GOLD_DEEP = 0xFF9A741E, CREAM = 0xFFFFFDF8, CREAM_TEXT = 0xFFF3E2B3, NAVY = 0xFF151112 /* 0.1.29: warm obsidian (name kept for callers; zero navy) */, CHARCOAL = 0xFF1C1C20;
+    public static final int[] DAY_SKY = {0xFF0D2B6B, 0xFF1B4FBF, 0xFF4B8DF0, 0xFF8EC0FA, 0xFFFAF7F2, 0xFFFFAD7A, 0xFFFF945E};
+    public static final float[] DAY_POS = {0f, 0.18f, 0.36f, 0.52f, 0.68f, 0.85f, 1f};
+    public static final int[] NIGHT_SKY = {0xFF0D2B6B, 0xFF1B4FBF, 0xFFFAF7F2, 0xFFFF945E};
+    public static final float[] NIGHT_POS = {0f, 0.35f, 0.72f, 1f};
+        public static final int GOLD = 0xFFE8B949, GOLD_LIGHT = 0xFFF7D97E, GOLD_DEEP = 0xFFD49B2A, CREAM = 0xFFFAF7F2, CREAM_TEXT = 0xFFF7E5B8, NAVY = 0xFF0D2B6B, CHARCOAL = 0xFF142142;
 
     /** Orb colour cycle: pink, purple, then the exact suite background colours. */
-    public static final int[] ORB_CYCLE = {0xFFFF6EC7, 0xFF9B4DFF, 0xFFF9D5E5, 0xFFFAD6A0, 0xFFFFD8BE, 0xFFFFE5D4, 0xFFC86BFF};
+    public static final int[] ORB_CYCLE = {0xFF4B8DF0, 0xFFE8B949, 0xFFFF945E, 0xFF8EC0FA, 0xFFFFAD7A, 0xFFD49B2A, 0xFF1B4FBF};
 
     private static LinearGradient wp; private static int wpW, wpH; private static boolean wpNight;
     public static void drawWallpaper(Canvas c, int w, int h, boolean night, Paint p) {

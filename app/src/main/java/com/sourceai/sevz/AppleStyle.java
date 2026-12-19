@@ -24,6 +24,9 @@ final class AppleStyle {
     static Typeface regular() { if (reg == null) reg = Typeface.create(AppleTokens.FONT_REGULAR, Typeface.NORMAL); return reg; }
     static Typeface medium() { if (med == null) med = Typeface.create(AppleTokens.FONT_MEDIUM, Typeface.NORMAL); return med; }
     static Typeface light() { if (lit == null) lit = Typeface.create(AppleTokens.FONT_LIGHT, Typeface.NORMAL); return lit; }
+    private static Typeface ser;
+    /** 0.1.30 SEVZ distinct structure: editorial serif voice sanctuary display face. */
+    static Typeface serifDisplay() { if (ser == null) ser = Typeface.create(Typeface.SERIF, Typeface.NORMAL); return ser; }
 
     /** Title / heading: medium weight with the slight negative tracking. */
     static TextView title(TextView t) { t.setTypeface(medium()); t.setLetterSpacing(AppleTokens.TITLE_SPACING); t.setTag(R.id.sevz_apple, Boolean.TRUE); return t; }

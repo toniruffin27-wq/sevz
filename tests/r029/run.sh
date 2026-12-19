@@ -10,7 +10,8 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 for f in "$APP/LuxuryTokens.java" "$APP/GenPolicy.java" "$APP/ProcessSession.java" "$APP/EcosystemAuthBroker.java" "$APP/AsrPhrases.java" "$APP/OAuthPkce.java" "$APP/MemoryVectors.java" "$APP/HydrationManager.java" "$APP/SelfUpdater.java" "$APP/AdbBootstrap.java" "$T/src/com/sourceai/sevz/R029Test.java"; do
     [[ -f "$f" ]] || { echo "Missing source: $f" >&2; exit 1; }
 done
-javac -nowarn -encoding UTF-8 -source 8 -target 8 -d "$W" "$APP/LuxuryTokens.java" "$APP/GenPolicy.java" "$APP/ProcessSession.java" "$APP/EcosystemAuthBroker.java" \
+JC_OUT=$(javac -nowarn -encoding UTF-8 -source 8 -target 8 -d "$W" "$APP/LuxuryTokens.java" "$APP/GenPolicy.java" "$APP/ProcessSession.java" "$APP/EcosystemAuthBroker.java" \
   "$APP/AsrPhrases.java" "$APP/OAuthPkce.java" "$APP/MemoryVectors.java" "$APP/HydrationManager.java" "$APP/SelfUpdater.java" "$APP/AdbBootstrap.java" \
-  "$T/src/com/sourceai/sevz/R029Test.java" 2>&1 | grep -v "warning\|^Note:"
+  "$T/src/com/sourceai/sevz/R029Test.java" 2>&1) || { printf '%s\n' "$JC_OUT" >&2; exit 1; }
+if [[ -n "$JC_OUT" ]]; then printf '%s\n' "$JC_OUT" | grep -v "warning\|^Note:" || true; fi
 java -cp "$W" com.sourceai.sevz.R029Test "$ROOT"

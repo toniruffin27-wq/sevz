@@ -17,6 +17,7 @@ BC=/workspace/sevz/app/build/generated/source/buildConfig/release/com/sourceai/s
 for f in "$APP"/*.java "$BC" "$T/src/com/sourceai/sevz/R017Test.java"; do
     [[ -f "$f" ]] || { echo "Missing source: $f" >&2; exit 1; }
 done
-javac -nowarn -encoding UTF-8 -source 8 -target 8 -cp "/workspace/sevz-jvm/json.jar:$AJ:$RJ" -d "$W/out" "$APP"/*.java "$BC" "$T/src/com/sourceai/sevz/R017Test.java" 2>&1 | grep -v "^Note:\|warning: \[options\]\|^1 warning\|^[0-9]* warnings"
+JC_OUT=$(javac -nowarn -encoding UTF-8 -source 8 -target 8 -cp "/workspace/sevz-jvm/json.jar:$AJ:$RJ" -d "$W/out" "$APP"/*.java "$BC" "$T/src/com/sourceai/sevz/R017Test.java" 2>&1) || { printf '%s\n' "$JC_OUT" >&2; exit 1; }
+if [[ -n "$JC_OUT" ]]; then printf '%s\n' "$JC_OUT" | grep -v "^Note:\|warning: \[options\]\|^1 warning\|^[0-9]* warnings" || true; fi
 sleep 1
 java -cp "$W/out:/workspace/sevz-jvm/json.jar:$AJ" com.sourceai.sevz.R017Test $P

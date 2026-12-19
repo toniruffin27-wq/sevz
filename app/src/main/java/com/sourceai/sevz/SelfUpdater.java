@@ -62,4 +62,16 @@ final class SelfUpdater {
             default: return "That download is an unexpected size, so I skipped it.";
         }
     }
+    /** 0.1.30 Priority 5: Hard spoken-consent gate for voice-driven self-upgrades touching safety rules or PIN policy. */
+    enum ConsentVerdict { ALLOWED, NEEDS_SPOKEN_CONSENT, NEEDS_SAFETY_SPOKEN_CONSENT }
+    static ConsentVerdict voiceConsentGate(boolean touchesSafetyOrPin, String spokenPhrase) {
+        if (touchesSafetyOrPin) {
+            return AsrPhrases.isSafetyUpgradeConfirmation(spokenPhrase)
+                    ? ConsentVerdict.ALLOWED
+                    : ConsentVerdict.NEEDS_SAFETY_SPOKEN_CONSENT;
+        }
+        return AsrPhrases.isUpgradeConfirmation(spokenPhrase)
+                ? ConsentVerdict.ALLOWED
+                : ConsentVerdict.NEEDS_SPOKEN_CONSENT;
+    }
 }

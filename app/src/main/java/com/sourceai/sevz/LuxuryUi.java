@@ -36,6 +36,23 @@ import android.widget.TextView;
  * press motion, and one look for empty / loading / error states. Every icon is a VectorDrawable.
  */
 final class LuxuryUi {
+    /** 0.1.30 Tab S11 (2560x1600, 120 Hz): request the highest available display refresh rate. */
+    static void enableHighRefresh(Activity a) {
+        if (a == null || a.getWindow() == null || android.os.Build.VERSION.SDK_INT < 23) return;
+        try {
+            android.view.Display d = android.os.Build.VERSION.SDK_INT >= 30 ? a.getDisplay() : a.getWindowManager().getDefaultDisplay();
+            if (d == null) return;
+            android.view.Display.Mode best = null;
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (best == null || m.getRefreshRate() > best.getRefreshRate()) best = m;
+            }
+            if (best != null) {
+                android.view.WindowManager.LayoutParams lp = a.getWindow().getAttributes();
+                lp.preferredDisplayModeId = best.getModeId();
+                a.getWindow().setAttributes(lp);
+            }
+        } catch (Throwable ignored) {}
+    }
     private LuxuryUi() {}
 
     static float dp(Activity a, float v) { return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.getResources().getDisplayMetrics()); }

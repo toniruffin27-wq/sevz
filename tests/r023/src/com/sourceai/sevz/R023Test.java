@@ -67,7 +67,7 @@ public class R023Test {
         String fig = new String(Files.readAllBytes(Paths.get(root, "app/src/main/java/com/sourceai/sevz/SiriYundaFigure.java")), "UTF-8");
         check("figure draws PlasmaStarOrb", fig.contains("new PlasmaStarOrb()") && !fig.contains("SourceSuiteUi.PlasmaOrb"));
         String gradle = new String(Files.readAllBytes(Paths.get(root, "app/build.gradle")), "UTF-8");
-        check("version 0.1.28 / 42 (r023 orb rules carried forward)", gradle.contains("versionCode 43") && gradle.contains("versionName '0.1.29'"));
+        check("version 0.1.28 / 42 (r023 orb rules carried forward)", gradle.contains("versionCode 44") && gradle.contains("versionName '0.1.30'"));
         System.out.println("R023: " + passes + " passed, " + fails + " failed");
         if (fails > 0) System.exit(1);
     }

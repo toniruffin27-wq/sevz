@@ -104,6 +104,48 @@ final class UniversalMemoryStore extends SQLiteOpenHelper {
     }
     synchronized int count() { return docs(getReadableDatabase()); }
 
+    /** 0.1.30 Priority 4: On-demand query to SourceBots' cert-pinned ContentProvider for multi-year transcripts & shared memory. */
+    static List<Hit> querySourceBots(Context c, String query, int limit) {
+        List<Hit> out = new ArrayList<>();
+        if (c == null || !EcosystemBus.peerPinned(c, EcosystemAuthBroker.PKG_SOURCEBOTS)) return out;
+        int lim = Math.max(1, Math.min(50, limit));
+        String[] uris = {
+                "content://com.sourceai.sourcebots.memory/entries",
+                "content://com.sourceai.sourcebots.memory/transcripts"
+        };
+        for (String u : uris) {
+            try (Cursor cur = c.getContentResolver().query(
+                    android.net.Uri.parse(u),
+                    null,
+                    query == null || query.trim().isEmpty() ? null : query.trim(),
+                    new String[]{String.valueOf(lim)},
+                    null)) {
+                if (cur == null) continue;
+                int iText = cur.getColumnIndex("text");
+                int iRole = cur.getColumnIndex("role");
+                int iTs = cur.getColumnIndex("ts");
+                int iId = cur.getColumnIndex("id");
+                while (cur.moveToNext() && out.size() < lim) {
+                    String txt = iText >= 0 ? cur.getString(iText) : "";
+                    if (txt == null || txt.trim().isEmpty()) continue;
+                    long id = iId >= 0 ? cur.getLong(iId) : 0;
+                    String role = iRole >= 0 ? cur.getString(iRole) : "sourcebots";
+                    long ts = iTs >= 0 ? cur.getLong(iTs) : 0;
+                    out.add(new Hit(id, EcosystemAuthBroker.PKG_SOURCEBOTS, role, txt, ts, 0.85));
+                }
+            } catch (Throwable ignored) {}
+        }
+        return out;
+    }
+
+    /** Unified search across SEVZ's local FTS+vector store AND SourceBots' cert-pinned transcript/memory provider. */
+    synchronized List<Hit> searchEcosystem(Context c, String query, int limit) {
+        List<Hit> merged = new ArrayList<>(search(query, limit));
+        merged.addAll(querySourceBots(c, query, Math.max(4, limit / 2)));
+        Collections.sort(merged, (a, b) -> Double.compare(b.score, a.score));
+        return merged.size() > limit ? new ArrayList<>(merged.subList(0, limit)) : merged;
+    }
+
     static String toJson(List<Hit> hits) {
         JSONArray a = new JSONArray();
         try { for (Hit h : hits) a.put(new JSONObject().put("id", h.id).put("app", h.app).put("role", h.role).put("text", h.text).put("ts", h.ts).put("score", Math.round(h.score * 1000) / 1000.0)); } catch (Exception ignored) {}

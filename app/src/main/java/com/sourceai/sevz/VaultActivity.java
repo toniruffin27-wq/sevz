@@ -7,7 +7,6 @@ import android.hardware.biometrics.BiometricPrompt;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
@@ -23,7 +22,6 @@ public class VaultActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         S.init(this);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     @Override protected void onResume() {

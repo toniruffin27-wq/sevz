@@ -4,6 +4,8 @@ plugins {
 
 boolean enableNative = project.hasProperty('enableNative')
 boolean enableTestHooks = project.hasProperty('testHooks')
+String abisProp = project.hasProperty('abis') ? project.property('abis').toString() : 'arm64-v8a'
+String[] abiList = abisProp.split(',').collect { it.trim() }.findAll { !it.isEmpty() } as String[]
 
 android {
     namespace 'com.sourceai.sevz'
@@ -13,16 +15,17 @@ android {
         applicationId 'com.sourceai.sevz'
         minSdk 26
         targetSdk 34
-        versionCode 49
-        versionName '0.1.35'
+        versionCode 44
+        versionName '0.1.30'
 
         buildConfigField 'boolean', 'TEST_HOOKS', enableTestHooks ? 'true' : 'false'
         resValue 'bool', 'test_hooks', enableTestHooks ? 'true' : 'false'
 
+        ndk {
+            abiFilters(*abiList)
+        }
+
         if (enableNative) {
-            ndk {
-                abiFilters 'arm64-v8a', 'x86_64'
-            }
             externalNativeBuild {
                 cmake {
                     arguments '-DANDROID_STL=c++_static',
@@ -50,19 +53,16 @@ android {
                 version '3.22.1'
             }
         }
-    }
-
-    // NDK version only when native is enabled
-    if (enableNative) {
         ndkVersion '26.3.11579264'
     }
 
     signingConfigs {
         sevz {
-            storeFile = file(System.getenv("KEYSTORE_PATH") ?: "${System.getProperty('user.home')}/.android/debug.keystore")
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "android"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "androiddebugkey"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+            String ks = System.getenv("SIGNING_KEYSTORE") ?: System.getenv("KEYSTORE_PATH") ?: "${System.getProperty('user.home')}/.android/debug.keystore"
+            storeFile = file(ks)
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD") ?: "android"
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: System.getenv("KEY_ALIAS") ?: "androiddebugkey"
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: System.getenv("KEY_PASSWORD") ?: "android"
         }
     }
 
@@ -88,6 +88,12 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     lint {
         abortOnError false
         checkReleaseBuilds false
@@ -96,6 +102,6 @@ android {
 
 dependencies {
     implementation 'com.google.mlkit:text-recognition:16.0.1'
-    implementation 'com.alphacephei:vosk-android:0.3.75@aar'
-    implementation 'net.java.dev.jna:jna:5.18.1@aar'
+    implementation files('libs/sherpa-onnx-2.0.4.aar')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
 }
