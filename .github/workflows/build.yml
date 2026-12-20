@@ -140,6 +140,11 @@ jobs:
           FILE="${{ steps.apk.outputs.file }}"
           SHA="$(sha256sum "$FILE" | cut -d' ' -f1)"
           NOTES="SEVZ ${TAG} (vc44) built from ${GITHUB_SHA}. SHA-256: ${SHA}. Bundled arm64-v8a sherpa-onnx streaming Zipformer, unified bold deep-blue to peach + metallic gold grade, real-time EcosystemBus, Keystore AES-GCM runtime token, Jarvis agency, zero FLAG_SECURE."
+          APK_NAME="$FILE"
+          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}"
+          INSTALL_BUTTON="[![Download & Install APK](https://img.shields.io/badge/⬇_DOWNLOAD_%26_INSTALL_APK-${TAG}-C97B50?style=for-the-badge&logo=android&logoColor=white)](${APK_URL})"
+          INSTALL_LINK="**[Tap here to download & install ${APK_NAME} directly](${APK_URL})**"
+          NOTES="${INSTALL_BUTTON}"$'\n\n'"${INSTALL_LINK}"$'\n\n'"${NOTES}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$FILE" --clobber
             gh release edit "$TAG" --title "SEVZ ${TAG}" --notes "$NOTES"
