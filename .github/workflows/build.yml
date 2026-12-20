@@ -142,7 +142,7 @@ jobs:
           TAG="${{ steps.apk.outputs.tag }}"
           FILE="${{ steps.apk.outputs.file }}"
           SHA="$(sha256sum "$FILE" | cut -d' ' -f1)"
-          NOTES="SEVZ ${TAG} (vc${VC}) built from ${GITHUB_SHA} (CI run ${GITHUB_RUN_ID}). SHA-256: ${SHA}. v0.1.33: frontier Grok 4.7 + Source Cloud OpenRouter models through the zero-paste Source Cloud AI Bridge (Sevz core on this tablet stays as fallback and in Private mode); natural warm multi-turn conversation with long-term memory and automatic Think Mode; every Settings item opens its own page with Back; refined executive polish on the v7 zero-blue gold-to-peach look; metallic gold rim circle around the center plasma orb; zero FLAG_SECURE."
+          NOTES="SEVZ ${TAG} (vc47) built from ${GITHUB_SHA} (CI run ${GITHUB_RUN_ID}). SHA-256: ${SHA}. v0.1.33: frontier Grok 4.7 + Source Cloud OpenRouter models through the zero-paste Source Cloud AI Bridge (Sevz core on this tablet stays as fallback and in Private mode); natural warm multi-turn conversation with long-term memory and automatic Think Mode; every Settings item opens its own page with Back; refined executive polish on the v7 zero-blue gold-to-peach look; metallic gold rim circle around the center plasma orb; zero FLAG_SECURE."
           APK_NAME="$FILE"
           APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}"
           INSTALL_BUTTON="[![Download & Install APK](https://img.shields.io/badge/⬇_DOWNLOAD_%26_INSTALL_APK-${TAG}-C97B50?style=for-the-badge&logo=android&logoColor=white)](${APK_URL})"
