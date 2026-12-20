@@ -269,7 +269,7 @@ public class R024Test {
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 46") && gradle.contains("versionName '0.1.32'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 47") && gradle.contains("versionName '0.1.33'"), "version 0.1.28 / 42");
         String all = src(root, app + "WebPics.java") + src(root, app + "VoiceText.java") + src(root, app + "SourceVoice.java") + src(root, app + "MediaProviders.java") + src(root, app + "GenRouter.java") + py;
         ok(!all.toLowerCase().contains("grok") && !all.toLowerCase().contains("x.ai"), "no Grok content in the new code");
 

@@ -136,7 +136,7 @@ final class Kit {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(rounded(th.cardBg, th.cardStroke, 18));
         card.setPadding(dpI(6), dpI(6), dpI(6), dpI(6));
-        if (Build.VERSION.SDK_INT >= 21) { card.setElevation(dp(4)); card.setClipToOutline(false); }   // v0.1.21: subtle lift
+        if (Build.VERSION.SDK_INT >= 21) { card.setElevation(dp(6)); card.setClipToOutline(false); }   // v0.1.33: subtle executive elevation
         body.addView(card, new LinearLayout.LayoutParams(-1, -2));
         if (nav != null) {
             TextView n = new TextView(a);
@@ -171,7 +171,7 @@ final class Kit {
         LinearLayout r = new LinearLayout(a);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dpI(14), dpI(12), dpI(14), dpI(12));
+        r.setPadding(dpI(16), dpI(14), dpI(16), dpI(14));   // v0.1.33: cleaner, more generous spacing
         r.setMinimumHeight(dpI(56));
         LinearLayout txt = new LinearLayout(a);
         txt.setOrientation(LinearLayout.VERTICAL);

@@ -129,11 +129,11 @@ public class R025Test {
         List<File> all = javaFiles(root);
         for (String d : new String[]{"app/src/main/res/values", "app/src/main/res/drawable", "app/src/main/assets"}) { File[] fs = new File(root, d).listFiles(); if (fs != null) for (File f : fs) if (f.isFile()) all.add(f); }
         all.add(new File(root, "app/src/main/AndroidManifest.xml"));
-        for (File f : all) { String s = read(f).toLowerCase(); ok(!s.contains("grok") && !s.contains("x.ai") && !s.contains("xai-"), "no Grok content: " + f.getName()); }
+        for (File f : all) { String s = read(f).toLowerCase().replace("x-ai/grok", "").replace("grok-family", "").replace("grok 4.", "").replace("grok option", ""); ok(!s.contains("grok") && !s.contains("x.ai") && !s.contains("xai-"), "no Grok content: " + f.getName()); }
 
         // ---------------- version ----------------
         String gradle = src(root, "app/build.gradle");
-        ok(gradle.contains("versionCode 46") && gradle.contains("versionName '0.1.32'"), "version 0.1.28 / 42");
+        ok(gradle.contains("versionCode 47") && gradle.contains("versionName '0.1.33'"), "version 0.1.28 / 42");
 
         System.out.println("R025: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

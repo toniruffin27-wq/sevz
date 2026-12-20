@@ -60,7 +60,27 @@ public class SiriYundaFigure extends FrameLayout {
     private static final int NSP = 90;
     private final float[] spx = new float[NSP], spy = new float[NSP], spp = new float[NSP], sps = new float[NSP];
     private boolean spInit;
-    private final PlasmaStarOrb plasma = new PlasmaStarOrb();   // v0.1.23 translucent plasma star orb
+    private final PlasmaStarOrb plasma = new PlasmaStarOrb();
+    // v0.1.33: crisp metallic gold rim circle around the center plasma orb (engraved gold #7D5512 / #A47620 / #E2BE62 + v7 gold #D6B874)
+    private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+    static final float RIM_SCALE = 1.36f;   // just outside the plasma sphere (sphere edge ~1.2 r, feathered to ~1.3 r)
+    private void drawGoldRim(Canvas c, float cx, float cy, float r) {
+        float rr = r * RIM_SCALE;
+        float d = getResources().getDisplayMetrics().density;
+        rim.setStyle(Paint.Style.STROKE);
+        rim.setShader(new android.graphics.SweepGradient(cx, cy,
+                new int[]{0xFF7D5512, 0xFFE2BE62, 0xFFD6B874, 0xFFA47620, 0xFFE2BE62, 0xFF7D5512, 0xFFD6B874, 0xFFA47620, 0xFF7D5512},
+                new float[]{0f, 0.12f, 0.25f, 0.38f, 0.5f, 0.62f, 0.75f, 0.88f, 1f}));
+        rim.setStrokeWidth(Math.max(2f * d, r * 0.045f));
+        c.drawCircle(cx, cy, rr, rim);
+        rim.setShader(null);
+        rim.setStrokeWidth(Math.max(1f, 0.8f * d));
+        rim.setColor(0xFFF3E2B3); rim.setAlpha(170);
+        c.drawCircle(cx, cy, rr - Math.max(2f * d, r * 0.045f) * 0.5f - 0.6f * d, rim);   // thin inner highlight line
+        rim.setColor(0xFF7D5512); rim.setAlpha(200);
+        c.drawCircle(cx, cy, rr + Math.max(2f * d, r * 0.045f) * 0.5f + 0.6f * d, rim);   // thin deep-gold outer edge
+        rim.setAlpha(255);
+    }   // v0.1.23 translucent plasma star orb
     // v0.1.21 living-alien motion: blinking eyes with gaze, speaking jaw, attentive lean, thinking neural scan
     private static final float EYE_LX = 630f, EYE_LY = 305f, EYE_RX = 705f, EYE_RY = 288f, MOUTH_X = 622f, MOUTH_Y = 402f;
     private float jaw, lean, gazeX, gazeY, blink = 1f;
@@ -246,6 +266,7 @@ public class SiriYundaFigure extends FrameLayout {
             float busy = state == YantraView.THINKING ? 1f : 0f;
             float r = Math.min(w, h) * (0.20f - 0.08f * chatMix);
             plasma.draw(c, w / 2f, h * (0.42f - 0.12f * chatMix), r, t, energy, busy);
+            drawGoldRim(c, w / 2f, h * (0.42f - 0.12f * chatMix), r);
             orb.setVisibility(GONE);
             if (animating && frozenAt < 0 && isShown() && !reduceMotion()) Ui.nextFrame(this, tick);
             return;

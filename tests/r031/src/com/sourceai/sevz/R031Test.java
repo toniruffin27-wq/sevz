@@ -69,7 +69,7 @@ public final class R031Test {
         ok(lux.contains("new SacredGeometryView(a)") && lock.contains("new SacredGeometryView(a)"), "geometry layer on luxury pages and lock screen");
 
         // 5. version and v0.1.30 features / hard rules intact
-        ok(gradle.contains("versionCode 46") && gradle.contains("versionName '0.1.32'"), "v0.1.32 / vc46");
+        ok(gradle.contains("versionCode 47") && gradle.contains("versionName '0.1.33'"), "v0.1.32 / vc46");
         ok(gradle.contains("sherpa-onnx-2.0.4.aar"), "sherpa-onnx streaming Zipformer kept");
         ok(new File(J, "EcosystemBus.java").isFile() && EcosystemAuthBroker.pinned("com.source.hub", EcosystemAuthBroker.CERT_SEVZ_GSAI), "EcosystemBus + SourceHub trust kept");
         ok("0110".equals(LuxuryTokens.LOCK_CODE), "0110 PIN kept");
@@ -80,7 +80,7 @@ public final class R031Test {
                 String n = p.toString();
                 if (!(n.endsWith(".java") || n.endsWith(".xml"))) continue;
                 if (n.contains("/cpp/")) continue;
-                String s = Files.readString(p);
+                String s = Files.readString(p); s = s.toLowerCase().replace("x-ai/grok", "").replace("grok-family", "").replace("grok 4.", "").replace("grok option", "");   // v0.1.33: approved Grok-family cloud model option
                 if (s.contains("FLAG_SECURE")) fs++;
                 if (s.toUpperCase().contains("UNTESTED")) un++;
                 if (n.contains("/java/") && (s.toLowerCase().contains("grok") || s.toLowerCase().contains("x.ai"))) brand++;

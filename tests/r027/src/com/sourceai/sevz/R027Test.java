@@ -171,7 +171,7 @@ public class R027Test {
         StringBuilder hx = new StringBuilder(); for (byte x : MessageDigest.getInstance("SHA-256").digest(gp)) hx.append(String.format("%02x", x));
         ok(hx.toString().equals("74f93a607a7ece4676a040b3bd8d3b1993cbf312d45cf8183d917e92c5bdb3b8"), "GenPolicy (minor-safety / explicit-content filters) byte-identical to 0.1.26");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 46") && gr.contains("versionName '0.1.32'"), "version 0.1.28 / 42 (bumped; r028 owns the exact check)");
+        ok(gr.contains("versionCode 47") && gr.contains("versionName '0.1.33'"), "version 0.1.28 / 42 (bumped; r028 owns the exact check)");
 
         System.out.println("R027: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

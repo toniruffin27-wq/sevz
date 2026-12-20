@@ -30,6 +30,7 @@ public final class Net {
         c.setRequestProperty("User-Agent", "SourceAISevz/" + BuildConfig.VERSION_NAME + " (Android; personal)");
         c.setRequestProperty("X-Title", "Source AI Sevz");
         if (key != null && !key.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + key);
+        if (SourceCloudBridge.isBridgeUrl(url)) c.setRequestProperty(SourceCloudBridge.CLIENT_HEADER, SourceCloudBridge.CLIENT_VALUE);   // v0.1.33: zero-paste bridge
         return c;
     }
 

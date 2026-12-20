@@ -91,7 +91,7 @@ public class Brain {
 
     Brain(Tools t) { this.tools = t; }
 
-    public void cancel() { cancelled = true; SevzCore.cancel(); if (LocalLlm.loaded()) LocalLlm.cancel(); }
+    public void cancel() { cancelled = true; SevzCore.cancel(); Net.Stream cs = cloudStream; if (cs != null) cs.cancel(); if (LocalLlm.loaded()) LocalLlm.cancel(); }
     public void clearHistory() { synchronized (history) { history.clear(); } }
 
     static String systemPrompt(boolean jsonMode) {
@@ -109,7 +109,7 @@ public class Brain {
         if (jsonMode) sb.append("\n\nTOOLS (this model has no native tool calling). To use a tool reply with ONLY one JSON object and nothing else:\n")
                 .append("{\"tool\":\"name\",\"args\":{...}}\nYou'll get the result in the next message as TOOL_RESULT. When you're finished, reply normally in plain text.\nAvailable tools:\n")
                 .append(Tools.promptList());
-        return (sb.toString() + "\n" + jarvisGuidance);
+        return (sb.toString() + "\n" + jarvisGuidance + "\n\n" + ConversationStyle.block());   // v0.1.33: natural flow + automatic Think Mode
     }
 
     /** Shorter system prompt for the small on-device model (its context is ~3k tokens). OWNER RULES still go first (body()). */
@@ -122,7 +122,7 @@ public class Brain {
         sb.append("NOW: ").append(new SimpleDateFormat("EEEE, MMMM d, yyyy h:mm a zzzz", Locale.US).format(new Date())).append('\n');
         sb.append("TOOLS: to use one, reply with ONLY one JSON object: {\"tool\":\"name\",\"args\":{...}}. You get TOOL_RESULT next. When finished, reply normally.\n");
         sb.append(Tools.promptList());
-        return sb.toString();
+        return sb.toString() + "\n" + ConversationStyle.block();
     }
 
     /** Runs the on-device model for this request (blocking) and returns an OpenAI-style assistant message. */
@@ -158,6 +158,21 @@ public class Brain {
 
     // ---------------- r5: Sevz core (her Termux system on this tablet) ----------------
     private volatile String coreSaid = "";
+    /** v0.1.33: recent turns of this conversation, prepended for Sevz core so it stays continuous across turns. */
+    private static volatile String recentTurns = "";
+    private String historyBlock() {
+        StringBuilder sb = new StringBuilder();
+        synchronized (history) {
+            int from = Math.max(0, history.size() - 8);
+            for (int i = from; i < history.size(); i++) {
+                JSONObject m = history.get(i);
+                String c = m.optString("content");
+                if (c.length() > 400) c = c.substring(0, 400) + "...";
+                sb.append("assistant".equals(m.optString("role")) ? "Sevz: " : "Kate: ").append(c).append('\n');
+            }
+        }
+        return sb.length() == 0 ? "" : "[Recent conversation, oldest first:]\n" + sb;
+    }
     /** Manual sections sent along with a manual question, sized for Sevz core's n_ctx 4096 (manual section 4). */
     static final int CORE_MANUAL_BUDGET = 6000, CORE_MANUAL_MAX = 8000;
 
@@ -166,6 +181,8 @@ public class Brain {
         // v0.1.12: the few most relevant memories (<= ~300 tokens) go first; the manual's share shrinks by the same amount, so the fit is unchanged
         String mem = said == null ? "" : MemoryStore.blockFor(said);
         if (!mem.isEmpty()) S.t("core: attached " + mem.length() + " memory chars");
+        String hist = recentTurns;
+        if (hist != null && !hist.isEmpty()) mem = mem + hist;
         String withMem = mem.isEmpty() ? said : mem + "[Kate says:] " + said;
         if (S.app == null || said == null || !(Manual.relevant(said) || Manual.wantsWhole(said))) return withMem;
         String kb = Manual.wantsWhole(said) ? "" : Manual.retrieve(S.app, said, CORE_MANUAL_BUDGET - mem.length());
@@ -187,7 +204,8 @@ public class Brain {
 
 
     /** r6: Sevz core in Termux is the only brain. */
-    static String resolveModel() { return S.CORE_ID; }
+    /** v0.1.33: the brain picked in Settings > Brain (frontier Grok 4.7 through the Source Cloud bridge by default). */
+    static String resolveModel() { return SourceCloudBridge.selected(); }
 
     /** Every request: OWNER RULES as messages[0], then the rest (any stray copy further down is dropped). */
     static JSONArray withOwnerRules(JSONArray msgs) throws Exception {
@@ -213,8 +231,22 @@ public class Brain {
         earlyReset();
         Net.StreamListener l = piece -> { sink.partial(piece); earlyPiece(piece, sink); };
         if (mock != null) return mock.complete(b, l);
-        if (S.CORE_ID.equals(model)) return callCore(sink);   // r5: the only real path
+        if (S.CORE_ID.equals(model)) return callCore(sink);   // r5: Sevz core in Termux (on-tablet fallback)
+        if (SourceCloudBridge.isCloud(model)) return callCloud(model, b, l, sink);
         throw new Exception("No other brain in this version.");
+    }
+
+    private volatile Net.Stream cloudStream;
+    /** v0.1.33: streams the reply from the zero-paste Source Cloud bridge (OpenRouter models incl. the Grok-family option). No key in the app. */
+    private JSONObject callCloud(String model, JSONObject b, Net.StreamListener l, Sink sink) throws Exception {
+        b.put("model", model).put("max_tokens", SourceCloudBridge.MAX_TOKENS);
+        b.remove("tools"); b.remove("tool_choice");   // cloud chat answers in plain text, like Sevz core
+        sink.step("Asking " + SourceCloudBridge.label(model) + "...");
+        Net.Stream st = new Net.Stream(); cloudStream = st;
+        long t0 = System.currentTimeMillis();
+        JSONObject msg = st.run(SourceCloudBridge.CHAT_URL, null, b, l);
+        S.t("cloud: " + model + " answered in " + (System.currentTimeMillis() - t0) + " ms");
+        return msg;
     }
 
     /** Runs one request from her through the agent loop. Blocking: call on a worker thread. */
@@ -248,13 +280,17 @@ public class Brain {
             sink.reply("I want to get this right, Kate: did you say \"" + opts.get(0) + "\" or \"" + opts.get(1) + "\"?");
             return;
         }
-        boolean localModel = LocalLlm.isLocal(S.model()) || S.CORE_ID.equals(S.model());   // r5: Sevz core is on this tablet (127.0.0.1), so Private mode and the key don't apply
         coreSaid = said;
-        if (S.privateMode() && !localModel) { sink.reply("Private mode is on, so nothing leaves the phone and I can't reach the online model. I can still do direct commands: battery, flashlight on/off, open an app, set an alarm or timer, remind me in N minutes, switch voice."); return; }
+        recentTurns = historyBlock();
+        String model = resolveModel();
+        boolean cloudBrain = SourceCloudBridge.isCloud(model);
+        if (cloudBrain && S.privateMode()) {   // v0.1.33: Private mode blocks the internet, so the on-tablet Sevz core answers
+            model = S.CORE_ID; cloudBrain = false;
+            sink.step("Private mode is on: answering with Sevz core on this tablet");
+        }
 
         JSONObject job = CC.matchJob(said);
         tools.activeJob = job;
-        String model = resolveModel();
         boolean jsonMode = noTools.contains(model) || LocalLlm.isLocal(model);
         JSONArray msgs = new JSONArray();
         String userText = said;
@@ -275,7 +311,12 @@ public class Brain {
                     S.t("manual: attached " + kb.length() + " chars" + (Manual.wantsWhole(said) ? " (full)" : ""));
                 }
             }
+            if (cloudBrain) {   // v0.1.33: long-term memory facts go into every cloud turn
+                String mem = MemoryStore.blockFor(said);
+                if (mem != null && !mem.isEmpty()) msgs.put(new JSONObject().put("role", "system").put("content", mem));
+            }
             synchronized (history) { for (JSONObject hm : history) msgs.put(hm); }
+            if (ConversationStyle.needsDeepThought(said)) userText += "\n\n" + ConversationStyle.DEEP_HINT;
             msgs.put(new JSONObject().put("role", "user").put("content", userText));
         } catch (Exception ignored) {}
 
@@ -295,6 +336,12 @@ public class Brain {
                 if (cancelled) break;
                 String em = String.valueOf(e.getMessage());
                 tried.add(model);
+                if (cloudBrain) {   // v0.1.33: cloud unreachable or failed -> Sevz core on this tablet takes over (offline fallback intact)
+                    sink.step(SourceCloudBridge.label(model) + " didn't answer (" + shortErr(em) + "); falling back to Sevz core on this tablet");
+                    S.t("cloud fallback -> core: " + shortErr(em));
+                    model = S.CORE_ID; cloudBrain = false; jsonMode = false;
+                    continue;
+                }
                 if (S.CORE_ID.equals(model)) {   // no other model takes over
                     sink.reply("empty reply".equals(em) ? "Sevz core in Termux sent an empty answer." : em);
                     return;
@@ -304,7 +351,7 @@ public class Brain {
             }
             JSONArray calls = msg.optJSONArray("tool_calls");
             String content = msg.optString("content");
-            if (S.CORE_ID.equals(model)) {   /* r5: Sevz core answers in plain text; only the read-only internet tools below may run from its text (v0.1.24) */
+            if (S.CORE_ID.equals(model) || SourceCloudBridge.isCloud(model)) {   /* r5: Sevz core answers in plain text; v0.1.33: cloud brains too; only the read-only internet tools below may run from its text (v0.1.24) */
                 if (coreToolTurn(said, content, sink)) return;
                 if (WebPics.deniesInternet(content) && WebPics.ask(said).kind == WebPics.Kind.NONE && said.toLowerCase(Locale.US).matches("(?s).*\\b" + WebPics.NOUN + "\\b.*")) {
                     sink.step("Gate HONEST: Sevz core said it can't get internet pictures, but this tablet can (search_images + fetch_image)");
@@ -358,6 +405,7 @@ public class Brain {
                     if (why != null) { checked = Gates.labelUnverified(checked); sink.step("Gate FACTS: unverified " + why + " (no tool/file/web result this turn), labelled"); S.t("gate facts: unverified " + why); }
                     else sink.step("Gate FACTS: passed");
                 }
+                checked = ConversationStyle.naturalize(checked);   // v0.1.33: drop scripted help-desk openers
                 String early = earlySpoken.toString();
                 if (!early.isEmpty() && checked.trim().startsWith(early)) { S.t("early speech: " + early.length() + " chars were already spoken"); sink.reply(checked, early); }
                 else sink.reply(checked);

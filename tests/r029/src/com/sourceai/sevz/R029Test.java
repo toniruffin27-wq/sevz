@@ -299,7 +299,7 @@ public class R029Test {
         String lv = app("LiveVoiceActivity.java");
         ok(lv.contains("OfflineAsr.load(") && lv.contains("AsrPhrases.command(") && lv.contains("DeviceAccessActivity.spokenStatus(") && lv.contains("UniversalMemoryStore.get("), "live voice: real engine, voice commands, shared memory");
         String gr = src("app/build.gradle");
-        ok(gr.contains("versionCode 46") && gr.contains("versionName '0.1.32'"), "version 0.1.29 / 43");
+        ok(gr.contains("versionCode 47") && gr.contains("versionName '0.1.33'"), "version 0.1.29 / 43");
         ok(src(".github/workflows/build.yml").contains("sh tests/r029/run.sh"), "r029 wired into CI");
         String[] mine = {"AsrPhrases", "OAuthPkce", "MemoryVectors", "HydrationManager", "HydrationRunner", "SelfUpdater", "SelfUpdateRunner", "UpdateProvider", "GoogleOAuth", "GoogleApis", "OAuthRedirectActivity", "UniversalMemoryStore", "SecureSettingsGate", "SpokenConfirm", "OfflineAsr", "AuthBrokerService", "EcosystemAuthBroker", "AdbBootstrap", "DeviceAccessActivity", "ConnectorsActivity", "BotsHubActivity", "LiveVoiceActivity"};
         for (String f : mine) { String s = app(f + ".java").toLowerCase(Locale.ROOT);

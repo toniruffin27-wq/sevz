@@ -13,6 +13,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.EditText;
+import android.graphics.Color;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -28,6 +32,14 @@ public class SettingsActivity extends Activity {
     @Override public void finish() { super.finish(); Fx.closed(this); }   // v0.1.11: slide out
     private Kit kit;
     private int keepScroll = 0;
+    /** v0.1.33: null = the Settings directory; otherwise the key (section + label) of the open sub-page. */
+    String settingsPage = null;
+    private boolean navBusy;
+
+    @Override public void onBackPressed() {
+        if (settingsPage != null) { settingsPage = null; build(); return; }
+        super.onBackPressed();
+    }
 
     static boolean granted(Context c, String p) { return c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
 
@@ -229,6 +241,20 @@ public class SettingsActivity extends Activity {
         kit = new Kit(this, "Settings", this::finish);
         kit.addSearch();   // v0.1.21
         final MainActivity m = MainActivity.inst;
+
+        // ---------------- v0.1.33: Brain (frontier cloud intelligence, zero setup) ----------------
+        LinearLayout brain = kit.section("Brain", "🧠");
+        String curBrain = SourceCloudBridge.selected();
+        kit.note(brain, "Connected automatically through the Source Cloud AI Bridge. No key to paste, nothing to switch on. "
+                + "Now answering: " + SourceCloudBridge.label(curBrain) + ". If the cloud can't be reached, or Private mode is on, Sevz core on this tablet answers instead.");
+        for (final String id : SourceCloudBridge.IDS) {
+            String desc = SourceCloudBridge.CORE.equals(id) ? "On this tablet in Termux. Works with no internet."
+                    : SourceCloudBridge.isFrontierModel(id) ? "Frontier Grok-family intelligence, streamed live from the Source Cloud."
+                    : "Streamed live from the Source Cloud through OpenRouter.";
+            kit.choice(brain, SourceCloudBridge.label(id), desc, id.equals(curBrain), () -> { SourceCloudBridge.select(id); build(); });
+        }
+        kit.row(brain, "Think Mode (automatic)", "Always on. Sevz reasons step by step on complex questions, decisions, plans and tradeoffs, then gives you the clear answer. Nothing to turn on.", null);
+        kit.row(brain, "Conversation memory", "Every turn carries your recent conversation and what Sevz remembers about you, so it follows on from earlier messages and applies your corrections.", null);
 
         // ---------------- Voice ----------------
         LinearLayout voice = kit.section("Voice", "🔊");
@@ -488,8 +514,64 @@ public class SettingsActivity extends Activity {
         kit.row(ab, "Source AI Sevz " + BuildConfig.VERSION_NAME, "Build " + BuildConfig.VERSION_CODE + ". Separate from Great Source AI.", null);
         if (!BuildConfig.TEST_HOOKS) kit.note(ab, "Not in this version yet: Sevz hands (operating other apps), the login vault, sending messages, payments with your approval code, Jobs, 2FA codes, router access and ElevenLabs voices are built but not verified, so they're off. Sevz can still open a text or email draft for you to send.");
 
+        applyPages();   // v0.1.33: directory of items -> dedicated sub-pages with Back
         final int y = keepScroll;
-        if (y > 0) kit.scroll.post(() -> kit.scroll.scrollTo(0, y));
+        if (y > 0 && settingsPage == null) kit.scroll.post(() -> kit.scroll.scrollTo(0, y));
+    }
+
+    /** v0.1.33: turns the built settings list into a directory; each item opens its own sub-page with a Back button. */
+    private void applyPages() {
+        final java.util.List<SettingsNavigator.Item> items = SettingsNavigator.collect(kit.body);
+        SettingsNavigator.Item open = settingsPage == null ? null : SettingsNavigator.find(items, settingsPage);
+        if (settingsPage != null && open == null) settingsPage = null;
+        final Button back = SettingsNavigator.headerBack(this);
+        if (open == null) {
+            // directory
+            View search = kit.body.getChildCount() > 0 && kit.body.getChildAt(0) instanceof android.widget.EditText ? kit.body.getChildAt(0) : null;
+            kit.body.removeAllViews();
+            if (kit.nav != null) kit.nav.removeAllViews();
+            if (search != null) kit.body.addView(search);
+            if (back != null) back.setOnClickListener(v -> finish());
+            String section = null; LinearLayout card = null;
+            for (final SettingsNavigator.Item it : items) {
+                if (!it.section.equals(section)) { section = it.section; card = kit.section(section, "›"); }
+                LinearLayout r = kit.action(card, it.label, summaryOf(it), "›", () -> { settingsPage = it.key; keepScroll = kit.scroll.getScrollY(); build(); kit.scroll.scrollTo(0, 0); });
+                r.setContentDescription(it.label + ". Opens its own settings page.");
+            }
+            if (kit.nav != null) { /* side list rebuilt by section() calls above; old entries were cleared with the kit */ }
+        } else {
+            View search = kit.body.getChildCount() > 0 && kit.body.getChildAt(0) instanceof android.widget.EditText ? kit.body.getChildAt(0) : null;
+            ((ViewGroup) open.row.getParent()).removeView(open.row);
+            for (View n : open.notes) if (n.getParent() instanceof ViewGroup) ((ViewGroup) n.getParent()).removeView(n);
+            kit.body.removeAllViews();
+            if (back != null) back.setOnClickListener(v -> { settingsPage = null; build(); });
+            LinearLayout top = new LinearLayout(this);
+            top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            Button b = new Button(this);
+            b.setText("‹ Back to Settings"); b.setAllCaps(false); b.setTextSize(16);
+            b.setContentDescription("Back to Settings");
+            AppleStyle.bg(b, AppleStyle.Kind.BUTTON_GOLD); b.setTextColor(Color.BLACK);
+            b.setMinHeight(kit.dpI(48));
+            b.setOnClickListener(v -> { settingsPage = null; build(); });
+            top.addView(b);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2); tlp.setMargins(kit.dpI(4), kit.dpI(8), 0, kit.dpI(4));
+            kit.body.addView(top, tlp);
+            LinearLayout card = kit.section(open.section + "  ›  " + open.label, "");
+            card.addView(open.row, new LinearLayout.LayoutParams(-1, -2));
+            for (View n : open.notes) card.addView(n, new LinearLayout.LayoutParams(-1, -2));
+            if (open.row.getChildCount() > 1 && open.row.getChildAt(1) instanceof android.widget.Switch) {
+                kit.note(card, "Tap the switch to turn this on or off. Your choice is saved right away.");
+            }
+            kit.scroll.scrollTo(0, 0);
+        }
+    }
+
+    private String summaryOf(SettingsNavigator.Item it) {
+        TextView d = kit.desc(it.row);
+        String s = d == null ? "" : d.getText().toString();
+        if (it.row.getChildCount() > 1 && it.row.getChildAt(1) instanceof android.widget.Switch)
+            s = (((android.widget.Switch) it.row.getChildAt(1)).isChecked() ? "On" : "Off") + (s.isEmpty() ? "" : " · " + s);
+        return s.length() > 110 ? s.substring(0, 110) + "…" : s;
     }
 
     static String secs(long ms) { return String.format(Locale.US, "%.1f s", ms / 1000.0); }

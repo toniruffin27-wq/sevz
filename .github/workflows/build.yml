@@ -75,6 +75,9 @@ jobs:
       - name: Unit tests (r031 classic pastel baby-blue top band, no dark blue, rotating gold Sri Yantra + tetrahedrons, classic launcher icon)
         run: bash tests/r031/run.sh
 
+      - name: Unit tests (r033 frontier cloud brain + Grok option, natural flow + Think Mode, interactive settings sub-pages, gold rim)
+        run: bash tests/r033/run.sh
+
       - name: Offline speech engine & model (sherpa-onnx 2.0.4 AAR + streaming Zipformer EN ~70 MB, pinned SHA-256)
         run: bash scripts/fetch-asr-model.sh
 
@@ -139,7 +142,7 @@ jobs:
           TAG="${{ steps.apk.outputs.tag }}"
           FILE="${{ steps.apk.outputs.file }}"
           SHA="$(sha256sum "$FILE" | cut -d' ' -f1)"
-          NOTES="SEVZ ${TAG} (vc44) built from ${GITHUB_SHA}. SHA-256: ${SHA}. Bundled arm64-v8a sherpa-onnx streaming Zipformer, unified bold deep-blue to peach + metallic gold grade, real-time EcosystemBus, Keystore AES-GCM runtime token, Jarvis agency, zero FLAG_SECURE."
+          NOTES="SEVZ ${TAG} (vc${VC}) built from ${GITHUB_SHA} (CI run ${GITHUB_RUN_ID}). SHA-256: ${SHA}. v0.1.33: frontier Grok 4.7 + Source Cloud OpenRouter models through the zero-paste Source Cloud AI Bridge (Sevz core on this tablet stays as fallback and in Private mode); natural warm multi-turn conversation with long-term memory and automatic Think Mode; every Settings item opens its own page with Back; refined executive polish on the v7 zero-blue gold-to-peach look; metallic gold rim circle around the center plasma orb; zero FLAG_SECURE."
           APK_NAME="$FILE"
           APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}"
           INSTALL_BUTTON="[![Download & Install APK](https://img.shields.io/badge/⬇_DOWNLOAD_%26_INSTALL_APK-${TAG}-C97B50?style=for-the-badge&logo=android&logoColor=white)](${APK_URL})"

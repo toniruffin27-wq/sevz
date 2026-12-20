@@ -15,8 +15,8 @@ android {
         applicationId 'com.sourceai.sevz'
         minSdk 26
         targetSdk 34
-        versionCode 46
-        versionName '0.1.32'
+        versionCode 47
+        versionName '0.1.33'
 
         buildConfigField 'boolean', 'TEST_HOOKS', enableTestHooks ? 'true' : 'false'
         resValue 'bool', 'test_hooks', enableTestHooks ? 'true' : 'false'

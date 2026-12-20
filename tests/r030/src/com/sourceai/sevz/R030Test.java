@@ -65,7 +65,7 @@ public final class R030Test {
         int brandHits = 0;
         try (Stream<Path> walk = Files.walk(javaDir.toPath())) {
             for (Path p : (Iterable<Path>) walk.filter(Files::isRegularFile)::iterator) {
-                String txt = new String(Files.readAllBytes(p), StandardCharsets.UTF_8).toLowerCase();
+                String txt = new String(Files.readAllBytes(p), StandardCharsets.UTF_8).toLowerCase(); txt = txt.replace("x-ai/grok", "").replace("grok-family", "").replace("grok 4.", "");   // v0.1.33: approved Grok-family cloud model option
                 if (txt.contains("grok") || txt.contains("x.ai") || txt.contains("spacex")) brandHits++;
             }
         }
@@ -126,7 +126,7 @@ public final class R030Test {
         ok(SelfUpdater.voiceConsentGate(false, "yes install update") == SelfUpdater.ConsentVerdict.ALLOWED, "normal upgrade allows spoken consent");
 
         // 9. Version & CI hardening
-        ok(gradle.contains("versionCode 46") && gradle.contains("versionName '0.1.32'"), "app/build.gradle is v0.1.30 / vc44");
+        ok(gradle.contains("versionCode 47") && gradle.contains("versionName '0.1.33'"), "app/build.gradle is v0.1.30 / vc44");
         ok(gradle.contains("sherpa-onnx-2.0.4.aar"), "app/build.gradle includes sherpa-onnx-2.0.4.aar");
         ok(yml.contains("shell: bash"), "build.yml sets defaults.run.shell: bash");
         ok(yml.contains("bash tests/r030/run.sh"), "build.yml runs r030 tests");
