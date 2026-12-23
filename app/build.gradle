@@ -100,6 +100,20 @@ android {
     }
 }
 
+// The sherpa-onnx AAR and the offline ASR model are gitignored and normally fetched by CI
+// (scripts/fetch-asr-model.sh). Fetch them on demand so a clean clone builds with ./gradlew.
+def asrAar = file('libs/sherpa-onnx-2.0.4.aar')
+def asrManifest = file('src/main/assets/asr/MANIFEST.sha256')
+tasks.register('fetchAsrModel', Exec) {
+    description = 'Fetch the pinned sherpa-onnx AAR and offline ASR model'
+    onlyIf { !asrAar.exists() || !asrManifest.exists() }
+    workingDir rootProject.projectDir
+    commandLine 'bash', 'scripts/fetch-asr-model.sh'
+}
+tasks.named('preBuild').configure {
+    dependsOn 'fetchAsrModel'
+}
+
 dependencies {
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation files('libs/sherpa-onnx-2.0.4.aar')
